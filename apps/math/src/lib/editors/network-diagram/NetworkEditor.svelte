@@ -414,7 +414,7 @@
           <span class="name">Name</span>
           <input type="text" maxlength="12" placeholder="none" value={v.name} oninput={(e) => commit(renameVertex(net, v.id, e.currentTarget.value), `name:${v.id}`)} />
         </label>
-        <p class="fact">Degree {degree(net, v.id)}{#if loops}<span class="hint"> (a loop counts 2)</span>{/if}</p>
+        <p class="fact">Degree {degree(net, v.id)}{#if loops}{' '}<span class="hint">(a loop counts 2)</span>{/if}</p>
         <button type="button" class="btn-ghost delete" onclick={removePicked}>Delete vertex</button>
       {:else if pickedEdge}
         {@const e = pickedEdge}
@@ -435,19 +435,14 @@
           </div>
         </div>
         <div class="group">
-          <span class="name" id="edge-line">Line</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="edge-line">
-            <button type="button" role="radio" aria-checked={!e.dashed} class:on={!e.dashed} onclick={() => setPicked({ dashed: false })}>Solid</button>
-            <button type="button" role="radio" aria-checked={e.dashed} class:on={e.dashed} onclick={() => setPicked({ dashed: true })}>Dashed</button>
-          </div>
-        </div>
-        <div class="group">
-          <span class="name" id="edge-highlight">Highlight</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="edge-highlight">
-            <button type="button" role="radio" aria-checked={!e.highlight} class:on={!e.highlight} onclick={() => setPicked({ highlight: false })}>Off</button>
-            <button type="button" role="radio" aria-checked={e.highlight} class:on={e.highlight} onclick={() => setPicked({ highlight: true })}>On</button>
-          </div>
-          <p class="hint">A highlighted edge is drawn thick, to show a spanning tree or a route.</p>
+          <label class="check">
+            <input type="checkbox" checked={e.highlight} onchange={(ev) => setPicked({ highlight: ev.currentTarget.checked })} />
+            <span>Highlight <span class="hint">thick, for a spanning tree or a route</span></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" checked={e.dashed} onchange={(ev) => setPicked({ dashed: ev.currentTarget.checked })} />
+            <span>Dashed</span>
+          </label>
         </div>
         <button type="button" class="btn-ghost delete" onclick={removePicked}>Delete edge</button>
       {:else}
@@ -466,7 +461,6 @@
               {#if net.edges.some(isLoop)}A loop counts 2.{/if}
             </p>
           </div>
-          <p class="hint">Select a vertex or an edge to change it here.</p>
         {/if}
       {/if}
     </div>
@@ -607,6 +601,9 @@
   .degrees { margin: 0; font-size: 0.92rem; line-height: 1.5; }
   .nowrap { white-space: nowrap; }
   .sep { color: var(--muted); }
+  .check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
+  .group .check input { width: auto; flex: none; margin: 0; }
+  .check .hint { margin-left: 0.2rem; }
   .delete { color: var(--red); font-size: 0.85rem; padding: 0.45rem 0.8rem; border-radius: 10px; align-self: flex-start; }
 
   .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
@@ -672,7 +669,9 @@
     .home span { display: none; }
     .actions { left: 0.5rem; }
     .exports { right: 0.5rem; }
-    .size { width: 1.7rem; }
+    .size { width: 1.55rem; }
+    .clear { padding: 0.4rem 0.45rem; }
+    .dock { gap: 0; }
     .dock .divider { margin: 0 0.1rem; }
   }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOT_R, drawNetwork, segmentHitsRect, type Drawn, type Rect } from './figure'
+import { DOT_R, drawNetwork, segmentHitsRect, segmentToRect, type Drawn, type Rect } from './figure'
 import {
   addVertex, BOARD, connect, degree, deleteEdge, deleteVertex, describe as describeNetwork, emptyNetwork, EXAMPLES, exampleNetwork, MARGIN,
   moveVertex, nextName, renameVertex, setEdge, tidyNetwork, type Network,
@@ -160,6 +160,13 @@ describe('the examples', () => {
     expect(n.vertices.filter((v) => degree(n, v.id) % 2).map((v) => v.name)).toEqual(['A', 'C'])
   })
 
+  it('give the seven bridges four odd vertices, and count each loop 2 in the loops example', () => {
+    const b = exampleNetwork('bridges')
+    expect(b.vertices.map((v) => degree(b, v.id))).toEqual([3, 5, 3, 3])
+    const l = exampleNetwork('loops')
+    expect(l.vertices.map((v) => degree(l, v.id))).toEqual([5, 4, 3, 4])
+  })
+
   it('are copies, so changing one leaves the example as it was', () => {
     const n = exampleNetwork('weighted')
     n.vertices[0].x = 0
@@ -256,6 +263,53 @@ describe('the drawing', () => {
     expect(a.rect.x1).toBeLessThan(100 - DOT_R)
   })
 
+  it('names a vertex with two loops and several edges in clear space, with room round it, outside its loops', () => {
+    const inside = (q: [number, number], poly: [number, number][]) => {
+      let odd = false
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [a, b] = [poly[i], poly[j]]
+        if (a[1] > q[1] !== b[1] > q[1] && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) odd = !odd
+      }
+      return odd
+    }
+    const busy: [string, Network][] = [
+      ['cross', built([[480, 300], [200, 300], [760, 300], [480, 80], [480, 520]], ['AA', 'AA', 'AB', 'AC', 'AD', 'AE'])],
+      ['star', built([[480, 300], [200, 300], [760, 300], [340, 60], [620, 60], [340, 540], [620, 540]], ['AA', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG'])],
+      ['multi', built([[480, 300], [200, 300], [760, 300], [480, 80]], ['AA', 'AA', 'AB', 'AC', 'AD', 'AB'])],
+      ['corner', built([[480, 300], [300, 300], [480, 120]], ['AA', 'AA', 'AB', 'AC', 'AB', 'AC'])],
+    ]
+    for (const [id, n0] of busy) {
+      let n = n0
+      for (const e of n.edges) n = setEdge(n, e.id, { weight: e.id.slice(1) })
+      for (const [size, scale] of [['small', 0.8], ['medium', 1], ['large', 1.4]] as const) {
+        const d = drawNetwork(n, size)
+        const name = d.labels.find((l) => l.key === 'v:v1')!.rect
+        const room = Math.min(...pieces(d).map((e) => segmentToRect(e.p, e.q, name) - 1))
+        expect(room, `${id} ${size}`).toBeGreaterThanOrEqual(0.4 * 20 * scale - 0.01)
+        const mid: [number, number] = [(name.x0 + name.x1) / 2, (name.y0 + name.y1) / 2]
+        const loops = d.edges.filter((e) => ['e1', 'e2'].includes(e.id))
+        for (const l of loops) expect(inside(mid, l.pts as [number, number][]), `${id} ${size} in ${l.id}`).toBe(false)
+        // The two loops keep apart: neither's tip is inside the other.
+        expect(inside(loops[0].pts[12] as [number, number], loops[1].pts as [number, number][])).toBe(false)
+        expect(inside(loops[1].pts[12] as [number, number], loops[0].pts as [number, number][])).toBe(false)
+      }
+    }
+  })
+
+  it('shares one gap between two loops at a vertex with no other room, side by side', () => {
+    // A with edges up and left: both loops go in the wide gap down and to the right, apart.
+    const d = drawNetwork(built([[300, 300], [100, 300], [300, 100]], ['AB', 'AC', 'AA', 'AA']), 'medium')
+    const tips = d.edges.filter((e) => e.id === 'e3' || e.id === 'e4').map((e) => e.pts[12])
+    for (const [x, y] of tips) expect(x > 300 || y > 300).toBe(true)
+    expect(Math.hypot(tips[0][0] - tips[1][0], tips[0][1] - tips[1][1])).toBeGreaterThan(40)
+  })
+
+  it('draws two loops at a lone vertex up and down', () => {
+    const d = drawNetwork(built([[300, 300]], ['AA', 'AA']), 'medium')
+    expect(d.edges[0].pts[12][1]).toBeLessThan(270)
+    expect(d.edges[1].pts[12][1]).toBeGreaterThan(330)
+  })
+
   it('keeps every label clear of every line, dot and other label in the examples and a multigraph, at every label size', () => {
     let multi = built([[200, 300], [500, 150], [500, 450], [800, 300]], ['AB', 'AB', 'AC', 'BC', 'BD', 'CD', 'CD', 'CC', 'AA'])
     for (const e of multi.edges) multi = setEdge(multi, e.id, { weight: e.id.slice(1) + '0', direction: e.a === e.b ? 'forward' : 'both' })
@@ -309,5 +363,11 @@ describe('segmentHitsRect', () => {
     expect(segmentHitsRect([2, 2], [3, 3], r)).toBe(true)
     expect(segmentHitsRect([-5, -5], [-1, 20], r)).toBe(false)
     expect(segmentHitsRect([11, 0], [20, 10], r)).toBe(false)
+  })
+
+  it('and how far a segment that misses it is', () => {
+    expect(segmentToRect([-5, 5], [15, 5], r)).toBe(0)
+    expect(segmentToRect([13, -5], [13, 20], r)).toBeCloseTo(3)
+    expect(segmentToRect([13, 14], [20, 20], r)).toBeCloseTo(5)
   })
 })

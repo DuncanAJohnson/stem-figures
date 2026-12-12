@@ -1036,14 +1036,14 @@ Vertices joined by edges, drawn by hand in the Network Diagram Editor for graph 
 _Avoid_: Graph (fine in teaching and as a search word, but on this site a graph is drawn on axes), node diagram
 
 **Vertex** (in a network):
-A dot in a network, with a name beside it. A click on the board with the Add vertex tool adds one, named with the first free letter of A, B, C… (then AA, AB…); the name can be changed to any short word, or left empty. Its name is placed round it in the widest gap between its edges.
+A dot in a network, with a name beside it. A click on the board with the Add vertex tool adds one, named with the first free letter of A, B, C… (then AA, AB…); the name can be changed to any short word, or left empty. Its name is placed round it in the widest gap between its edges and loops, with a little room to spare; at a busy vertex it moves a little further out rather than crowd a line.
 _Avoid_: Node, point, dot (a shape has vertices too, named the same way, but they are its corners)
 
 **Edge** (in a network):
 A line joining two vertices, made with the Connect tool by clicking one vertex and then the other (or dragging from one to the other). It's straight, except where two vertices are joined by several edges: those bow apart as gentle arcs. It can have a **weight** (a number or a little math, such as 12 or x + 3), placed beside its middle in clear space, run one way, with an arrowhead at its end touching the vertex it points to, and be dashed or **highlighted**.
 
 **Loop** (in a network):
-An edge from a vertex back to itself, made with the Connect tool by clicking the vertex twice. It's drawn as a small round loop off the vertex, pointing into the widest gap between its other edges, with its weight just beyond it. One way, it runs clockwise or counterclockwise. It adds 2 to the vertex's degree.
+An edge from a vertex back to itself, made with the Connect tool by clicking the vertex twice. It's drawn as a small round loop off the vertex, pointing into the widest gap between its other edges, with its weight just beyond it. Two loops at one vertex take two gaps, or share a wide one side by side, and a loop narrows to fit a tight gap. One way, it runs clockwise or counterclockwise. It adds 2 to the vertex's degree.
 _Avoid_: Self-edge, cycle (that's a route)
 
 **Tool** (in the Network Diagram Editor):
