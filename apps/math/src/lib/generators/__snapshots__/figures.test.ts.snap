@@ -129106,7 +129106,7 @@ exports[`unit circle > view=angle&from=point&angleLabel=text&pointLabel=both&tri
         ],
       ],
     ],
-    "ticks": 24,
+    "ticks": 20,
   },
   "marks": {
     "arcs": [],
