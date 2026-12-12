@@ -32,8 +32,8 @@
   const HISTORY_LIMIT = 100
   const LABEL_ORDER: LabelSize[] = ['large', 'medium', 'small']
   const GLYPH: Record<LabelSize, number> = { large: 19, medium: 15, small: 11 }
-  /** Screen room kept round the board: the bars float over the top. */
-  const ROOM = { top: 76, side: 16, bottom: 16 }
+  /** Screen room kept round the board: its toolbar sits in the room above it. */
+  const ROOM = { top: 70, side: 16, bottom: 16 }
   /** How far a press moves, in screen pixels, before it's a drag rather than a click. */
   const DRAG = 4
 
@@ -82,9 +82,10 @@
     const H = stageH || BOARD.h + ROOM.top
     const room = { w: Math.max(100, W - 2 * ROOM.side), h: Math.max(100, H - ROOM.top - ROOM.bottom) }
     const scale = Math.min(room.w / BOARD.w, room.h / BOARD.h)
-    const left = ROOM.side + (room.w - BOARD.w * scale) / 2
-    const top = ROOM.top + (room.h - BOARD.h * scale) / 2
-    return { x: -left / scale, y: -top / scale, w: W / scale, h: H / scale, scale }
+    // Up against the sidebar and the top, so the board sits beside its settings; any spare room is right and below.
+    const left = ROOM.side
+    const top = ROOM.top
+    return { x: -left / scale, y: -top / scale, w: W / scale, h: H / scale, scale, left, top, boardW: BOARD.w * scale }
   })
   /** Figure units per screen pixel, so the editor's own marks keep their size on screen. */
   const sc = $derived(1 / view.scale)
@@ -484,14 +485,15 @@
   </aside>
 
   <div class="stage" bind:clientWidth={stageW} bind:clientHeight={stageH}>
-    <!-- History at the top left, and label size and getting it out at the top right, floating over the room above the board. -->
-    <div class="dock actions no-print" role="toolbar" aria-label="Network actions">
+    <!-- The board's toolbar, as wide as the board just above it: history on the left, label size and getting it out on the right. -->
+    <div class="bar no-print" style:left="{view.left}px" style:top="{view.top - 56}px" style:width="{view.boardW}px">
+    <div class="dock actions" role="toolbar" aria-label="Network actions">
       <button class="icon-btn" aria-label="Undo" data-tip="Undo" disabled={!past.length} onclick={undo}><Undo2 size={19} /></button>
       <button class="icon-btn" aria-label="Redo" data-tip="Redo" disabled={!future.length} onclick={redo}><Redo2 size={19} /></button>
       <span class="divider"></span>
       <button type="button" class="clear" data-tip="Clear the board (Undo brings it back)" disabled={empty} onclick={clearAll}>Clear</button>
     </div>
-    <div class="dock exports no-print" role="toolbar" aria-label="Label size and export">
+    <div class="dock exports" role="toolbar" aria-label="Label size and export">
       <div class="label-size" role="radiogroup" aria-label="Label size">
         {#each LABEL_ORDER as v (v)}
           <button
@@ -504,6 +506,7 @@
       <button class="icon-btn" aria-label="Copy image" data-tip="Copy image" disabled={empty} onclick={copyImage}><Copy size={19} /></button>
       <button class="icon-btn" aria-label="Download PNG" data-tip="Download PNG" disabled={empty} onclick={() => download('png')}><ImageDown size={19} /></button>
       <button class="icon-btn" aria-label="Download SVG" data-tip="Download SVG" disabled={empty} onclick={() => download('svg')}><FileDown size={19} /></button>
+    </div>
     </div>
     {#if message}<p class="message no-print" aria-live="polite">{message}</p>{/if}
 
@@ -613,8 +616,16 @@
   }
   .tools button:hover { background: var(--blue-soft); color: var(--blue-dark); }
   .tools button.on { background: #2563eb; color: #fff; }
+  /* Tool tips stay inside the narrow sidebar: the outer ones line up with their edge, and long ones wrap. */
+  .tools button:hover::after, .tools button:focus-visible::after { width: max-content; max-width: 14rem; white-space: normal; text-align: center; line-height: 1.3; }
+  .tools button:first-child:hover::after, .tools button:first-child:focus-visible::after { left: 0; transform: none; text-align: left; }
+  .tools button:last-child:hover::after, .tools button:last-child:focus-visible::after { left: auto; right: 0; transform: none; text-align: right; }
 
   .examples { overflow: hidden; flex: none; }
+  /* Example tips wrap inside their card's column, lined up with its outer edge. */
+  .tray .start:hover::after, .tray .start:focus-visible::after { width: max-content; max-width: 14rem; white-space: normal; text-align: left; line-height: 1.3; }
+  .tray > .start:nth-child(odd):hover::after, .tray > .start:nth-child(odd):focus-visible::after { left: 0; transform: none; }
+  .tray > .start:nth-child(even):hover::after, .tray > .start:nth-child(even):focus-visible::after { left: auto; right: 0; transform: none; text-align: right; }
   .tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.4rem; }
   .examples .hint { margin-bottom: 0.2rem; }
   .start {
@@ -626,12 +637,11 @@
   .start svg { width: 100%; height: 3.6rem; margin-bottom: 0.15rem; }
 
   /* Bars floating over the room above the board. */
+  .bar { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .dock {
-    position: absolute; z-index: 2; display: flex; align-items: center; gap: 2px; padding: 4px;
+    display: flex; align-items: center; gap: 2px; padding: 4px;
     border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 6px 20px -8px rgb(17 24 39 / 30%);
   }
-  .actions { top: 0.75rem; left: 1rem; }
-  .exports { top: 0.75rem; right: 0.75rem; }
   .divider { width: 1px; height: 1.6rem; background: var(--border); margin: 0 0.3rem; flex: none; }
   .clear { padding: 0.4rem 0.7rem; border: 0; border-radius: 10px; background: none; color: var(--ink); font-size: 0.88rem; font-weight: 600; }
   .clear:hover:not(:disabled), .clear:focus-visible { background: #fef2f2; color: #dc2626; }
@@ -667,8 +677,6 @@
     .stage { grid-row: 1; }
     .side { grid-row: 2; max-height: 42dvh; padding: 0.6rem 0.75rem 4rem; border-top: 1px solid var(--border); }
     .home span { display: none; }
-    .actions { left: 0.5rem; }
-    .exports { right: 0.5rem; }
     .size { width: 1.55rem; }
     .clear { padding: 0.4rem 0.45rem; }
     .dock { gap: 0; }
