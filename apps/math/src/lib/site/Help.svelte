@@ -45,4 +45,8 @@
   }
   .help-button :global(svg) { width: 22px; height: 22px; }
   .help-button:hover, .help-button:focus-visible { color: var(--blue-dark); background: var(--blue-soft); }
+  /* On a phone the page ends below the button, so it never covers the last settings. */
+  @media (max-width: 860px) {
+    :global(body) { padding-bottom: 4rem; }
+  }
 </style>
