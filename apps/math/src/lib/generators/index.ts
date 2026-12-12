@@ -8,6 +8,7 @@ import { generatorsOn } from '$shared/catalog/index.js'
 import { SITE_ID } from '$lib/site/config.js'
 import AnglesPreview from './angles/Preview.svelte'
 import BarGraphPreview from './bar-graph/Preview.svelte'
+import UnitCubesPreview from './unit-cubes/Preview.svelte'
 import TwoWayTablePreview from './two-way-table/Preview.svelte'
 import BoxPlotPreview from './box-plot/Preview.svelte'
 import CirclePreview from './circle/Preview.svelte'
@@ -57,6 +58,7 @@ export const PREVIEWS: Record<string, Component> = {
   'segment-addition': SegmentAdditionPreview,
   'circle': CirclePreview,
   'prism': PrismPreview,
+  'unit-cubes': UnitCubesPreview,
   'cylinder': CylinderPreview,
   'pyramid': PyramidPreview,
   'cone': ConePreview,

@@ -713,6 +713,24 @@ _Avoid_: Slant, lateral height, side length
 How far an oblique shape's top slides sideways past its base, measured along the base's extended line. Any two of the height, the lean and the slanted side edge are enough; the third is worked out.
 _Avoid_: Offset, shift, overhang
 
+### Unit cubes
+
+**Unit cube**:
+A cube one unit long on every edge, the thing students count to find a volume. The Unit Cubes Generator draws a box built of them, from 1 to 10 cubes each way, in the Prism Generator's view, every face solid so it hides what's behind it.
+_Avoid_: Block, cubie, cube (alone, which is a 3D shape)
+
+**Fill** (of a box of unit cubes):
+Which cubes are drawn: full (every cube), partly filled (the box's outline with its bottom layers filled and a column up the front left corner showing the height) or along the edges (the outline with one row of cubes along the length, width and height). A box that isn't full has its hidden edges dashed.
+_Avoid_: Mode, style, packing
+
+**Layer**:
+One level of cubes across the whole bottom of a box, length × width cubes. A partly filled box fills one or more layers from the bottom.
+_Avoid_: Floor, level, slice
+
+**Counted rows**:
+The row of cubes along the front bottom edge (the length), the row going back along the bottom right edge (the width) and the column up the front left edge (the height), beside the three labeled edges. They can be tinted blue so students see which cubes were counted.
+_Avoid_: Highlighted edges, edge cubes
+
 ### Nets
 
 **Net**:

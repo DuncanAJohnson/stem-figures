@@ -418,6 +418,49 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('unit-cubes', [
+    {
+      slug: 'rectangular-prism-of-unit-cubes-5-by-3-by-4',
+      title: 'Rectangular prism of unit cubes, 5 by 3 by 4',
+      alt: 'A rectangular prism built of unit cubes, 5 cubes long, 3 wide and 4 high, with the rows along each edge tinted blue and labeled 5 cubes, 3 cubes and 4 cubes',
+      caption:
+        'A box built of unit cubes, 5 cubes along the front, 3 going back and 4 high. The row along the front, the row going back on the right and the column up the front left are tinted blue and labeled 5 cubes, 3 cubes and 4 cubes, so students can count them and multiply to find the volume.',
+      settings: { length: 5, height: 4, highlight: true },
+    },
+    {
+      slug: 'box-with-a-bottom-layer-and-a-column-of-unit-cubes',
+      title: 'Box with a bottom layer and a column of unit cubes',
+      alt: 'An open box 4 cubes long, 3 wide and 5 high, with its bottom layer of 12 cubes filled and a blue column of cubes up the front left corner, labeled 4 cubes, 3 cubes and 5 cubes',
+      caption:
+        'The outline of a box, its back edges dashed, with only the bottom layer of unit cubes filled in and one column of cubes up the front left corner to show the height. The edges are labeled 4 cubes, 3 cubes and 5 cubes. Ask how many cubes fill the box, or how many more are needed.',
+      settings: { height: 5, fill: 'layers', highlight: true },
+    },
+    {
+      slug: 'box-with-unit-cubes-along-its-length-width-and-height',
+      title: 'Box with unit cubes along its length, width and height',
+      alt: 'The outline of a box with one row of cubes along its length, 6 cubes, its width, 3 cubes, and its height, 4 cubes, tinted blue',
+      caption:
+        'The outline of a box, its back edges dashed, with a single row of unit cubes along the front bottom edge, the bottom edge going back on the right and up the front left corner: 6, 3 and 4 cubes. Students picture the rest of the cubes and work out how many fill the box.',
+      settings: { length: 6, height: 4, fill: 'edges', highlight: true },
+    },
+    {
+      slug: 'rectangular-prism-of-centimeter-cubes-labeled-in-cm',
+      title: 'Rectangular prism of centimeter cubes labeled in cm',
+      alt: 'A rectangular prism built of 1 cm cubes, labeled 4 cm, 2 cm and 3 cm',
+      caption:
+        'A box built of unit cubes with its edges labeled as lengths instead of counts: 4 cm along the front, 2 cm going back and 3 cm high. Use it to connect counting cubes to multiplying length, width and height, with the volume in cubic centimeters.',
+      settings: { width: 2, lengthLabel: 'length', widthLabel: 'length', heightLabel: 'length' },
+    },
+    {
+      slug: 'box-with-two-layers-of-cubes-and-a-missing-height',
+      title: 'Box with two layers of cubes and a missing height',
+      alt: 'An open box 5 cubes long and 4 wide with two layers of cubes filled, its height labeled with a blank line',
+      caption:
+        'The outline of a box, 5 cubes long and 4 wide, with its bottom two layers of unit cubes filled and no column, and a blank line for its height. Tell students how many cubes fill the box and ask for the height.',
+      settings: { length: 5, width: 4, fill: 'layers', layers: 2, column: false, heightLabel: 'blank' },
+    },
+  ]),
+
   ...examplesOf('cylinder', [
     {
       slug: 'cylinder-with-radius-4-cm-and-height-10-cm',

@@ -55,6 +55,8 @@ import { buildTree } from './tree-diagram/layout.js'
 import * as tree from './tree-diagram/settings.js'
 import { buildCurve } from './normal-curve/layout.js'
 import * as normal from './normal-curve/settings.js'
+import { buildCubes } from './unit-cubes/layout.js'
+import * as cubes from './unit-cubes/settings.js'
 import { buildVenn } from './venn-diagram/layout.js'
 import * as venn from './venn-diagram/settings.js'
 
@@ -611,6 +613,22 @@ describe('3D shape', () => {
     const read = readShape(s)
     const figure = read.values ? buildShape(s, { ...read, values: read.values }) : null
     expect({ query: kind.settingsToQuery(s), read, figure }).toMatchSnapshot()
+  })
+})
+
+describe('unit cubes', () => {
+  test.each([
+    '',
+    'length=5&height=4&highlight=1',
+    'height=5&fill=layers&highlight=1',
+    'length=5&width=4&fill=layers&layers=2&column=0&heightLabel=blank',
+    'length=6&height=4&fill=edges&highlight=1&labelSize=large',
+    'width=2&lengthLabel=length&widthLabel=length&heightLabel=none&unit=in',
+    'length=1&width=1&height=1&fill=edges',
+    'length=10&width=2&height=1&highlight=1',
+  ])('%s', (q) => {
+    const s = cubes.settingsFromParams(params(q))
+    expect({ query: cubes.settingsToQuery(s), figure: buildCubes(s) }).toMatchSnapshot()
   })
 })
 
