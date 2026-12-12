@@ -22,6 +22,7 @@ import {
   ALL_ANGLES, ALL_LENGTHS, ALL_POINTS, LAYOUTS, SHAPES, TRIANGLE_MEASURES, partsOf, triangleFirst,
   type LayoutId, type ShapeId,
 } from './parts.js'
+import { namerOf } from './names.js'
 
 export { LAYOUTS, SHAPES, readMoved, writeMoved }
 export type { LayoutId, RawSettings, ShapeId }
@@ -219,11 +220,36 @@ const DEGREES = 'Type a number of degrees, like 60 or 67.5.'
 /** Names as the panel and messages write them: the teacher's, or the part's own letter. */
 export const nameOf = (s: Settings, point: string) => s[`name${point}`]?.trim() || point
 
+/**
+ * What the messages call a measure's part, as its row in the settings does: by
+ * its points' names (AB, ∠A) when the teacher has given them, else by what or
+ * where it is ("side 2", "angle 1"), never by the letters it's kept under.
+ * `opening` starts a message with a capital when it starts with such a name.
+ */
+function measureNamer(s: Settings) {
+  const parts = partsOf(s.layout, s.shape, s.shared)
+  const names = namerOf(s.layout, s.shape, parts, (p) => s[`name${p}`] ?? '')
+  const old = (m: MeasureKey) => (m === 'h' ? 'the height' : m.length === 1 ? `∠${nameOf(s, m)}` : `${nameOf(s, m[0])}${nameOf(s, m[1])}`)
+  const partOf = (m: MeasureKey) =>
+    m.length === 1 ? parts.angles.find((a) => a.id === (s.layout === 'side' ? m : `a${m}`)) : parts.lengths.find((l) => l.id === m)
+  const unnamed = new Set<string>()
+  const name = (m: MeasureKey) => {
+    const p = m === 'h' ? undefined : partOf(m)
+    if (!p || names.named(p)) return old(m)
+    const short = names.short(p)
+    unnamed.add(short)
+    return short
+  }
+  const opening = (problem: string) => ([...unnamed].some((n) => problem.startsWith(n)) ? problem[0].toUpperCase() + problem.slice(1) : problem)
+  return { name, opening }
+}
+
 export function readSimilar(s: Settings): SimilarRead {
   const problems: SimilarRead['problems'] = {}
   const given: SimilarRead['given'] = {}
   const own = measuresOf(s.layout, s.shape)
   const isAngle = (m: string) => m.length === 1 && m !== 'h'
+  const { name, opening } = measureNamer(s)
   const out = (base: Base | null, problem: string | null = null, field: SimilarRead['field'] = null): SimilarRead => ({ k, base, given, problems, problem, field })
 
   const k = s.layout === 'altitude' ? 1 : parseNumber(s.k)
@@ -242,22 +268,21 @@ export function readSimilar(s: Settings): SimilarRead {
   if (Object.keys(problems).length) return out(null)
 
   if (triangleFirst(s.layout, s.shape)) {
-    const solved = solveTriangle(given as Record<TrianglePart, number | null>, { names: { A: nameOf(s, 'A'), B: nameOf(s, 'B'), C: nameOf(s, 'C') } })
-    if (solved.problem) return out(null, solved.problem, solved.field)
+    const solved = solveTriangle(given as Record<TrianglePart, number | null>, { partName: name })
+    if (solved.problem) return out(null, opening(solved.problem), solved.field)
     return out({ kind: 'triangle', triangle: solved as Solved })
   }
   if (s.layout === 'side') {
     const kind = kindOf(s.shape as KindId)
-    const name = (m: QuadMeasure) => (m === 'h' ? 'the height' : isAngle(m) ? `∠${nameOf(s, m)}` : `${nameOf(s, m[0])}${nameOf(s, m[1])}`)
     for (const m of own) {
       const v = given[m]
-      if (v == null) problems[m] = isAngle(m) ? `Give ${name(m as QuadMeasure)} in degrees.` : `Give ${name(m as QuadMeasure)} a length.`
-      else if (isAngle(m) && (v <= 0 || v >= 180)) problems[m] = `${name(m as QuadMeasure)} has to be between 0° and 180°.`
-      else if (!isAngle(m) && v <= 0) problems[m] = `${name(m as QuadMeasure).replace(/^t/, 'T')} has to be more than 0.`
+      if (v == null) problems[m] = isAngle(m) ? `Give ${name(m)} in degrees.` : `Give ${name(m)} a length.`
+      else if (isAngle(m) && (v <= 0 || v >= 180)) problems[m] = opening(`${name(m)} has to be between 0° and 180°.`)
+      else if (!isAngle(m) && v <= 0) problems[m] = opening(`${name(m).replace(/^t/, 'T')} has to be more than 0.`)
     }
     if (Object.keys(problems).length) return out(null)
-    const corners = kind.corners(given as Record<QuadMeasure, number>, name)
-    if ('problem' in corners) return out(null, corners.problem, corners.field as MeasureKey | null)
+    const corners = kind.corners(given as Record<QuadMeasure, number>, (m) => name(m as MeasureKey))
+    if ('problem' in corners) return out(null, opening(corners.problem), corners.field as MeasureKey | null)
     return out({ kind: 'quadrilateral', corners, ...measure(corners) })
   }
   for (const m of own) {

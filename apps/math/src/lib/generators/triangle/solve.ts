@@ -41,14 +41,16 @@ export const sideOf = (u: Vertex, v: Vertex): Side => SIDES.find((s) => s.includ
  * @param given  angles in degrees (A, B, C) and lengths (AB, BC, CA); null when not given
  * @param options
  *   other: in the ambiguous case (two sides and an angle not between them), draw the second triangle
+ *   names: the vertices' names, for the messages
+ *   partName: what the messages call a side or an angle, in place of the names; a message can start with it as it is
  */
 export function solveTriangle(
   given: Record<Part, number | null>,
-  { other = false, names = {} }: { other?: boolean; names?: Partial<Record<Vertex, string>> } = {},
+  { other = false, names = {}, partName }: { other?: boolean; names?: Partial<Record<Vertex, string>>; partName?: (part: Part) => string } = {},
 ): Solved | Unsolved {
   const n = (v: Vertex) => names[v] || v
-  const sideName = (s: Side) => `${n(s[0] as Vertex)}${n(s[1] as Vertex)}`
-  const angleName = (v: Vertex) => `∠${n(v)}`
+  const sideName = (s: Side) => partName?.(s) ?? `${n(s[0] as Vertex)}${n(s[1] as Vertex)}`
+  const angleName = (v: Vertex) => partName?.(v) ?? `∠${n(v)}`
   const fail = (problem: string, field: Part | null = null): Unsolved => ({ problem, field })
 
   for (const v of ANGLES) {

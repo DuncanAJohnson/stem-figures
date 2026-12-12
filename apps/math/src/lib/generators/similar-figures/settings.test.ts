@@ -78,6 +78,32 @@ describe('readSimilar', () => {
     expect(readSimilar(cleanSettings({ shape: 'square', AB: '' })).problems.AB).toMatch(/Give AB a length/)
     expect(readSimilar(cleanSettings({ layout: 'shadow', PR: '-2' })).problems.PR).toMatch(/more than 0/)
   })
+
+  test('with the first figure’s names shown, a message names its parts by them', () => {
+    const read = (s: Record<string, unknown>) => readSimilar(cleanSettings(s))
+    expect(read({ AB: '1', BC: '1', CA: '5' }).problem).toBe("These sides can't make a triangle: AB + BC has to be longer than CA.")
+    expect(read({ A: '100', B: '90', CA: '5', AB: '', BC: '' }).problem).toBe('∠A + ∠B is already 190°, and a triangle\'s angles add up to 180°.')
+    expect(read({ nameA: 'J', nameB: 'K', nameC: 'L', AB: '0', BC: '3', CA: '4' }).problem).toBe('JK has to be longer than 0.')
+    expect(read({ shape: 'kite', AB: '5', DA: '1', B: '100' }).problem).toBe('DA is too short to reach: with these measures it has to be longer than 3.83.')
+    expect(read({ shape: 'square', AB: '' }).problems.AB).toBe('Give AB a length.')
+  })
+
+  test('with the first figure’s names cleared, a message names its parts as their rows do, never by hidden letters', () => {
+    const hidden = { nameA: '', nameB: '', nameC: '', nameD: '' }
+    const read = (s: Record<string, unknown>) => readSimilar(cleanSettings({ ...s, ...hidden }))
+    expect(read({ AB: '1', BC: '1', CA: '5' }).problem).toBe("These sides can't make a triangle: side 1 + side 2 has to be longer than side 3.")
+    expect(read({ A: '100', B: '90', CA: '5', AB: '', BC: '' }).problem).toBe("Angle 1 + angle 2 is already 190°, and a triangle's angles add up to 180°.")
+    expect(read({ A: '120', AB: '5', BC: '3', CA: '' }).problem).toBe('Side 2 has to be the longest side, since angle 1 is obtuse.')
+    expect(read({ layout: 'nested', AB: '1', BC: '1', CA: '5' }).problem).toBe("These sides can't make a triangle: side 1 + side 2 has to be longer than side 3.")
+    expect(read({ shape: 'kite', AB: '5', DA: '1', B: '100' }).problem).toBe('Side 4 is too short to reach: with these measures it has to be longer than 3.83.')
+    expect(read({ shape: 'trapezoid', AB: '7', CD: '7', h: '5', A: '65' }).problem).toBe('With bases the same length, this is a parallelogram. Make side 1 and side 3 different lengths.')
+    expect(read({ shape: 'square', AB: '' }).problems.AB).toBe('Give side 1 a length.')
+    expect(read({ shape: 'parallelogram', AB: '5', DA: '3', A: '190' }).problems.A).toBe('Angle 1 has to be between 0° and 180°.')
+  })
+
+  test('with only some names cleared, a named part keeps its name', () => {
+    expect(readSimilar(cleanSettings({ nameB: '', AB: '1', BC: '1', CA: '5' })).problem).toBe("These sides can't make a triangle: side 1 + side 2 has to be longer than CA.")
+  })
 })
 
 describe('answer keys', () => {
