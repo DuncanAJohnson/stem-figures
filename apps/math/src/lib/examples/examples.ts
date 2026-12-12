@@ -2597,13 +2597,13 @@ export const EXAMPLES: Example[] = [
     {
       slug: 'percent-tape-diagram-30-percent-of-50',
       title: 'Percent tape diagram: 30% of 50',
-      alt: 'A tape split into 10 equal parts each labeled 10%, the first 3 hatched, with a brace over the whole tape labeled 100% = 50 and a brace under the hatched parts labeled 30% = ?',
+      alt: 'A tape split into 10 equal parts each labeled 10%, the first 3 hatched, with a box the full width of the tape on top of it labeled 100% = 50 and a brace under the hatched parts labeled 30% = ?',
       caption:
-        'A percent tape in tenths for finding 30% of 50. Each of the 10 equal parts is 10%, the brace over the tape says the whole is 100% = 50, and the 3 hatched parts are braced below as 30% = ?. The hatching still shows on a black-and-white copy.',
+        'A percent tape in tenths for finding 30% of 50. Each of the 10 equal parts is 10%, the box across the top says the whole is 100% = 50, and the 3 hatched parts are braced below as 30% = ?. The hatching still shows on a black-and-white copy.',
       settings: {
         tapes: [{ parts: Array.from({ length: 10 }, (_, i) => ({ label: '10%', ...(i < 3 ? { shade: 'hatch' as const } : {}) })) }],
         braces: [
-          { side: 'above', from: 0, to: 9, label: '100%=50' },
+          { side: 'above', from: 0, to: 9, label: '100%=50', style: 'box' as const },
           { side: 'below', from: 0, to: 2, label: '30%=?' },
         ],
       },
