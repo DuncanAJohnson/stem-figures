@@ -6,9 +6,10 @@
 //   3x + 4 = x + 12    two tapes, one for each side, the same length
 //
 // Only sums can be built: each term is a number, ?, a letter with a whole
-// number in front (3x), or a group like 4(x + 9). A letter is drawn as long
-// as the average number unless both sides have letters: then the two tapes
-// can only be the same length with x at its solved size, so it's drawn that.
+// number in front (3x), or a group like 4(x + 9). With a total, the letter is
+// drawn at its real length, worked out from the brace (solve.ts). With
+// letters on both sides, the two tapes can only be the same length with x at
+// its solved size, so that's typed in as x's drawn length.
 
 import { MAX_PARTS, newBrace, newPart, valueOf, type Settings, type Tape } from './settings.js'
 

@@ -2,14 +2,15 @@
 //
 // Each part's length comes first, in units: its number when drawn to scale
 // (so 8 is twice 4), or 1 for equal parts. A letter, ? or empty part has no
-// number, so it's drawn as long as the size typed for it, or else as the
-// average numbered part, never solved, so the picture doesn't give the
-// answer away. Every part with the same label is the same length.
+// number, so it's drawn as long as the size typed for it, or else its length
+// worked out from the braces (solve.ts), or else as the average numbered
+// part. Every part with the same label is the same length.
 //
 // Then the tapes are stacked and lined up on the left, with one unit length
 // for all of them (or each stretched to the same length), their names to the
-// left, braces over and under them in rows where they'd overlap, braces
-// across tapes down the right side, and the caption underneath.
+// left, braces over and under them in rows where they'd overlap (boxes right
+// against the tape, curly braces beyond them), braces across tapes down the
+// right side, and the caption underneath.
 
 import { LABEL_SCALE } from '$shared/labelSize'
 import { layoutMath, type MathBox, type MathItem } from '$lib/shared/mathSvg.js'
@@ -17,6 +18,7 @@ import type { PlacedLabel } from '$lib/shapes/layout.js'
 import { r1, type Vec } from '$lib/shapes/vec.js'
 import { bracePath } from '../segment-addition/layout.js'
 import { SHADES, sizeKey, valueOf, type Brace, type LabelMode, type Settings, type Shade } from './settings.js'
+import { solveUnknowns } from './solve.js'
 
 const BASE_FS = 21 // labels, at medium labels
 const FIT = 480 // the longest tape, before it grows to fit its labels
@@ -29,8 +31,10 @@ const PAD = 12
 
 export type Blank = { x1: number; x2: number; y: number }
 export type Rect = { x: number; y: number; w: number; h: number }
-export type Line = { x1: number; y1: number; x2: number; y2: number; width: number; dashed: boolean }
-export type DrawnPart = Rect & { tape: number; part: number; shade: Shade; dashed: boolean }
+export type Line = { x1: number; y1: number; x2: number; y2: number; width: number }
+export type DrawnPart = Rect & { tape: number; part: number; shade: Shade }
+/** A brace drawn as a box: its rectangle, outlined and shaded. */
+export type DrawnBox = Rect & { brace: number; shade: Shade }
 export type TapeLayout = ReturnType<typeof buildTapes>
 
 /** Strokes: a tape's outline, a plain divider, and in a tape in groups, the dividers between groups and inside one. */
@@ -83,7 +87,8 @@ export function partSizes(s: Settings): number[][] {
   const known = numbered(false).length ? numbered(false) : numbered(true)
   const fallback = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 1
   const typed = new Map(s.sizes.map((z) => [z.label, valueOf(z.size)]))
-  return s.tapes.map((t) => t.parts.map((p) => valueOf(p.label) ?? typed.get(sizeKey(p)) ?? fallback))
+  const solved = solveUnknowns(s)
+  return s.tapes.map((t) => t.parts.map((p) => valueOf(p.label) ?? typed.get(sizeKey(p)) ?? solved.get(sizeKey(p)) ?? fallback))
 }
 
 export function buildTapes(s: Settings) {
@@ -101,13 +106,19 @@ export function buildTapes(s: Settings) {
   const partBoxes = s.tapes.map((t) => t.parts.map((p) => boxOf(p.label, p.mode)))
   const roomFor = (k: number, j: number) => (partBoxes[k][j] ? partBoxes[k][j]!.w + 20 : 0)
   // Units to pixels, tape by tape: one for all, or each tape stretched to the same length.
+  // A box over or under parts holds its label too: [tape, units it spans, room its label needs].
+  const boxRoom = s.braces.flatMap((b) => {
+    if (b.style !== 'box' || b.side === 'right') return []
+    const box = boxOf(b.label, b.mode)
+    return box ? [[b.tape, sizes[b.tape].slice(b.from, b.to + 1).reduce((a, v) => a + v, 0), box.w + 20]] : []
+  })
   let scales: number[]
   if (s.align === 'unit') {
-    const need = Math.max(0, ...sizes.flatMap((row, k) => row.map((v, j) => roomFor(k, j) / v)))
+    const need = Math.max(0, ...sizes.flatMap((row, k) => row.map((v, j) => roomFor(k, j) / v)), ...boxRoom.map(([, units, w]) => w / units))
     const scale = Math.min(MAX_LENGTH / longest, Math.max(FIT / longest, need))
     scales = totals.map(() => scale)
   } else {
-    const need = Math.max(0, ...sizes.flatMap((row, k) => row.map((v, j) => (roomFor(k, j) * totals[k]) / v)))
+    const need = Math.max(0, ...sizes.flatMap((row, k) => row.map((v, j) => (roomFor(k, j) * totals[k]) / v)), ...boxRoom.map(([k, units, w]) => (w * totals[k]) / units))
     const L = Math.min(MAX_LENGTH, Math.max(FIT, need))
     scales = totals.map((t) => L / t)
   }
@@ -128,26 +139,28 @@ export function buildTapes(s: Settings) {
   }
   const heightOf = (box: MathBox) => box.asc + box.desc
 
-  // Braces over and under each tape, in rows: shorter spans nearer the tape, and a span that
-  // overlaps one already in a row goes in the next row out.
-  type Row = { braces: number[]; depth: number }
+  // Braces over and under each tape, in rows: boxes right against the tape, then curly
+  // braces beyond them, shorter spans nearer the tape, and a span that overlaps one
+  // already in a row goes in the next row out.
+  type Row = { braces: number[]; depth: number; box: boolean }
   const rowsOf = (tape: number, side: 'above' | 'below') => {
     const list = s.braces.map((b, k) => ({ b, k })).filter(({ b }) => b.side === side && b.tape === tape)
-    list.sort((p, q) => p.b.to - p.b.from - (q.b.to - q.b.from) || p.b.from - q.b.from)
-    const rows: { spans: Brace[]; braces: number[]; depth: number }[] = []
+    list.sort((p, q) => Number(p.b.style !== 'box') - Number(q.b.style !== 'box') || p.b.to - p.b.from - (q.b.to - q.b.from) || p.b.from - q.b.from)
+    const rows: { spans: Brace[]; braces: number[]; depth: number; box: boolean }[] = []
     for (const { b, k } of list) {
-      let r = rows.findIndex((row) => row.spans.every((o) => b.to < o.from || b.from > o.to))
-      if (r < 0) r = rows.push({ spans: [], braces: [], depth: BRACE }) - 1
+      const box = b.style === 'box'
+      let r = rows.findIndex((row) => row.box === box && row.spans.every((o) => b.to < o.from || b.from > o.to))
+      if (r < 0) r = rows.push({ spans: [], braces: [], depth: box ? H : BRACE, box }) - 1
       rows[r].spans.push(b)
       rows[r].braces.push(k)
-      const box = boxOf(b.label, b.mode)
-      if (box) rows[r].depth = Math.max(rows[r].depth, BRACE + 5 + heightOf(box))
+      const label = boxOf(b.label, b.mode)
+      if (label && !box) rows[r].depth = Math.max(rows[r].depth, BRACE + 5 + heightOf(label))
     }
-    return rows.map(({ braces, depth }): Row => ({ braces, depth }))
+    return rows.map(({ braces, depth, box }): Row => ({ braces, depth, box }))
   }
   const above = s.tapes.map((_, k) => rowsOf(k, 'above'))
   const below = s.tapes.map((_, k) => rowsOf(k, 'below'))
-  const extent = (rows: Row[]) => rows.reduce((t, r) => t + BRACE_GAP + r.depth, 0)
+  const extent = (rows: Row[]) => rows.reduce((t, r) => t + (r.box ? 0 : BRACE_GAP) + r.depth, 0)
 
   // Down the page: each tape below the braces over it, and below the last one's braces under it.
   const tops: number[] = []
@@ -160,8 +173,8 @@ export function buildTapes(s: Settings) {
   })
   const bottom = y
 
-  // The tapes: each part's fill, the outline of each run of solid parts, dashed parts' edges,
-  // and the dividers between parts: thick at the end of each group, thin inside one.
+  // The tapes: each part's fill, each tape's outline, and the dividers between parts:
+  // thick at the end of each group, thin inside one.
   const parts: DrawnPart[] = []
   const outlines: Rect[] = []
   const lines: Line[] = []
@@ -169,52 +182,39 @@ export function buildTapes(s: Settings) {
     const at = edges[k]
     const top = tops[k]
     t.parts.forEach((p, j) => {
-      parts.push({ x: at[j], y: top, w: at[j + 1] - at[j], h: H, tape: k, part: j, shade: p.shade, dashed: p.dashed })
+      parts.push({ x: at[j], y: top, w: at[j + 1] - at[j], h: H, tape: k, part: j, shade: p.shade })
       const box = partBoxes[k][j]
       if (box) place(`part:${k}:${j}`, box, (at[j] + at[j + 1]) / 2, top + H / 2)
     })
-    let run = -1
-    t.parts.forEach((p, j) => {
-      if (!p.dashed && run < 0) run = j
-      if (run >= 0 && (p.dashed || j === t.parts.length - 1)) {
-        const end = p.dashed ? j : j + 1
-        outlines.push({ x: at[run], y: top, w: at[end] - at[run], h: H })
-        run = -1
-      }
-      if (p.dashed) {
-        // Its top and bottom, and its ends where it ends the tape; dividers come below.
-        const [x1, x2] = [at[j], at[j + 1]]
-        const edge = (ax: number, ay: number, bx: number, by: number) => lines.push({ x1: ax, y1: ay, x2: bx, y2: by, width: OUTLINE * 0.8, dashed: true })
-        edge(x1, top, x2, top)
-        edge(x1, top + H, x2, top + H)
-        if (j === 0) edge(x1, top, x1, top + H)
-        if (j === t.parts.length - 1) edge(x2, top, x2, top + H)
-      }
-    })
+    outlines.push({ x: 0, y: top, w: at[at.length - 1], h: H })
     for (let j = 1; j < t.parts.length; j++) {
-      const [a, b] = [t.parts[j - 1], t.parts[j]]
-      // Where a solid run meets a dashed part, the run's outline already draws the line.
-      if (a.dashed !== b.dashed) continue
-      const width = a.dashed ? OUTLINE * 0.8 : t.group > 1 ? (j % t.group ? THIN : THICK) : DIVIDER
-      lines.push({ x1: at[j], y1: top, x2: at[j], y2: top + H, width, dashed: a.dashed })
+      const width = t.group > 1 ? (j % t.group ? THIN : THICK) : DIVIDER
+      lines.push({ x1: at[j], y1: top, x2: at[j], y2: top + H, width })
     }
   })
 
-  // The braces over and under each tape.
+  // The braces over and under each tape: a box shares its edge with the tape (or the
+  // row of boxes before it), a curly brace keeps a little gap.
   const braces: string[] = []
+  const boxes: DrawnBox[] = []
   const tips: Vec[] = []
   const brace = (k: number, side: 'above' | 'below', rows: Row[]) => {
     const dir = side === 'above' ? -1 : 1
     let edge = side === 'above' ? tops[k] : tops[k] + H
     for (const row of rows) {
-      edge += dir * BRACE_GAP
+      if (!row.box) edge += dir * BRACE_GAP
       for (const i of row.braces) {
         const b = s.braces[i]
         const [x1, x2] = [edges[k][b.from], edges[k][b.to + 1]]
+        const label = boxOf(b.label, b.mode)
+        if (row.box) {
+          boxes.push({ x: x1, y: Math.min(edge, edge + dir * H), w: x2 - x1, h: H, brace: i, shade: b.shade })
+          if (label) place(`brace:${i}`, label, (x1 + x2) / 2, edge + (dir * H) / 2)
+          continue
+        }
         braces.push(bracePath([x1, edge], [x2, edge], [0, dir], BRACE))
         tips.push([x1, edge], [x2, edge])
-        const box = boxOf(b.label, b.mode)
-        if (box) place(`brace:${i}`, box, (x1 + x2) / 2, edge + dir * (BRACE + 5 + heightOf(box) / 2))
+        if (label) place(`brace:${i}`, label, (x1 + x2) / 2, edge + dir * (BRACE + 5 + heightOf(label) / 2))
       }
       edge += dir * row.depth
     }
@@ -224,35 +224,48 @@ export function buildTapes(s: Settings) {
     brace(k, 'below', below[k])
   })
 
-  // Braces across tapes, down the right side: one column each, unless they don't overlap.
+  // Braces across tapes, down the right side: boxes against the end of the longest tape,
+  // then curly braces, one column each, unless they don't overlap.
   const sideBraces = s.braces.map((b, k) => ({ b, k })).filter(({ b }) => b.side === 'right')
-  sideBraces.sort((p, q) => p.b.to - p.b.from - (q.b.to - q.b.from) || p.b.from - q.b.from)
-  const columns: { spans: Brace[]; width: number }[] = []
+  sideBraces.sort((p, q) => Number(p.b.style !== 'box') - Number(q.b.style !== 'box') || p.b.to - p.b.from - (q.b.to - q.b.from) || p.b.from - q.b.from)
+  const columns: { spans: Brace[]; width: number; box: boolean }[] = []
   const columnOf = new Map<number, number>()
   for (const { b, k } of sideBraces) {
-    let c = columns.findIndex((col) => col.spans.every((o) => b.to < o.from || b.from > o.to))
-    if (c < 0) c = columns.push({ spans: [], width: BRACE }) - 1
+    const box = b.style === 'box'
+    let c = columns.findIndex((col) => col.box === box && col.spans.every((o) => b.to < o.from || b.from > o.to))
+    if (c < 0) c = columns.push({ spans: [], width: box ? H : BRACE, box }) - 1
     columns[c].spans.push(b)
     columnOf.set(k, c)
-    const box = boxOf(b.label, b.mode)
-    if (box) columns[c].width = Math.max(columns[c].width, BRACE + 6 + box.w)
+    const label = boxOf(b.label, b.mode)
+    if (label) columns[c].width = Math.max(columns[c].width, box ? label.w + 20 : BRACE + 6 + label.w)
   }
-  // Clear of the tapes, and of any brace label over or under them that reaches past their end.
   let x = right
-  for (const l of labels) if (l.part.startsWith('brace:')) x = Math.max(x, l.x + l.box.w)
-  for (const b of blanks) x = Math.max(x, b.x2)
-  x = Math.max(right, x - 4) + BRACE_GAP + 4
+  let curly = false
   columns.forEach((col, c) => {
+    if (!col.box && !curly) {
+      // Clear of the tapes and boxes, and of any brace label over or under them that reaches past their end.
+      curly = true
+      let clear = x
+      for (const l of labels) if (l.part.startsWith('brace:')) clear = Math.max(clear, l.x + l.box.w)
+      for (const b of blanks) clear = Math.max(clear, b.x2)
+      x = Math.max(x, clear - 4) + BRACE_GAP + 4
+    }
     for (const { b, k } of sideBraces) {
       if (columnOf.get(k) !== c) continue
       const [y1, y2] = [tops[b.from], tops[b.to] + H]
+      const label = boxOf(b.label, b.mode)
+      if (col.box) {
+        boxes.push({ x, y: y1, w: col.width, h: y2 - y1, brace: k, shade: b.shade })
+        if (label) place(`brace:${k}`, label, x + col.width / 2, (y1 + y2) / 2)
+        continue
+      }
       braces.push(bracePath([x, y1], [x, y2], [1, 0], BRACE))
       tips.push([x, y1], [x, y2], [x + BRACE, (y1 + y2) / 2])
-      const box = boxOf(b.label, b.mode)
-      if (box) place(`brace:${k}`, box, x + BRACE + 6 + box.w / 2, (y1 + y2) / 2)
+      if (label) place(`brace:${k}`, label, x + BRACE + 6 + label.w / 2, (y1 + y2) / 2)
     }
-    x += col.width + 14
+    x += col.width + (col.box ? 0 : 14)
   })
+  for (const b of boxes) tips.push([b.x, b.y], [b.x + b.w, b.y + b.h])
 
   // Each tape's name, to its left, lined up on the right.
   s.tapes.forEach((t, k) => {
@@ -276,7 +289,7 @@ export function buildTapes(s: Settings) {
   const maxY = Math.max(...all.map((p) => p[1])) + PAD
   const frame = { x: r1(minX), y: r1(minY), w: r1(maxX - minX), h: r1(maxY - minY) }
 
-  return { frame, parts, outlines, lines, braces, labels, blanks, edges, tops, height: H, description: describe(s) }
+  return { frame, parts, outlines, lines, braces, boxes, labels, blanks, edges, tops, height: H, description: describe(s) }
 }
 
 /** The figure in words, for screen readers. */
@@ -284,8 +297,7 @@ function describe(s: Settings) {
   const said = (label: string, mode: LabelMode) => (mode === 'blank' ? 'a blank' : mode === 'text' && label.trim() ? label.trim() : 'empty')
   const tapes = s.tapes.map((t, k) => {
     const parts = t.parts.map((p) => {
-      const notes = [p.shade !== 'none' ? `shaded ${SHADES[p.shade].toLowerCase()}` : '', p.dashed ? 'dashed' : ''].filter(Boolean)
-      return `${said(p.label, p.mode)}${notes.length ? ` (${notes.join(', ')})` : ''}`
+      return `${said(p.label, p.mode)}${p.shade !== 'none' ? ` (shaded ${SHADES[p.shade].toLowerCase()})` : ''}`
     })
     const name = t.name.trim() || `Tape ${k + 1}`
     return `${name}: ${parts.join(', ')}${t.group > 1 ? `, in groups of ${t.group}` : ''}.`
@@ -296,6 +308,10 @@ function describe(s: Settings) {
         ? `across tapes ${b.from + 1} to ${b.to + 1}`
         : `${b.side} ${b.from === b.to ? `part ${b.from + 1}` : `parts ${b.from + 1} to ${b.to + 1}`} of tape ${b.tape + 1}`
     const what = said(b.label, b.mode)
+    if (b.style === 'box') {
+      const shade = b.shade !== 'none' ? `, shaded ${SHADES[b.shade].toLowerCase()}` : ''
+      return `A box ${where}${shade}${what === 'empty' ? '' : what === 'a blank' ? ', left blank' : `${shade ? ',' : ''} labeled ${what}`}.`
+    }
     return `A brace ${where}${what === 'empty' ? '' : what === 'a blank' ? ', left blank' : ` labeled ${what}`}.`
   })
   const caption = s.captionMode === 'text' && s.caption.trim() ? `Below: ${s.caption.trim()}.` : s.captionMode === 'blank' ? 'A blank line below.' : ''

@@ -4,15 +4,17 @@
 //
 // The figure is one or more tapes stacked and lined up on the left, each a
 // row of parts. A part is labeled with a number, typed math like x or ?, a
-// blank line or nothing, and can be shaded or drawn dashed (the difference
-// on a comparison tape). A tape can have a thick divider every few parts, for
-// wholes split into fourths or groups of x + 3. Braces go over or under any
-// run of parts on a tape, or down the right side across several tapes, each
-// with its own label.
+// blank line or nothing, and can be shaded. A tape can have a thick divider
+// every few parts, for wholes split into fourths or groups of x + 3. Braces
+// go over or under any run of parts on a tape, or down the right side across
+// several tapes, each with its own label, drawn as a curly brace or as a box
+// against the tape (the whole bar of a bar model), which can be shaded too.
 //
 // In the page address each tape is one value (tape=Boys|group=4), each part
-// one (part=x|tape=1|shade=hatch), each brace one (brace=0-2|side=below|label=27)
-// and each typed size one (size=x|7).
+// one (part=x|tape=1|shade=hatch), each brace one
+// (brace=0-2|side=below|label=27|style=box) and each typed size one (size=x|7).
+// Parts used to have a dashed outline; an old address with dashed=1 still
+// opens, drawn solid.
 
 import { cleanLabelSize, type LabelSize } from '$shared/labelSize'
 
@@ -33,6 +35,10 @@ export type Shade = keyof typeof SHADES
 export const SIDES = { above: 'Above', below: 'Below', right: 'Right side' } as const
 export type Side = keyof typeof SIDES
 
+/** How a brace is drawn: a curly brace, or a box right against the tape. */
+export const BRACE_STYLES = { curly: 'Curly brace', box: 'Box' } as const
+export type BraceStyle = keyof typeof BRACE_STYLES
+
 /** How long parts are drawn: from their numbers, or all the same. */
 export const SCALES = { scale: 'To scale', equal: 'Equal parts' } as const
 export type Scale = keyof typeof SCALES
@@ -41,14 +47,15 @@ export type Scale = keyof typeof SCALES
 export const ALIGNS = { unit: 'Same unit on every tape', width: 'Every tape the same length' } as const
 export type Align = keyof typeof ALIGNS
 
-export type Part = { label: string; mode: LabelMode; shade: Shade; dashed: boolean }
+export type Part = { label: string; mode: LabelMode; shade: Shade }
 /** A tape: its name on the left, its parts, and a thick divider every `group` parts (0 for none). */
 export type Tape = { name: string; parts: Part[]; group: number }
 /**
  * A brace. Above or below: from part `from` to part `to` of tape `tape`, both
- * included. On the right: from tape `from` to tape `to`.
+ * included. On the right: from tape `from` to tape `to`. A box is shaded
+ * with `shade`; a curly brace has none.
  */
-export type Brace = { side: Side; tape: number; from: number; to: number; label: string; mode: LabelMode }
+export type Brace = { side: Side; tape: number; from: number; to: number; label: string; mode: LabelMode; style: BraceStyle; shade: Shade }
 /** How long the parts labeled `label` are drawn (a letter, ?, or '' for empty parts), when they have no number of their own. */
 export type Size = { label: string; size: string }
 
@@ -65,14 +72,14 @@ export type Settings = {
 }
 export type RawSettings = Record<string, any>
 
-export const newPart = (label = '', more: Partial<Part> = {}): Part => ({ label, mode: 'text', shade: 'none', dashed: false, ...more })
+export const newPart = (label = '', more: Partial<Part> = {}): Part => ({ label, mode: 'text', shade: 'none', ...more })
 export const newTape = (labels: string[] = [''], name = ''): Tape => ({ name, parts: labels.map((l) => newPart(l)), group: 0 })
-export const newBrace = (side: Side, tape: number, from: number, to: number, label = ''): Brace => ({ side, tape, from, to, label, mode: 'text' })
+export const newBrace = (side: Side, tape: number, from: number, to: number, label = '', more: Partial<Brace> = {}): Brace => ({ side, tape, from, to, label, mode: 'text', style: 'curly', shade: 'none', ...more })
 
 export const DEFAULT_SETTINGS: Settings = {
   tapes: [{ name: '', parts: [newPart('45'), newPart('?', { shade: 'gray' })], group: 0 }],
   braces: [newBrace('above', 0, 0, 1, '120')],
-  sizes: [{ label: '?', size: '75' }],
+  sizes: [],
   scale: 'scale',
   align: 'unit',
   caption: '',
@@ -81,11 +88,10 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 const PART_DEFAULTS: Part = newPart()
-const BRACE_DEFAULTS = { side: 'above', tape: 0, label: '', mode: 'text' }
+const BRACE_DEFAULTS = { side: 'above', tape: 0, label: '', mode: 'text', style: 'curly', shade: 'none' }
 
 const str = (v: unknown, max: number) => (v === undefined || v === null ? '' : String(v).slice(0, max))
 const num = (v: unknown, fallback: number) => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v)) ? Number(v) : fallback)
-const bool = (v: unknown, fallback: boolean) => (v === true || v === '1' || v === 1 ? true : v === false || v === '0' || v === 0 ? false : fallback)
 const keyOf = <T extends string>(names: Record<T, string>, v: unknown, fallback: T): T => (typeof v === 'string' && v in names ? (v as T) : fallback)
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
@@ -120,7 +126,6 @@ function cleanPart(p: any): Part {
     label: str(p?.label, 40),
     mode: keyOf(LABEL_MODES, p?.mode, 'text'),
     shade: keyOf(SHADES, p?.shade, 'none'),
-    dashed: bool(p?.dashed, false),
   }
 }
 
@@ -149,7 +154,11 @@ export function cleanSettings(s: RawSettings): Settings {
     if (side !== 'right' && !tapes[tape]) continue
     const last = side === 'right' ? tapes.length - 1 : tapes[tape].parts.length - 1
     if (to < 0 || from > last) continue
-    braces.push({ side, tape, from: clamp(from, 0, last), to: clamp(to, 0, last), label: str(b?.label, 40), mode: keyOf(LABEL_MODES, b?.mode, 'text') })
+    const style = keyOf<BraceStyle>(BRACE_STYLES, b?.style, 'curly')
+    braces.push({
+      side, tape, from: clamp(from, 0, last), to: clamp(to, 0, last), label: str(b?.label, 40), mode: keyOf(LABEL_MODES, b?.mode, 'text'),
+      style, shade: style === 'box' ? keyOf(SHADES, b?.shade, 'none') : 'none',
+    })
   }
 
   // A typed size only for a label that's on the figure without a number, once each.
@@ -209,9 +218,9 @@ export function settingsToQuery(s: Settings): string {
   if (figure(s) !== figure(d)) {
     s.tapes.forEach((t, k) => {
       params.append('tape', joinParts(t.name, { group: t.group }, { group: 0 }))
-      for (const p of t.parts) params.append('part', joinParts(p.label, { tape: k, mode: p.mode, shade: p.shade, dashed: p.dashed }, { ...PART_DEFAULTS, tape: 0 }))
+      for (const p of t.parts) params.append('part', joinParts(p.label, { tape: k, mode: p.mode, shade: p.shade }, { ...PART_DEFAULTS, tape: 0 }))
     })
-    for (const b of s.braces) params.append('brace', joinParts(`${b.from}-${b.to}`, { side: b.side, tape: b.tape, label: b.label, mode: b.mode }, BRACE_DEFAULTS))
+    for (const b of s.braces) params.append('brace', joinParts(`${b.from}-${b.to}`, { side: b.side, tape: b.tape, label: b.label, mode: b.mode, style: b.style, shade: b.shade }, BRACE_DEFAULTS))
     // No braces or sizes is written, or the figure would open with the default's.
     if (!s.braces.length) params.set('brace', '')
     for (const z of s.sizes) params.append('size', `${encodeURIComponent(z.label)}|${encodeURIComponent(z.size)}`)

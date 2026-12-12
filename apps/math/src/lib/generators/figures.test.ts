@@ -555,6 +555,7 @@ const TAPE = [
   'caption=3x%2B4%3Dx%2B12&tape=&part=x&part=x&part=x&part=4&tape=&part=x%7Ctape%3D1&part=12%7Ctape%3D1&brace=&size=x%7C4',
   'scale=equal&align=width&captionMode=blank&labelSize=large&tape=Before&part=&part=&part=&tape=&part=3%25201%252F2%7Ctape%3D1%7Cmode%3Dblank%7Cshade%3Ddots&part=x%7Ctape%3D1%7Cshade%3Dcross%7Cdashed%3D1&brace=0-1%7Cside%3Dbelow%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3Da%7Cmode%3Dblank&size=',
   'tape=A&part=x%7Ctape%3D7&brace=5-9&scale=wide&size=x%7Cbig',
+  'tape=&part=1%25201%252F2%7Cshade%3Dblue&part=%253F&brace=0-1%7Clabel%3D3%25203%252F4%7Cstyle%3Dbox%7Cshade%3Dblue&brace=0-1%7Cside%3Dbelow%7Clabel%3Dtotal&brace=0-0%7Cside%3Dright%7Clabel%3Dall%7Cstyle%3Dbox&size=',
 ]
 
 describe('tape diagram', () => {
