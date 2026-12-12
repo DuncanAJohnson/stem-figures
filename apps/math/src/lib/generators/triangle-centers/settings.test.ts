@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { exampleDetails } from '$lib/examples/details.server'
 import { EXAMPLES } from '$lib/examples/examples'
 import {
-  DEFAULT_SETTINGS, centerName, cleanSettings, midsegmentsOf, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesWithPoints,
+  DEFAULT_SETTINGS, centerName, cleanSettings, midsegmentsOf, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesInParts, sidesWithPoints,
 } from './settings.js'
 
 const params = (q: string) => settingsFromParams(new URLSearchParams(q))
@@ -19,6 +19,15 @@ describe('the page address', () => {
       ['25', '', '6', 'text', '4x-8', '', 'O', 'incenter', 'center', true, true, 'dotted', false, -15, 'cA:4,-6'],
     )
     expect(settingsToQuery(s)).toBe(q)
+  })
+
+  test('marks and labels set on the figure come back the same, and nonsense in them is ignored', () => {
+    const q = 'ABTicks=1&ALabel=measure&AArcs=2&ABaTicks=0&cATicks=3'
+    const s = params(q)
+    expect([s.ALabel, s.AArcs, s.ABTicks, s.ABaTicks, s.ABbTicks, s.cATicks]).toEqual(['measure', 2, 1, 0, -1, 3])
+    expect(settingsToQuery(s)).toBe(q)
+    const bad = params('AArcs=9&ABTicks=-1&cATicks=7')
+    expect([bad.AArcs, bad.ABTicks, bad.cATicks]).toEqual([0, 0, -1])
   })
 
   test('nonsense falls back to defaults', () => {
@@ -49,6 +58,12 @@ describe('what each construction offers', () => {
     expect(midsegmentsOf(params('center=midsegment&midsegment=all'))).toEqual(['AB', 'BC', 'CA'])
     expect(sidesWithPoints(params('center=incenter'))).toEqual([])
     expect(sidesWithPoints(params('center=incenter&circle=1'))).toEqual(['AB', 'BC', 'CA'])
+  })
+
+  test('a side is split into labeled parts only where the construction has them', () => {
+    expect(sidesInParts(params(''))).toEqual(['AB', 'BC', 'CA'])
+    expect(sidesInParts(params('center=incenter&circle=1'))).toEqual([])
+    expect(sidesInParts(params('center=midsegment&midsegment=BC'))).toEqual(['AB', 'CA'])
   })
 
   test('the triangle is read the Triangle Generator’s way', () => {

@@ -391,8 +391,8 @@ export const COPY: Record<string, GeneratorCopy> = {
       'One construction: circumcenter, incenter, centroid, orthocenter, or one midsegment or all three',
       'Lines that run across the triangle or stop at the center, solid, dashed or dotted',
       'A circumscribed or inscribed circle, and segments from the center to the corners or to the sides',
-      'Letters for the corners, the center and the points on the sides (midpoints, feet or where the circle touches)',
-      'A label on each segment: its length, math like 2x + 3, or nothing; marks on or off; a unit and rounding',
+      'Click any part of the figure to change it: rename a corner, the center or a point on a side (midpoints, feet or where the circle touches), or label a side, an angle or a segment with its measure or math like 2x + 3',
+      'Ticks on any segment or side and arcs on any angle, set by clicking it, with the construction’s own marks on or off; a unit and rounding',
       'Which side sits at the bottom, flip and turn, and labels dragged where you want them',
     ],
     faqs: [
@@ -406,7 +406,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'How do I write a centroid problem like 3x + 8 and x + 6?',
-        a: 'Pick Centroid, leave the medians running to the midpoints, then under Labels and marks set the segment from a corner to the centroid to text 3x + 8 and the one from the centroid to the midpoint to x + 6. Both labels go on the same side of the median. The longer part is always the one from the corner, twice the other, so 3x + 8 = 2(x + 6).',
+        a: 'Pick Centroid and leave the medians running to the midpoints. Click the segment from a corner to the centroid on the figure, choose Text and type 3x + 8, then click the one from the centroid to the midpoint and type x + 6. Both labels go on the same side of the median. The longer part is always the one from the corner, twice the other, so 3x + 8 = 2(x + 6).',
       },
       {
         q: 'Can I show several centers at once, or the Euler line?',

@@ -48,9 +48,10 @@ and `docs/adr/` for decisions.
   the centroid, altitudes to the orthocenter (sides and altitudes run on in
   dashes outside an obtuse triangle), or one or all three midsegments. Lines
   across the triangle or to the center, an inscribed or circumscribed circle,
-  segments from the center, letters for the center and the points on the
-  sides, labels on each segment (a length, typed math or nothing), and ticks,
-  arcs, parallel arrows and right-angle squares that turn off together.
+  segments from the center, and ticks, arcs, parallel arrows and right-angle
+  squares that turn off together. Every corner, angle, side, segment, point
+  and label on the figure can be clicked to rename it, label it (a measure,
+  typed math or nothing) or give it ticks or arcs, as on Parallel Lines.
 - `/rectangle`, `/parallelogram`, `/trapezoid`, `/kite` **Rectangle,
   Parallelogram, Trapezoid and Kite Generators**: one page each, drawing its
   own kinds (rectangles and squares; parallelograms and rhombi; trapezoids,

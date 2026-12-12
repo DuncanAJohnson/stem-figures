@@ -1,25 +1,36 @@
 <script lang="ts">
-  // The Triangle Centers Generator: the construction to draw and its letters,
-  // then the triangle's measures, on the left; segment labels and position in
-  // collapsed settings; the figure card on the right. Settings are mirrored
-  // into the page address, like the Triangle Generator's, and when the
-  // measures stop making a triangle the last one that did stays on screen.
+  // The Triangle Centers Generator: the construction to draw and the
+  // triangle's measures on the left, and the figure on the right, where every
+  // corner, angle, side, segment, point and label can be clicked to name,
+  // label or mark it, as on the Parallel Lines and Transversal Generator.
+  // Settings are mirrored into the page address, like the Triangle
+  // Generator's, and when the measures stop making a triangle the last one
+  // that did stays on screen.
   import { RotateCw, Tag } from '@lucide/svelte'
+  import { tick } from 'svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import Section from '$shared/Section.svelte'
+  import AngleOptions from '$lib/labeling/AngleOptions.svelte'
+  import CountPicker from '$lib/labeling/CountPicker.svelte'
+  import LabelPicker from '$lib/labeling/LabelPicker.svelte'
+  import type { AngleLabel, AngleStyle } from '$lib/labeling/options.js'
+  import PickLayer from '$lib/labeling/PickLayer.svelte'
+  import type { Part as Pick } from '$lib/labeling/pick.js'
+  import Popover from '$lib/labeling/Popover.svelte'
   import MathInput from '$lib/shared/MathInput.svelte'
+  import FigureLabels from '$lib/shapes/FigureLabels.svelte'
   import LineStylePicker from '$lib/shapes/LineStylePicker.svelte'
-  import PartLabel from '$lib/shapes/PartLabel.svelte'
-  import { ROUND_NAMES, UNITS, pretty, roundTo } from '$lib/shapes/parts.js'
+  import { INK, ROUND_NAMES, UNITS, pretty, roundTo, type LabelMode } from '$lib/shapes/parts.js'
   import ShapeFigure from '$lib/shapes/ShapeFigure.svelte'
   import type { TriangleRead } from '../triangle/settings.js'
-  import type { Part, Side, Solved, Vertex } from '../triangle/solve.js'
+  import { OPPOSITE, type Part, type Side, type Solved, type Vertex } from '../triangle/solve.js'
   import { buildCenters } from './layout.js'
+  import { partOfLabel, pickableOf, stillThere } from './pick.js'
   import {
     ANGLES, CENTERS, CENTER_NAME, DEFAULT_SETTINGS, SIDES,
-    centerName, cleanSettings, readMoved, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesWithPoints, writeMoved,
+    centerName, cleanSettings, readMoved, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesInParts, writeMoved,
     type Center, type Offset, type RawSettings, type Segment, type Settings,
   } from './settings.js'
 
@@ -47,7 +58,7 @@
   const sideName = (side: Side) => `${name(side[0] as Vertex)}${name(side[1] as Vertex)}`
   const center = $derived(centerName(clean))
 
-  // What each construction is, its lines, and the points on its sides.
+  // What each construction is, and its lines.
   const ABOUT: Record<Center, string> = {
     circumcenter: 'The perpendicular bisectors of the sides meet at the circumcenter, the same distance from every corner.',
     incenter: 'The angle bisectors meet at the incenter, the same distance from every side.',
@@ -61,16 +72,14 @@
     incenter: ['To the side across', 'To the center'],
     centroid: ['To the midpoints', 'To the center'],
   }
-  const POINTS: Record<Center, string> = {
-    circumcenter: 'Midpoints',
-    incenter: 'Where the circle touches',
-    centroid: 'Midpoints',
-    orthocenter: 'Where the altitudes land',
-    midsegment: 'Midpoints',
+  /** What the point on a side is, in this construction. */
+  function pointTitle(side: Side) {
+    if (clean.center === 'incenter') return `Where the circle touches ${sideName(side)}`
+    if (clean.center === 'orthocenter') return `Where the altitude from ${name(OPPOSITE[side] as Vertex)} lands`
+    return `Midpoint of ${sideName(side)}`
   }
-  const pointsShown = $derived(sidesWithPoints(clean))
 
-  /** A segment as the settings name it: AF, PA, GD, the midsegment ED. */
+  /** A segment as the figure names it: AF, PA, GD, the midsegment ED. */
   function segmentName(id: Segment) {
     const point = (side: Side) => clean[`point${side}` as const].trim()
     const c = center || 'the center'
@@ -84,30 +93,40 @@
     if (id.startsWith('h')) return `The altitude from ${name(id[1] as Vertex)}`
     return `The midsegment parallel to ${sideName(id.slice(1) as Side)}`
   }
-  /** Short, for the row: AF, PA. */
-  function segmentShort(id: Segment) {
+  /** Short, for a popup's title: Segment AF, Segment PA. */
+  function segmentTitle(id: Segment) {
     const long = segmentName(id)
     const m = long.match(/^(\S{1,4}) to (\S{1,4})$/)
-    return m ? `${m[1]}${m[2]}` : long.replace(/^The /, '').replace(/ parallel to /, ' ∥ ')
+    return m ? `Segment ${m[1]}${m[2]}` : long.replace(/^The /, '').replace(/^./, (c) => c.toUpperCase())
+  }
+  /** What a part of the figure is called, in its popup and to a screen reader. */
+  function partName(part: Pick) {
+    const k = part.key
+    if (part.kind === 'angle') return `Angle ${name(k as Vertex)}`
+    if (part.kind === 'line') return (SIDES as readonly string[]).includes(k) ? `Side ${sideName(k as Side)}` : segmentTitle(k as Segment)
+    if (k === 'o') return clean.center === 'midsegment' ? 'Center' : CENTERS[clean.center]
+    if (k.startsWith('v')) return `Corner ${name(k[1] as Vertex)}`
+    return pointTitle(k.slice(1) as Side)
   }
 
   // How each length reads.
   const unitText = $derived(clean.unit.trim() ? ` ${clean.unit.trim()}` : '')
   const rounded = (v: number) => roundTo(v, clean.round)
-  const lengthText = (v: number | undefined) => (v === undefined || !good.triangle.sized ? null : `${rounded(v)}${unitText}`)
+  const lengthText = (v: number | undefined) => (v === undefined || !good.triangle.sized ? '' : `${rounded(v)}${unitText}`)
   function sideText(side: Side) {
     const typed = clean[side].trim()
-    if (!good.triangle.sized) return null
+    if (!good.triangle.sized) return ''
     return `${typed ? pretty(typed) : rounded(good.triangle.sides[side])}${unitText}`
   }
-  const solvedNote = $derived(`Its length, worked out and rounded to ${ROUND_NAMES[clean.round]}.`)
-  const NO_LENGTHS = 'No side has a length, so the triangle has a shape but no size. Give a side to show lengths.'
+  const angleText = (v: Vertex) => `${clean[v].trim() ? pretty(clean[v]) : rounded(good.triangle.angles[v])}°`
   function solvedText(k: Part) {
     const t = read.triangle
     if (!t) return ''
     return rounded(ANGLES.includes(k as Vertex) ? t.angles[k as Vertex] : t.sides[k as Side])
   }
   const fieldProblem = $derived(MEASURES.map((k) => read.problems[k]).find(Boolean) ?? null)
+  /** What's wrong with a measure, or with the three together, for its popup. */
+  const problemOf = (k: Part) => read.problems[k] ?? (fieldProblem ? null : read.problem)
 
   function moveLabel(part: string, offset: Offset) {
     const moved = readMoved(s.moved)
@@ -125,15 +144,49 @@
   }
   const page = { ...gen, apply: (preset: Settings) => ((pickedOther = false), gen.apply(preset)) }
 
-  const segments = $derived(segmentsOf(clean))
-  const labeled = $derived(segments.filter((id) => clean[`${id}Label` as const] !== 'none' && clean[`${id}Label` as const] !== 'auto'))
+  // The figure, held still while a label is dragged so it doesn't rescale under the pointer.
+  let frozen = $state<typeof drawing.frame | null>(null)
+  const shown = $derived({ ...drawing, frame: frozen ?? drawing.frame })
+  const pick = $derived(pickableOf(shown, clean, partName))
+  const parts = $derived(sidesInParts(clean))
+
+  // The popup open, for one part of the figure, and where.
+  let popup = $state<{ part: Pick; at: { x: number; y: number } } | null>(null)
+  const close = () => (popup = null)
+  const open = (part: Pick, at: { x: number; y: number }) => (popup = { part, at })
+  const switchTo = (part: Pick) => popup && (popup = { ...popup, part })
+  // A part that's gone (another construction, a point no longer drawn) closes its popup.
+  $effect(() => {
+    if (popup && !stillThere(popup.part, pick)) close()
+  })
+
+  /** How a side, angle or segment reads now: auto is its measure when typed, else nothing. */
+  const shownMode = (mode: LabelMode, given: boolean): AngleLabel => (mode === 'auto' ? (given ? 'measure' : 'none') : mode)
+  const isRight = (v: Vertex) => Math.abs(good.triangle.angles[v] - 90) < 1e-6
+  /** An angle's label and arcs, in the shape AngleOptions edits. */
+  const angleStyle = (v: Vertex): AngleStyle => ({
+    label: shownMode(clean[`${v}Label`], !!clean[v].trim()),
+    text: clean[`${v}Text`],
+    mark: clean[`${v}Arcs`] ? (String(clean[`${v}Arcs`]) as AngleStyle['mark']) : 'none',
+    shade: 0,
+  })
+  /** Choosing Text puts the cursor in its box, ready to type. */
+  const typeText = (mode: AngleLabel) => mode === 'text' && tick().then(() => document.querySelector<HTMLElement>('#pop-text')?.focus())
+  function setAngle(v: Vertex, patch: Partial<AngleStyle>) {
+    if (patch.label) typeText((s[`${v}Label`] = patch.label))
+    if (patch.text !== undefined) s[`${v}Text`] = patch.text
+    if (patch.mark) s[`${v}Arcs`] = patch.mark === 'none' || patch.mark === 'right' ? 0 : Number(patch.mark)
+  }
+  /** The ticks a segment shows: the teacher's, else the construction's own. */
+  const ticksShown = (id: Segment) => drawing.segmentTicks[id] ?? 0
+
+  const labeled = $derived(
+    [...segmentsOf(clean), ...MEASURES].filter((id) => !['none', 'auto'].includes(clean[`${id}Label` as `${Segment}Label`])).length,
+  )
   const labelsSummary = $derived(
-    [
-      labeled.length ? `${labeled.length} labeled` : 'no segment labels',
-      clean.marks ? 'marks' : 'no marks',
-      clean.unit.trim(),
-      clean.moved ? 'labels moved' : '',
-    ].filter(Boolean).join(' · '),
+    [labeled ? `${labeled} labeled` : 'no labels', clean.unit.trim(), `to ${ROUND_NAMES[clean.round]}`, clean.moved ? 'labels moved' : '']
+      .filter(Boolean)
+      .join(' · '),
   )
   const positionSummary = $derived(
     [`${sideName(clean.base)} at the bottom`, clean.flip ? 'flipped' : '', clean.rotate ? `turned ${clean.rotate}°` : ''].filter(Boolean).join(' · '),
@@ -142,6 +195,37 @@
   let svg = $state<SVGSVGElement>()
   const filename = $derived(clean.center === 'midsegment' ? 'triangle-midsegment' : `triangle-${clean.center}`)
 </script>
+
+{#snippet labelGroup(mode: AngleLabel, measure: boolean, onpick: (v: AngleLabel) => void, text: string, ontext: (v: string) => void)}
+  <div class="group">
+    <span class="name" id="pop-label">Label</span>
+    <LabelPicker id="pop-label" value={mode} {measure} onpick={(m) => (onpick(m), typeText(m))} />
+    {#if mode === 'text'}<MathInput id="pop-text" aria-label="Label text" placeholder="2x + 3" bind:value={() => text, ontext} />{/if}
+  </div>
+{/snippet}
+
+{#snippet measureGroup(k: Part)}
+  {@const angle = ANGLES.includes(k as Vertex)}
+  <div class="group">
+    <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{clean[k].trim() ? '' : 'worked out from the others; type to give it'}</span></span>
+    <div class="row">
+      <MathInput
+        id="pop-measure" aria-label={angle ? `Angle ${name(k as Vertex)} in degrees` : `Length of ${sideName(k as Side)}`}
+        placeholder={clean[k].trim() ? '' : solvedText(k)} aria-invalid={!!problemOf(k)} bind:value={s[k]}
+      />
+      <span class="suffix" aria-hidden="true">{angle ? '°' : clean.unit.trim()}</span>
+    </div>
+    {#if problemOf(k)}<p class="problem">{problemOf(k)}</p>{/if}
+  </div>
+{/snippet}
+
+{#snippet nameGroup(label: string, placeholder: string, value: string, onvalue: (v: string) => void, hint = '')}
+  <label class="group">
+    <span class="name">{label}</span>
+    <input class="letter" type="text" maxlength="4" {placeholder} {value} oninput={(e) => onvalue(e.currentTarget.value)} />
+    {#if hint}<span class="hint">{hint}</span>{/if}
+  </label>
+{/snippet}
 
 <GeneratorPage name="Triangle Centers Generator" {filename} gen={page} {svg} bind:labelSize={s.labelSize} printWidth={6}>
   {#snippet inputs()}
@@ -167,6 +251,20 @@
         </div>
       {/if}
 
+      {#if clean.center === 'midsegment'}
+        <div class="field">
+          <span id="which">Midsegment</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="which">
+            {#each SIDES as side}
+              <button type="button" role="radio" aria-checked={clean.midsegment === side} class:on={clean.midsegment === side} onclick={() => (s.midsegment = side)}>∥ {sideName(side)}</button>
+            {/each}
+            <button type="button" role="radio" aria-checked={clean.midsegment === 'all'} class:on={clean.midsegment === 'all'} onclick={() => (s.midsegment = 'all')}>All three</button>
+          </div>
+        </div>
+      {/if}
+
+      <LineStylePicker id="style" label={clean.center === 'midsegment' ? 'Line' : 'Lines'} bind:value={s.style} />
+
       {#if clean.center === 'circumcenter' || clean.center === 'incenter'}
         {@const inner = clean.center === 'incenter'}
         <label class="check">
@@ -185,39 +283,10 @@
         {/if}
       {/if}
 
-      {#if clean.center === 'midsegment'}
-        <div class="field">
-          <span id="which">Midsegment</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="which">
-            {#each SIDES as side}
-              <button type="button" role="radio" aria-checked={clean.midsegment === side} class:on={clean.midsegment === side} onclick={() => (s.midsegment = side)}>∥ {sideName(side)}</button>
-            {/each}
-            <button type="button" role="radio" aria-checked={clean.midsegment === 'all'} class:on={clean.midsegment === 'all'} onclick={() => (s.midsegment = 'all')}>All three</button>
-          </div>
-        </div>
-      {/if}
-
-      <LineStylePicker id="style" label={clean.center === 'midsegment' ? 'Line' : 'Lines'} bind:value={s.style} />
-
-      <h3 class="sub">Letters</h3>
-      <div class="letters">
-        {#if clean.center !== 'midsegment'}
-          {@const key = CENTER_NAME[clean.center]}
-          <label class="letter">
-            <span>{CENTERS[clean.center]}</span>
-            <input type="text" maxlength="4" placeholder={DEFAULT_SETTINGS[key]} bind:value={s[key]} />
-          </label>
-        {/if}
-        {#each SIDES as side}
-          {#if pointsShown.includes(side)}
-            <label class="letter">
-              <span>On {sideName(side)}</span>
-              <input type="text" maxlength="4" placeholder={DEFAULT_SETTINGS[`point${side}`]} bind:value={s[`point${side}` as const]} />
-            </label>
-          {/if}
-        {/each}
-      </div>
-      {#if pointsShown.length}<p class="hint">{POINTS[clean.center]} on the sides. Clear a box to leave a point unnamed.</p>{/if}
+      <label class="check">
+        <input type="checkbox" bind:checked={s.marks} />
+        <span>Marks <span class="hint">right-angle squares, ticks on equal parts, arcs on bisected angles and parallel arrows</span></span>
+      </label>
     </section>
 
     <section class="card">
@@ -225,14 +294,13 @@
         <h2 class="card-head">Triangle</h2>
         <HelpTip id="measure-tip" label="How to give the measures">
           Fill in any three: two angles and a side, two sides and an angle, or three sides, as in the Triangle Generator. Try an
-          obtuse angle, or 90°, to see where the center goes. Type sqrt for √ and / for a fraction. Rename a corner in the box
-          before its angle.
+          obtuse angle, or 90°, to see where the center goes. Type sqrt for √ and / for a fraction. Click a corner on the figure
+          to rename it.
         </HelpTip>
       </div>
       {#each ANGLES as v}
         <div class="row">
-          <input class="vname" type="text" maxlength="4" aria-label="Name of corner {v}" placeholder={v} bind:value={s[`name${v}` as const]} />
-          <span class="sym" aria-hidden="true">∠</span>
+          <span class="mname"><span class="sym" aria-hidden="true">∠</span>{name(v)}</span>
           <MathInput
             id="m-{v}" aria-label="Angle {name(v)} in degrees" placeholder={clean[v].trim() ? '' : solvedText(v)}
             aria-invalid={!!read.problems[v] || read.field === v} bind:value={s[v]}
@@ -242,17 +310,12 @@
       {/each}
       {#each SIDES as side}
         <div class="row">
-          <span class="sname">{sideName(side)}</span>
+          <span class="mname">{sideName(side)}</span>
           <MathInput
             id="m-{side}" aria-label="Length of {sideName(side)}" placeholder={clean[side].trim() ? '' : read.triangle?.sized ? solvedText(side) : ''}
             aria-invalid={!!read.problems[side] || read.field === side} bind:value={s[side]}
           />
           <span class="suffix unit" aria-hidden="true">{clean.unit.trim()}</span>
-          <PartLabel
-            name={sideName(side)} id="l-{side}" given={!!clean[side].trim()} measure={sideText(side)}
-            note={clean[side].trim() ? 'Its length, as you typed it.' : solvedNote} unavailable={NO_LENGTHS}
-            bind:mode={s[`${side}Label` as const]} bind:text={s[`${side}Text` as const]}
-          />
         </div>
       {/each}
       {#if fieldProblem}<p class="help problem">{fieldProblem}</p>
@@ -263,25 +326,15 @@
           <span>Show the other triangle <span class="hint">These measures make two triangles.</span></span>
         </label>
       {/if}
+      <p class="hint on-figure">
+        On the figure, click a corner, an angle, a side, a segment, a point or the center to name, label or mark it, or click a label
+        to change it. Drag a label to move it.
+      </p>
     </section>
   {/snippet}
 
   {#snippet settings()}
-    <Section title="Labels and marks" icon={Tag} summary={labelsSummary}>
-      <p class="hint lead">Label a segment with its length or with math like 2x + 3, for a problem to solve.</p>
-      {#each segments as id (id)}
-        <div class="row segment">
-          <span class="seg-name" title={segmentName(id)}>{segmentShort(id)}</span>
-          <PartLabel
-            name={segmentName(id)} id="l-{id}" given={false} measure={lengthText(drawing.lengths[id])} note={solvedNote} unavailable={NO_LENGTHS}
-            bind:mode={s[`${id}Label` as `${Segment}Label`]} bind:text={s[`${id}Text` as `${Segment}Text`]}
-          />
-        </div>
-      {/each}
-      <label class="check marks">
-        <input type="checkbox" bind:checked={s.marks} />
-        <span>Marks <span class="hint">ticks on equal parts, arcs on equal angles, parallel arrows and right-angle squares</span></span>
-      </label>
+    <Section title="Units and labels" icon={Tag} summary={labelsSummary}>
       <div class="two">
         <label class="field">
           Unit
@@ -334,16 +387,97 @@
   {/snippet}
 
   {#snippet figure()}
-    <ShapeFigure figure={drawing} label="Triangle with its {CENTERS[clean.center].toLowerCase()}" bind:svg onmove={moveLabel} />
+    <div class="stage">
+      <ShapeFigure figure={shown} label="Triangle with its {CENTERS[clean.center].toLowerCase()}" bind:svg />
+      <PickLayer figure={pick} selected={popup?.part ?? null} onpick={open}>
+        <!-- The labels again, unseen, over everything, so they can be dragged, or clicked to change them. -->
+        <g opacity="0">
+          <FigureLabels
+            labels={shown.labels} ink={INK} onmove={moveLabel} ondrag={(on) => (frozen = on ? drawing.frame : null)}
+            onclick={(label, at) => {
+              const part = partOfLabel(label)
+              if (part) open(part, at)
+            }}
+          />
+        </g>
+      </PickLayer>
+    </div>
   {/snippet}
 </GeneratorPage>
+
+{#if popup}
+  {@const { kind, key } = popup.part}
+  <Popover at={popup.at} onclose={close} label="Settings for {partName(popup.part)}">
+    {#if kind === 'angle'}
+      {@const v = key as Vertex}
+      {@const right = isRight(v) && clean.marks}
+      {@const bisected = clean.center === 'incenter' && clean.marks}
+      <div class="pop-head"><span>{partName(popup.part)}</span><span class="measure">{angleText(v)}</span></div>
+      {#if right || bisected}
+        {@render labelGroup(shownMode(clean[`${v}Label`], !!clean[v].trim()), true, (m) => (s[`${v}Label`] = m), clean[`${v}Text`], (t) => (s[`${v}Text`] = t))}
+        <p class="hint">{right ? 'Its right-angle square shows while Marks is on.' : 'The angle bisector’s arcs mark its two halves while Marks is on.'}</p>
+      {:else}
+        <AngleOptions value={angleStyle(v)} right={false} shading={false} onchange={(patch) => setAngle(v, patch)} />
+      {/if}
+      {@render measureGroup(v)}
+    {:else if kind === 'line' && (SIDES as readonly string[]).includes(key)}
+      {@const side = key as Side}
+      <div class="pop-head"><span>{partName(popup.part)}</span><span class="measure">{sideText(side)}</span></div>
+      {@render labelGroup(shownMode(clean[`${side}Label`], !!clean[side].trim()), good.triangle.sized, (m) => (s[`${side}Label`] = m), clean[`${side}Text`], (t) => (s[`${side}Text`] = t))}
+      {#if parts.includes(side)}
+        <div class="group">
+          <span class="name">Its two parts</span>
+          <div class="switch">
+            {#each ['a', 'b'] as half}
+              {@const id = `${side}${half}` as Segment}
+              <button type="button" class="btn-ghost small" onclick={() => switchTo({ kind: 'line', key: id })}>{segmentTitle(id).replace('Segment ', '')}</button>
+            {/each}
+          </div>
+        </div>
+      {:else}
+        <div class="group">
+          <span class="name" id="pop-ticks">Congruence ticks</span>
+          <CountPicker id="pop-ticks" value={clean[`${side}Ticks`]} glyph="|" onpick={(n) => (s[`${side}Ticks`] = n)} />
+        </div>
+      {/if}
+      {@render measureGroup(side)}
+    {:else if kind === 'line'}
+      {@const id = key as Segment}
+      <div class="pop-head"><span>{partName(popup.part)}</span><span class="measure">{lengthText(drawing.lengths[id])}</span></div>
+      {@render labelGroup(shownMode(clean[`${id}Label`], false), good.triangle.sized, (m) => (s[`${id}Label`] = m), clean[`${id}Text`], (t) => (s[`${id}Text`] = t))}
+      <div class="group">
+        <span class="name" id="pop-ticks">Congruence ticks</span>
+        <CountPicker id="pop-ticks" value={ticksShown(id)} glyph="|" onpick={(n) => (s[`${id}Ticks`] = n)} />
+      </div>
+      {#if /^(AB|BC|CA)[ab]$/.test(id)}
+        {@const side = id.slice(0, 2) as Side}
+        <button type="button" class="btn-ghost small whole" onclick={() => switchTo({ kind: 'line', key: side })}>The whole side {sideName(side)}</button>
+      {/if}
+    {:else if key.startsWith('v')}
+      {@const v = key[1] as Vertex}
+      <div class="pop-head"><span>{partName(popup.part)}</span></div>
+      {@render nameGroup('Name', v, clean[`name${v}`], (t) => (s[`name${v}`] = t))}
+      {#if clean.center !== 'midsegment' && drawing.center && Math.hypot(drawing.center[0] - drawing.corners[ANGLES.indexOf(v)][0], drawing.center[1] - drawing.corners[ANGLES.indexOf(v)][1]) < 0.5}
+        {@const k = CENTER_NAME[clean.center]}
+        {@render nameGroup(`${CENTERS[clean.center]}, here too`, DEFAULT_SETTINGS[k], clean[k], (t) => (s[k] = t), 'This corner is named for both.')}
+      {/if}
+    {:else if key === 'o' && clean.center !== 'midsegment'}
+      {@const k = CENTER_NAME[clean.center]}
+      <div class="pop-head"><span>{partName(popup.part)}</span></div>
+      {@render nameGroup('Name', DEFAULT_SETTINGS[k], clean[k], (t) => (s[k] = t), 'Clear it to leave the center unnamed.')}
+    {:else if key.startsWith('p')}
+      {@const side = key.slice(1) as Side}
+      <div class="pop-head"><span>{partName(popup.part)}</span></div>
+      {@render nameGroup('Name', DEFAULT_SETTINGS[`point${side}`], clean[`point${side}`], (t) => (s[`point${side}`] = t), 'Clear it to leave the point unnamed.')}
+    {/if}
+  </Popover>
+{/if}
 
 <style>
   .card { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; }
   .card + .card { border-top: 1px solid var(--border); }
   .card-head { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .head-row { display: flex; align-items: center; justify-content: space-between; }
-  .sub { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 0.3rem; }
 
   .kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .segmented button { flex: 1; display: inline-grid; place-items: center; padding: 0.3rem 0.4rem; }
@@ -351,28 +485,19 @@
 
   .row { display: flex; align-items: center; gap: 0.3rem; }
   .row > :global(.caret-field) { flex: 1; min-width: 0; }
-  .vname { width: 2.6rem; flex: none; text-align: center; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.05rem; padding-left: 0.2rem; padding-right: 0.2rem; }
-  .sym { font-family: 'Times New Roman', Times, serif; font-size: 1.45rem; width: 1.1rem; line-height: 1; text-align: center; }
-  .sname { width: 3.5rem; flex: none; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.1rem; padding-left: 0.3rem; }
+  .mname { width: 3.5rem; flex: none; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.1rem; padding-left: 0.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sym { font-style: normal; font-size: 1.3rem; margin-right: 0.1rem; }
   .suffix { width: 1.6rem; flex: none; font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; color: var(--muted); }
   .suffix.unit { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  .letters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.6rem; }
-  .letter { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }
-  .letter input { width: 3rem; text-align: center; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.05rem; padding-left: 0.2rem; padding-right: 0.2rem; }
-
-  .segment { justify-content: space-between; margin-bottom: 0.45rem; min-height: 2.4rem; }
-  .seg-name { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.08rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .help { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
   .help.problem { color: var(--red); font-weight: 600; }
   .hint { font-weight: 400; color: var(--muted); font-size: 0.84rem; margin: 0; }
-  .hint.lead { margin-bottom: 0.75rem; }
+  .on-figure { margin-top: 0.35rem; }
 
   .check { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; font-size: 0.88rem; margin: 0.15rem 0 0.3rem; cursor: pointer; }
   .check input { width: 1.05rem; height: 1.05rem; margin: 0.08rem 0 0; accent-color: var(--blue); flex: none; }
   .check .hint { display: block; }
-  .check.marks { margin: 0.6rem 0 0.75rem; }
   .indent { padding-left: 1.55rem; }
 
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.75rem; }
@@ -381,4 +506,14 @@
   .small { padding: 0.45rem 0.8rem; font-size: 0.85rem; border-radius: 10px; white-space: nowrap; }
   .turn { display: flex; align-items: center; gap: 0.6rem; }
   .turn input { flex: 1; accent-color: var(--blue); }
+
+  .stage { position: relative; }
+
+  /* Inside a popup. */
+  .soft { font-weight: 400; }
+  .letter { width: 4.5rem; text-align: center; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.1rem; }
+  .problem { margin: 0; font-size: 0.8rem; color: var(--red); font-weight: 600; }
+  .switch { display: flex; gap: 0.4rem; }
+  .switch .small { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1rem; padding: 0.3rem 0.8rem; }
+  .whole { align-self: flex-start; }
 </style>

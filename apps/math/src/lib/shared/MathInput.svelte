@@ -1,3 +1,16 @@
+<script lang="ts" module>
+  // A double or triple click in a math field selects all of it, as in a text
+  // box, so typing then replaces it (the field itself only places the cursor
+  // on a click). Ctrl+A or ⌘A already selects all. One listener for every field.
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (event) => {
+      if (event.detail < 2) return
+      const box = (event.target as Element | null)?.closest?.('.caret-field')
+      box?.querySelector('textarea')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true, cancelable: true }))
+    })
+  }
+</script>
+
 <script lang="ts">
   // A math field, set up the way every generator uses it: typing rules like
   // <= → ≤ and pi → π, "/" for fractions, and the value kept as readable text
