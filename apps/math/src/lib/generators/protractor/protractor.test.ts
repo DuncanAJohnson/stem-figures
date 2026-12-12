@@ -195,3 +195,21 @@ describe('the settings', () => {
     expect(i).toBe(9)
   })
 })
+
+describe('labels on thin angles', () => {
+  type Label = { part: string; cx: number; cy: number; box: { w: number; asc: number; desc: number } }
+  const overlap = (a: Label, b: Label) =>
+    Math.abs(a.cx - b.cx) < (a.box.w + b.box.w) / 2 && Math.abs(a.cy - b.cy) < (a.box.asc + a.box.desc + b.box.asc + b.box.desc) / 2
+  const clashes = (labels: Label[]) => labels.flatMap((a, i) => labels.slice(i + 1).filter((b) => overlap(a, b)).map((b) => `${a.part} ${b.part}`))
+
+  it('keeps two thin angles’ measures apart', () => {
+    const { labels } = buildProtractor(make({ angle: 3, next: 5, label: 'measure' }))
+    expect(labels.filter((l) => l.part.startsWith('angle:'))).toHaveLength(2)
+    expect(clashes(labels)).toEqual([])
+  })
+
+  it('keeps the names of points on rays close together apart', () => {
+    const { labels } = buildProtractor(make({ angle: 6, next: 2, points: true, p1: 'A', vertex: 'B', p2: 'C', p3: 'D' }))
+    expect(clashes(labels)).toEqual([])
+  })
+})

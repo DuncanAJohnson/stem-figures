@@ -145,6 +145,7 @@ export function buildProtractor(s: ProtractorSettings) {
   }
   const arcs: string[] = []
   const marks = { arcs, squares: [] as Vec[][] }
+  const thin: { i: number; box: MathBox; outer: number }[] = []
   const angles = directions.slice(1).map((d, i) => {
     const [a, b] = [directions[i], d]
     const measure = Math.abs(b - a)
@@ -159,11 +160,39 @@ export function buildProtractor(s: ProtractorSettings) {
       // never out among the numbers: a very thin angle's label overlaps a ray.
       const half = Math.sin((measure * RAD) / 2)
       const toSide = Math.max(...[e1, e2].map((e) => (reach(box, perp(e)) + 3) / half))
-      const distance = Math.min(Math.max(outer + 6 + reach(box, mid), toSide), innerEdge - 6 - reach(box, mid))
-      place(`angle:${i + 1}`, box, mul(mid, distance), mid)
+      const most = innerEdge - 6 - reach(box, mid)
+      if (toSide <= most) place(`angle:${i + 1}`, box, mul(mid, Math.max(outer + 6 + reach(box, mid), toSide)), mid)
+      else thin.push({ i, box, outer })
     }
     return { from: a, to: b, measure }
   })
+
+  // An angle too thin to fit its label between its rays has it beside them
+  // instead, at its arc's end, on the side with more room (past the next ray
+  // or the protractor's straight edge). Two thin angles side by side share a
+  // side, their labels one after another along the ray.
+  const groups: (typeof thin)[] = []
+  for (const t of thin) {
+    const last = groups.at(-1)
+    if (last && last.at(-1)!.i === t.i - 1) last.push(t)
+    else groups.push([t])
+  }
+  for (const group of groups) {
+    const rays = directions.slice(group[0].i, group.at(-1)!.i + 2)
+    const [lo, hi] = [Math.min(...rays), Math.max(...rays)]
+    const above = Math.min(180, ...directions.filter((d) => d > hi)) - hi
+    const below = lo - Math.max(0, ...directions.filter((d) => d < lo))
+    const ccw = above >= below
+    const ray = toward(ccw ? hi : lo)
+    const away = toward(ccw ? hi + 90 : lo - 90)
+    let along = 0
+    for (const { i, box, outer } of group) {
+      const half = reach(box, ray)
+      const t = Math.max(outer, along + half)
+      place(`angle:${i + 1}`, box, add(mul(ray, t), mul(away, reach(box, away) + 5)), away)
+      along = t + half + 6
+    }
+  }
 
   // The points: one on each ray, beyond the angle it bounds, and the vertex
   // under the protractor's strip.
@@ -182,7 +211,12 @@ export function buildProtractor(s: ProtractorSettings) {
       // Past the edge, to the side away from the angles: back from the first
       // ray, on past the others. At the edge, straight out, clear of the marks.
       const side = s.past ? mul(toward(d + 90), i === 0 ? -way : way) : toward(d)
-      place(`pt:${i + 1}`, box, add(spot, mul(side, 8 + reach(box, side))), side)
+      // Rays close together would put their names on top of each other: a
+      // name moves on out until it clears those already placed.
+      let c = add(spot, mul(side, 8 + reach(box, side)))
+      const clash = (q: Vec) => labels.some((l) => l.part.startsWith('pt:') && Math.abs(l.cx - q[0]) < (l.box.w + box.w) / 2 + 2 && Math.abs(l.cy - q[1]) < (l.box.asc + l.box.desc + box.asc + box.desc) / 2 + 2)
+      for (let n = 0; n < 40 && clash(c); n++) c = add(c, mul(side, 2))
+      place(`pt:${i + 1}`, box, c, side)
     })
     dots.push(v)
     const box = layoutMath(s.vertex.trim(), NAME_FS)
