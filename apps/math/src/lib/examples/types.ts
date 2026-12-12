@@ -24,6 +24,7 @@ import type { Settings as TableOfValuesSettings } from '$lib/generators/table-of
 import type { Settings as TreeDiagramSettings } from '$lib/generators/tree-diagram/settings'
 import type { Settings as TriangleSettings } from '$lib/generators/triangle/settings'
 import type { Settings as TwoWayTableSettings } from '$lib/generators/two-way-table/settings'
+import type { Settings as UnitCubesSettings } from '$lib/generators/unit-cubes/settings'
 import type { Settings as VennSettings } from '$lib/generators/venn-diagram/settings'
 import type { Settings as QuadrilateralSettings } from '$lib/shapes/quadrilateral/settings'
 
@@ -38,6 +39,7 @@ export interface SettingsById {
   'kite': QuadrilateralSettings
   'regular-polygon': PolygonSettings
   'prism': ShapeSettings
+  'unit-cubes': UnitCubesSettings
   'cylinder': ShapeSettings
   'pyramid': ShapeSettings
   'cone': ShapeSettings

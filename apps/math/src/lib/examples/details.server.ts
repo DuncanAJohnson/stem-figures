@@ -44,6 +44,8 @@ import { family as trapezoidFamily } from '$lib/generators/trapezoid/family'
 import * as tree from '$lib/generators/tree-diagram/settings'
 import * as triangle from '$lib/generators/triangle/settings'
 import * as twoWay from '$lib/generators/two-way-table/settings'
+import { answerLines as unitCubesAnswer } from '$lib/generators/unit-cubes/layout'
+import * as unitCubes from '$lib/generators/unit-cubes/settings'
 import * as venn from '$lib/generators/venn-diagram/settings'
 import * as shapeParts from '$lib/shapes/parts'
 import * as quadKinds from '$lib/shapes/quadrilateral/kinds'
@@ -519,6 +521,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'kite': { definition: definitionOf(kiteFamily), answer: quadrilateralAnswer },
   'regular-polygon': { definition: definitionOf(polygon), answer: polygonAnswer },
   'prism': { definition: definitionOf(solidSettings('prism')), answer: solidAnswer },
+  'unit-cubes': { definition: definitionOf(unitCubes), answer: (s) => ({ heading: 'Answer key', lines: unitCubesAnswer(s) }) },
   'cylinder': { definition: definitionOf(solidSettings('cylinder')), answer: solidAnswer },
   'pyramid': { definition: definitionOf(solidSettings('pyramid')), answer: solidAnswer },
   'cone': { definition: definitionOf(solidSettings('cone')), answer: solidAnswer },

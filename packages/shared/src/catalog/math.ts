@@ -240,6 +240,21 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'unit-cubes',
+    site: 'math',
+    name: 'Unit Cubes Generator',
+    path: '/unit-cubes',
+    blurb: 'A box built of unit cubes, full, partly filled or with a row along each edge, for counting volume.',
+    description:
+      'Make a printable rectangular prism built of unit cubes for your class. Fill it with cubes, fill only the bottom layer and a column, or show a row along each edge, label the edges with cube counts or lengths, highlight the rows to count, then copy it into a worksheet or test on volume.',
+    keywords: [
+      'unit cubes', 'unit cube', 'cubes', 'cubic units', 'volume', 'volume with unit cubes', 'counting cubes', 'packing', 'filling a box',
+      'rectangular prism', 'prism made of cubes', 'box', 'layers', 'layer', 'column', 'how many cubes', 'how many more cubes',
+      'length width height', 'l x w x h', 'base times height', '5.MD.3', '5.MD.4', '5.MD.5', 'grade 5', 'fifth grade', '3d', 'solid',
+      'cube stack', 'stacked cubes', 'centimeter cubes', 'diagram', 'geometry', 'measurement', 'labels', 'printable',
+    ],
+  },
+  {
     id: 'cylinder',
     site: 'math',
     name: 'Cylinder Generator',

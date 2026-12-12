@@ -437,6 +437,46 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Middle school', 'High school', 'Geometry'],
   },
 
+  'unit-cubes': {
+    heading: 'Boxes built of unit cubes, for counting volume',
+    intro: [
+      'The Unit Cubes Generator draws a rectangular prism built of unit cubes, from 1 to 10 cubes long, wide and high. Every cube can be drawn, or just the outline of the box with its bottom layer filled and a column up one corner, or with a single row of cubes along its length, width and height. The edges round the back of the box are dashed.',
+      'Teachers use it when students first meet volume: counting the cubes in a layer and the layers in a box, finding how many more cubes fill a box, and moving from counting to multiplying length × width × height. Each edge can be labeled with its number of cubes, a length like 4 cm, a blank line, or nothing.',
+    ],
+    settings: [
+      'The length, width and height, each 1 to 10 cubes',
+      'Which cubes are drawn: every one, the bottom layers with a column showing the height, or one row along each edge',
+      'How many layers are filled from the bottom, and whether the column shows',
+      'Each edge labeled with its cube count, its length with a unit (cm, m, mm, in, ft, yd or units), a blank line, or nothing',
+      'The rows of cubes along the labeled edges tinted blue, so students see what was counted',
+      'Small, medium or large labels',
+    ],
+    faqs: [
+      {
+        q: 'How do I make a “how many more cubes fill the box?” question?',
+        a: 'Under Cubes drawn, choose Partly filled. The box is drawn as an outline with its bottom layer filled and a column of cubes up the front left corner. Fill more layers if you like; the panel says how many cubes are shown and how many fill the box.',
+      },
+      {
+        q: 'Can I label the edges in centimeters instead of cubes?',
+        a: 'Yes. Pick Length in the label box beside an edge, and choose the unit under Labels. Each cube is then one unit long, so a 4-cube edge reads 4 cm.',
+      },
+      {
+        q: 'Why are some cubes blue?',
+        a: 'With Highlight the counted rows on, the row along the front, the row going back on the right and the column up the front left are tinted, so students can see which cubes give the length, width and height. Turn it off for plain cubes.',
+      },
+      {
+        q: 'Does it work out the volume?',
+        a: 'It says how many cubes fill the box in the settings panel, but never writes it on the figure, so the figure doesn’t give the answer away.',
+      },
+      {
+        q: 'Can it draw L-shaped solids or cube buildings?',
+        a: 'No. It draws one rectangular prism of whole cubes. For a box labeled only with its measures, use the Prism Generator.',
+      },
+    ],
+    imageAlt: 'A printable rectangular prism built of unit cubes, 5 by 3 by 4, its counted rows tinted blue and labeled 5 cubes, 3 cubes and 4 cubes, made with the Unit Cubes Generator',
+    educationalLevel: ['Elementary school', 'Middle school'],
+  },
+
   'cylinder': {
     heading: 'Right and oblique cylinders for volume and surface area',
     intro: [

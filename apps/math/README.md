@@ -35,6 +35,12 @@ and `docs/adr/` for decisions.
   like AC, and a named line crossing at any point (a bisector). Labels in one
   letter are solved as a check, and the parts are drawn to the solved lengths
   unless typed.
+- `/unit-cubes` **Unit Cubes Generator**: a rectangular prism built of unit
+  cubes, 1 to 10 each way, in the Prism Generator's view: every cube drawn, the
+  box's outline with its bottom layers and a column showing the height, or the
+  outline with one row of cubes along each edge. Each edge is labeled with its
+  cube count, a length with a unit, a blank line or nothing, and the counted
+  rows can be tinted.
 - `/net` **Net Generator**: a 3D shape unfolded flat and drawn to scale from
   the 3D shape generators' measures: a cube in any of its 11 nets, a prism
   (rectangle, right or isosceles triangle, or regular polygon base), a pyramid
