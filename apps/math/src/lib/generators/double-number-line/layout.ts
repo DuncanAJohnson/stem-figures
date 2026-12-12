@@ -5,8 +5,11 @@
 // others' below theirs, so the room between the first two lines is clear for
 // the dashed line linking a marked pair.
 //
-// The lines are LINE units long, like the Number Line's, unless their numbers
-// need more room to sit side by side; the SVG scales to fit wherever it's shown.
+// The lines are LINE units long, like the Number Line's. When a line's numbers
+// are too wide to sit side by side (20 parts of $1,250s), they are staggered on
+// two rows, every other one a row further out, so they keep their size on the
+// page; only if that still isn't enough do the lines grow longer (and the SVG,
+// which scales to fit wherever it's shown, gets smaller).
 
 import { textWidth } from '$shared/graph/labels'
 import { LABEL_SCALE } from '$shared/labelSize'
@@ -24,6 +27,8 @@ const LABEL_GAP = 14 // from a line's label to the line
 const BETWEEN = 34 // the room between one line and the next, at medium labels
 const RING_PAD = 5 // around a ringed pair
 const LABEL_WRAP = 9 // a line's name wraps past this many font sizes wide
+const STAGGER_GAP = 4 // between a staggered line's two rows of numbers
+const STRETCH = 1.35 // numbers this much too wide for LINE stretch it rather than stagger
 
 /** Words in rows no wider than max, a word too long for a row on a row of its own. */
 export function wrap(text: string, max: number, width: (t: string) => number): string[] {
@@ -42,7 +47,7 @@ export type Cell = {
   tick: number
   show: Show
   x: number
-  /** the top and bottom of the room the cell takes up, by its line */
+  /** the top and bottom of the room the cell takes up, by its line (its own row on a staggered line) */
   top: number
   bottom: number
   /** what's written: a number, a ? or an answer; null for a box left empty or nothing */
@@ -88,13 +93,19 @@ export function buildDouble(s: Settings) {
     }),
   )
 
-  // Each line's row of numbers is as tall as its tallest cell.
-  const rowH = lines.map((_, i) => Math.max(0, ...cells0.filter((c) => c.line === i).map((c) => c.h)))
-
-  // The lines are long enough for their widest numbers to sit side by side.
-  const widest = Math.max(0, ...cells0.map((c) => c.w))
-  const length = Math.max(LINE, n * (widest + NUMBER_GAP))
+  // The lines are long enough for their widest numbers to sit side by side,
+  // or, when that's much longer than LINE, staggered on two rows.
+  const widestOn = lines.map((_, i) => Math.max(0, ...cells0.filter((c) => c.line === i).map((c) => c.w)))
+  const sideBySide = n * (Math.max(0, ...widestOn) + NUMBER_GAP)
+  const length = sideBySide <= LINE * STRETCH ? Math.max(LINE, sideBySide) : Math.max(LINE, sideBySide / 2)
   const spacing = length / n
+  const staggered = widestOn.map((w) => n > 1 && w + NUMBER_GAP > spacing + 1e-9)
+  // On a staggered line the odd ticks' numbers sit a row further from the line.
+  const far = (line: number, tick: number) => staggered[line] && tick % 2 === 1
+
+  // Each row of numbers is as tall as its tallest cell; a staggered line has two.
+  const subH = lines.map((_, i) => Math.max(0, ...cells0.filter((c) => c.line === i).map((c) => c.h)))
+  const rowH = subH.map((h, i) => (staggered[i] && h ? 2 * h + STAGGER_GAP : h))
 
   // Labels on the left: "flour (cups)" is written as flour over (cups), and a
   // long name wraps onto more rows so it doesn't push the lines off the page.
@@ -141,10 +152,12 @@ export function buildDouble(s: Settings) {
   const height = y + PAD
 
   // Where each cell sits: the first line's above it, the others' below, each
-  // in the middle of its line's row.
+  // in the middle of its row, a staggered line's odd ticks a row further out.
   const cells: Cell[] = cells0.map((c) => {
-    const top = c.line === 0 ? axisY[0] - TICK - GAP - rowH[0] : axisY[c.line] + TICK + GAP
-    const bottom = top + rowH[c.line]
+    const h = subH[c.line]
+    const out = far(c.line, c.tick) ? h + STAGGER_GAP : 0
+    const top = c.line === 0 ? axisY[0] - TICK - GAP - h - out : axisY[c.line] + TICK + GAP + out
+    const bottom = top + h
     const mid = (top + bottom) / 2
     return {
       line: c.line,
@@ -207,7 +220,8 @@ export function buildDouble(s: Settings) {
   // Where the teacher clicks a tick's number to change what it shows: its
   // place in its line's row, at least a number high even when the row is empty.
   const hits = cells.map((c) => {
-    const w = Math.min(spacing - 4, Math.max(FS * 2.2, c.box?.w ?? 0, c.label ? labelWidth(c.label) + 8 : 0))
+    const room = staggered[c.line] ? 2 * spacing : spacing
+    const w = Math.min(room - 4, Math.max(FS * 2.2, c.box?.w ?? 0, c.label ? labelWidth(c.label) + 8 : 0))
     const h = Math.max(FS * 1.2, c.bottom - c.top + 6)
     const y = c.line === 0 ? c.bottom + 3 - h : c.top - 3
     return { line: c.line, tick: c.tick, x: c.x - w / 2, y, w, h }

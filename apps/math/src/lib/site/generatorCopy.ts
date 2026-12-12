@@ -226,9 +226,9 @@ export const COPY: Record<string, GeneratorCopy> = {
     ],
     settings: [
       'Two or three lines, each with a label, the number it starts at and what it counts by, typed as whole numbers, decimals or fractions',
-      'How each line’s numbers are written: plain, as percents (20%) or as money ($7.50)',
+      'How each line’s numbers are written: plain, as percents (20%) or as money ($7.50), with commas in numbers from 1,000 up',
       'How many equal parts the lines are split into, typed from 1 to 20; each line gets one more tick mark than parts',
-      'What each tick shows on each line: its number, a blank box, a ? or nothing, set by clicking the number on the figure',
+      'What each tick shows on each line: its number, a blank box, a ? or nothing, set by clicking the number on the figure or for a whole line at once',
       'A student copy or an answer key with every blank and ? filled in',
       'A dashed line or a ring linking the numbers at any ticks, such as the unit rate',
       'How each end of the lines finishes: an arrow, a circle or nothing',
@@ -241,7 +241,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'How do I leave numbers blank for students?',
-        a: 'Click a number on the figure. The first click turns it into a blank box, the next into a ?, the next leaves the tick bare, and one more brings the number back. To blank a whole line, use the Boxes button under it.',
+        a: 'Click a number on the figure. The first click turns it into a blank box, the next into a ?, the next leaves the tick bare, and one more brings the number back. To blank a whole line, use the Boxes or ? button under it.',
       },
       {
         q: 'Can I make an answer key?',

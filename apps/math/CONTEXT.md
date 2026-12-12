@@ -185,7 +185,7 @@ _Avoid_: Point name, vertex name (that's a triangle's), letter, tag
 ### Double number lines
 
 **Double Number Line**:
-A figure of two or three horizontal number lines one above the other, split into the same number of equal parts so their ticks line up, for ratios, rates and percents: the numbers lined up at any tick make an equivalent ratio. Each line has a label on its left (a unit, like cups, miles, cost ($) or percent), its own start and count-by, and its numbers written plain, as percents or as money. Its generator is the Double Number Line Generator.
+A figure of two or three horizontal number lines one above the other, split into the same number of equal parts so their ticks line up, for ratios, rates and percents: the numbers lined up at any tick make an equivalent ratio. Each line has a label on its left (a unit, like cups, miles, cost ($) or percent), its own start and count-by, and its numbers written plain, as percents or as money, with thousands commas. When a line's numbers are too wide to sit side by side, they are staggered on two rows so they keep their size. Its generator is the Double Number Line Generator.
 _Avoid_: Ratio line, number line diagram (fine as search words); ratio table, tape diagram, percent bar (other figures)
 
 **Equal parts** (on a double number line):
@@ -193,7 +193,7 @@ How many equal intervals every line is split into, 1 to 20, typed as a number; e
 _Avoid_: Intervals (in the code), divisions, segments
 
 **Tick show** (on a double number line):
-What one tick shows on one line: its number, a blank box, a ? or nothing. The teacher clicks a number on the figure to move it on to the next. A blank box and a ? are both blanks with an answer; a tick left with nothing is just bare.
+What one tick shows on one line: its number, a blank box, a ? or nothing. The teacher clicks a number on the figure to move it on to the next, or sets a whole line at once (numbers, boxes, ?s or nothing). A blank box and a ? are both blanks with an answer; a tick left with nothing is just bare.
 _Avoid_: Hidden value, label mode
 
 **Answer key** (on a double number line):

@@ -525,6 +525,7 @@ const DOUBLE = [
   'lines=3&label1=fraction&step1=1%2F4&show1=nnbnn&label2=decimal&step2=0.25&show2=nbnbn&label3=percent&step3=25&format3=percent&show3=nnnbn&markStyle=ring&mark=3',
   'lines=3&step1=1%2F3&show1=bbbb&answers=true&mark=0,2&startCap=triangle&endCap=circle&labelSize=large',
   'label1=&label2=&start1=x&step2=-1&intervals=20&show2=qqqq',
+  'label1=cost+%28%24%29&step1=1250&format1=money&label2=hours&step2=0.25&intervals=20&show1=nbnq&answers=true&mark=3',
 ]
 
 const SCATTER = [

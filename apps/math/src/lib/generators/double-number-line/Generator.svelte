@@ -85,6 +85,13 @@
     ['endCap', 'Right end', 'right'],
   ] as const
   const FORMAT_NAMES: Record<Format, string> = { number: '123', percent: '%', money: '$' }
+  /** Set every tick on a line at once: its number, a blank box, a ? for students to find, or nothing. */
+  const SHOW_ALL = [
+    ['n', 'Numbers', 'Numbers'],
+    ['b', 'Boxes', 'Blank boxes'],
+    ['q', '?', 'Question marks'],
+    ['x', 'None', 'Nothing'],
+  ] as const
 
   // The first line's numbers name the ticks in the panel.
   const tickName = (k: number) => {
@@ -106,9 +113,8 @@
       <div class="head-row">
         <h2 class="card-head">Lines</h2>
         <HelpTip id="lines-tip" label="How the lines line up">
-          Every line is split into the same number of equal parts, from 1 to 20, so its tick marks line up with the others. A line has one more
-          tick mark than parts: 4 parts make 5 tick marks, one at each end and 3 between. Give each line the number it starts at and what it counts
-          by, like 0 by 3 for cups and 0 by 20 for percent. Fractions like 1/4 are written as fractions.
+          Every line has the same number of equal parts (1 to 20), so the tick marks line up. Give each line a start and what it counts by, like 0
+          by 3 for cups or 0 by 20 for percent. Fractions like 1/4 stay fractions.
         </HelpTip>
       </div>
 
@@ -152,11 +158,11 @@
           {#each RANGE_FIELDS as [key]}
             {#if problems?.[key]}<p class="help problem">{problems[key]}</p>{/if}
           {/each}
-          <div class="show-all">
+          <div class="show-all" role="group" aria-label="Line {i + 1}: every tick shows">
             <span>Every tick:</span>
-            <button type="button" class="btn-ghost small" onclick={() => showAll(i, 'n')}>Numbers</button>
-            <button type="button" class="btn-ghost small" onclick={() => showAll(i, 'b')}>Boxes</button>
-            <button type="button" class="btn-ghost small" onclick={() => showAll(i, 'x')}>Nothing</button>
+            {#each SHOW_ALL as [show, name, title]}
+              <button type="button" class="btn-ghost small" aria-label={title} onclick={() => showAll(i, show)}>{name}</button>
+            {/each}
           </div>
         </div>
       {/each}
@@ -164,7 +170,7 @@
         <button class="add" onclick={addLine}><Plus size={16} aria-hidden="true" /> Add a third line</button>
       {/if}
 
-      <p class="blank-bar">Click a number on the figure to make it a blank box, a ? or nothing, and click again to go on.</p>
+      <p class="blank-bar">Click a number on the figure to change it to a blank box, a ? or nothing.</p>
 
       <div class="segmented" role="radiogroup" aria-label="Copy">
         <button type="button" role="radio" aria-checked={!clean.answers} class:on={!clean.answers} onclick={() => (s.answers = false)}>Student copy</button>
@@ -234,8 +240,8 @@
   .range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 0.5rem; }
   .range-field { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; font-size: 0.88rem; min-width: 0; }
   .range-field .segmented button { padding: 0.4rem 0.2rem; font-weight: 800; }
-  .show-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.84rem; color: var(--muted); font-weight: 600; }
-  .small { padding: 0.3rem 0.6rem; border-radius: 8px; font-size: 0.82rem; }
+  .show-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+  .small { padding: 0.25rem 0.4rem; border-radius: 8px; font-size: 0.8rem; min-width: 1.7rem; }
   .add {
     align-self: flex-start; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.6rem;
     border: 1.5px dashed var(--border); border-radius: 999px; background: none; color: var(--blue-dark); font-weight: 700; font-size: 0.85rem;

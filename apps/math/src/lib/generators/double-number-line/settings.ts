@@ -171,15 +171,19 @@ export const sameFigure = (a: RawSettings, b: RawSettings) => settingsToQuery(cl
 
 // ——— Reading the lines ———
 
-/** A number as it's written on a line: in its numbering, after a $ or before a %. */
+/** Thousands commas in a written number: 1000 is 1,000 and −12500.75 is −12,500.75; digits after a decimal point are left alone. */
+export const withCommas = (t: string) => t.replace(/(^|[^.\d])(\d{4,})/g, (_, before: string, digits: string) => before + digits.replace(/\B(?=(\d{3})+$)/g, ','))
+
+/** A number as it's written on a line: in its numbering, after a $ or before a %, with thousands commas. */
 export function valueLabel(v: number, format: Format, numbering: Numbering): Label {
-  if (format === 'percent') return { text: `${fmt(v)}%` }
+  if (format === 'percent') return { text: withCommas(`${fmt(v)}%`) }
   if (format === 'money') {
     const cents = Math.round(Math.abs(v) * 100)
     const amount = cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100)
-    return { text: `${v < 0 && cents ? '−' : ''}$${amount}` }
+    return { text: withCommas(`${v < 0 && cents ? '−' : ''}$${amount}`) }
   }
-  return numberLabel(v, numbering)
+  const l = numberLabel(v, numbering)
+  return l.text !== undefined ? { text: withCommas(l.text) } : { ...l, num: withCommas(l.num), den: withCommas(l.den) }
 }
 
 /** The same, on one line of text: 3/4, $7, 140%. */
