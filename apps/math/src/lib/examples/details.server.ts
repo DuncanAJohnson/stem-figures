@@ -36,6 +36,8 @@ import { family as rectangleFamily } from '$lib/generators/rectangle/family'
 import * as polygon from '$lib/generators/regular-polygon/settings'
 import * as scatter from '$lib/generators/scatter-plot/settings'
 import * as segment from '$lib/generators/segment-addition/settings'
+import { answerLines as similarLines } from '$lib/generators/similar-figures/answer'
+import * as similar from '$lib/generators/similar-figures/settings'
 import { show as showLength, solve as solveSegments } from '$lib/generators/segment-addition/solve'
 import { describeCorrelation, leastSquares } from '$lib/stats/regression'
 import * as stemAndLeaf from '$lib/generators/stem-and-leaf/settings'
@@ -518,6 +520,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'trapezoid': { definition: definitionOf(trapezoidFamily), answer: quadrilateralAnswer },
   'kite': { definition: definitionOf(kiteFamily), answer: quadrilateralAnswer },
   'regular-polygon': { definition: definitionOf(polygon), answer: polygonAnswer },
+  'similar-figures': { definition: definitionOf(similar), answer: (s) => ({ heading: 'Answer key', lines: similarLines(s) }) },
   'prism': { definition: definitionOf(solidSettings('prism')), answer: solidAnswer },
   'cylinder': { definition: definitionOf(solidSettings('cylinder')), answer: solidAnswer },
   'pyramid': { definition: definitionOf(solidSettings('pyramid')), answer: solidAnswer },

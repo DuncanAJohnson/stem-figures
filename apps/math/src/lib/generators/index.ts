@@ -34,6 +34,7 @@ import RectanglePreview from './rectangle/Preview.svelte'
 import RegularPolygonPreview from './regular-polygon/Preview.svelte'
 import ScatterPlotPreview from './scatter-plot/Preview.svelte'
 import SegmentAdditionPreview from './segment-addition/Preview.svelte'
+import SimilarFiguresPreview from './similar-figures/Preview.svelte'
 import SpherePreview from './sphere/Preview.svelte'
 import StemAndLeafPreview from './stem-and-leaf/Preview.svelte'
 import TableOfValuesPreview from './table-of-values/Preview.svelte'
@@ -52,6 +53,7 @@ export const PREVIEWS: Record<string, Component> = {
   'trapezoid': TrapezoidPreview,
   'kite': KitePreview,
   'regular-polygon': RegularPolygonPreview,
+  'similar-figures': SimilarFiguresPreview,
   'angles': AnglesPreview,
   'parallel-lines': ParallelLinesPreview,
   'segment-addition': SegmentAdditionPreview,

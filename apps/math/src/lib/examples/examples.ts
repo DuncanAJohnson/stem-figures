@@ -213,6 +213,57 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('similar-figures', [
+    {
+      slug: 'similar-triangles-scale-factor-3-2-find-x',
+      title: 'Similar triangles at scale factor 3/2: find x',
+      alt: 'Triangle ABC with sides 6, 4 and 5 beside a reflected copy DEF with sides 9, 6 and x, matching angles marked with one and two arcs',
+      caption:
+        'Two similar triangles drawn to scale, ABC with sides AB = 6, BC = 4 and CA = 5, and a copy DEF one and a half times its size, reflected so it faces the other way. The copy’s sides DE and EF are labeled 9 and 6, and FD is labeled x. Angles A and D have one arc and angles B and E two, so students can match the corresponding parts.',
+      settings: { copyFlip: true },
+    },
+    {
+      slug: 'nested-triangles-parallel-line-find-x',
+      title: 'Nested triangles with a line parallel to one side',
+      alt: 'Triangle ADE with B on AD and C on AE, BC parallel to DE with arrows, AB labeled 6, BD labeled 3, BC labeled 7 and DE labeled x',
+      caption:
+        'A triangle ADE cut by segment BC, parallel to DE, with a parallel arrow on each. Side AD is split at B into AB = 6 and BD = 3, BC is 7 and DE is labeled x. Students use the triangle proportionality theorem, or similar triangles ABC and ADE, to find x, and have to take care that DE goes with the whole side AD, not with BD.',
+      settings: { layout: 'nested' },
+    },
+    {
+      slug: 'bowtie-similar-triangles-vertical-angles',
+      title: 'Bowtie triangles between parallel sides',
+      alt: 'Two triangles meeting at A, BC at the bottom labeled 4 and DE at the top labeled x, both with parallel arrows, AB labeled 6 and AD labeled 9, vertical angles at A marked with arcs',
+      caption:
+        'An hourglass of two triangles that meet at point A, with BC at the bottom and DE at the top marked parallel. AB is 6 and AD, on the same line through A, is 9; BC is 4 and DE is labeled x. The vertical angles at A each have one arc, so students can argue AA similarity before solving for x.',
+      settings: { layout: 'bowtie' },
+    },
+    {
+      slug: 'altitude-to-the-hypotenuse-geometric-mean',
+      title: 'Altitude to the hypotenuse: the geometric mean',
+      alt: 'Right triangle ABC with the right angle at C and altitude CD to the hypotenuse AB, AD labeled 4, DB labeled 9 and CD labeled x, with right-angle squares at C and D',
+      caption:
+        'A right triangle ABC with its hypotenuse AB along the bottom and the altitude from C meeting it at D, with right-angle squares at C and at D. The hypotenuse is split into AD = 4 and DB = 9, and the altitude CD is labeled x. The three triangles are similar, so x is the geometric mean of 4 and 9.',
+      settings: { layout: 'altitude' },
+    },
+    {
+      slug: 'shadow-problem-indirect-measurement',
+      title: 'Shadow problem: how tall is the second object?',
+      alt: 'Two upright segments on a ground line, the first 6 ft tall with a 4 ft shadow and the second labeled x with a 20 ft shadow, dashed parallel sun rays and equal angle arcs at the shadow tips',
+      caption:
+        'Indirect measurement drawn as plain geometry: a ground line with two upright segments, each with a right-angle square at its foot. The first is 6 ft tall and casts a 4 ft shadow; the second casts a 20 ft shadow and its height is labeled x. Dashed sun rays from each top to the end of its shadow are parallel, and the equal angles they make with the ground are marked with arcs.',
+      settings: { layout: 'shadow' },
+    },
+    {
+      slug: 'similar-rectangles-not-drawn-to-scale-expression',
+      title: 'Similar rectangles not drawn to scale, with 2x + 3',
+      alt: 'Rectangle ABCD 10 by 6 beside a larger rectangle EFGH with EF labeled 30 and FG labeled 2x + 3, and the note Not drawn to scale',
+      caption:
+        'Two similar rectangles side by side: ABCD with AB = 10 and BC = 6, and a copy EFGH three times its size with EF = 30 and FG labeled 2x + 3. The copy is drawn only twice as big, with Not drawn to scale written under the figure. Students set up a proportion and solve for x.',
+      settings: { shape: 'rectangle', k: '3', toScale: false, QRText: '2x+3' },
+    },
+  ]),
+
   ...examplesOf('rectangle', [
     {
       slug: 'rectangle-12-cm-by-5-cm-area-and-perimeter',

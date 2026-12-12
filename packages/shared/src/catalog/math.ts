@@ -93,6 +93,23 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'similar-figures',
+    site: 'math',
+    name: 'Similar Figures Generator',
+    path: '/similar-figures',
+    blurb: 'Two similar figures at the scale factor you type, side by side, nested or as a bowtie.',
+    description:
+      'Make printable similar figures for your class. Type a scale factor and draw two triangles or quadrilaterals side by side, nested triangles, a bowtie, a right triangle with its altitude, or a shadow or mirror problem. Label sides with lengths or x, mark matching angles, then copy it into a worksheet or test.',
+    keywords: [
+      'similar figures', 'similar triangles', 'similar polygons', 'similar shapes', 'similarity', 'scale factor', 'scale drawing',
+      'scaled copy', 'scaled copies', 'enlargement', 'dilation', 'congruent', 'congruent triangles', 'corresponding sides',
+      'corresponding angles', 'proportion', 'proportional', 'missing side', 'aa similarity', 'sss similarity', 'sas similarity',
+      'triangle proportionality', 'side splitter', 'parallel line', 'nested triangles', 'bowtie', 'hourglass', 'vertical angles',
+      'altitude to the hypotenuse', 'geometric mean', 'right triangle similarity', 'indirect measurement', 'shadow problem',
+      'mirror problem', 'not drawn to scale', 'geometry', '7th grade', '8th grade', 'printable',
+    ],
+  },
+  {
     id: 'rectangle',
     site: 'math',
     name: 'Rectangle Generator',

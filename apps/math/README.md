@@ -25,6 +25,15 @@ and `docs/adr/` for decisions.
   isosceles and right trapezoids; kites) to scale from the measures the kind
   asks for. The same labels and markings as the triangle, plus parallel arrows,
   heights to AB and diagonals with a named crossing point.
+- `/similar-figures` **Similar Figures Generator**: two similar figures at a
+  typed scale factor (1 for congruent ones): two triangles or quadrilaterals side
+  by side, the copy reflected, turned or on the left; nested triangles with a
+  line parallel to one side; a bowtie; a right triangle with the altitude to its
+  hypotenuse; and shadow and mirror problems drawn as plain lines. Every side,
+  angle and piece of a side is labeled with its measure, typed math or nothing,
+  with ticks, arcs and parallel arrows set beside the matching part of the copy;
+  a whole side is labeled past a dimension line. Drawn to scale, or not, with a
+  note. Both figures keep the same line weight and label size.
 - `/regular-polygon` **Regular Polygon Generator**: a regular polygon of 3 to
   20 sides, sized by its side, radius or apothem, with the apothem, a radius or
   all the radii drawn from its center, and marks on every side and angle.

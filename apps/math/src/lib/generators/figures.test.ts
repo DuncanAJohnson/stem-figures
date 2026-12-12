@@ -47,6 +47,8 @@ import * as parallel from './parallel-lines/settings.js'
 import { buildPolygon } from './regular-polygon/layout.js'
 import * as polygon from './regular-polygon/settings.js'
 import { family as trapezoid } from './trapezoid/family.js'
+import { buildSimilar } from './similar-figures/layout.js'
+import * as similar from './similar-figures/settings.js'
 import { buildTriangle } from './triangle/layout.js'
 import * as triangle from './triangle/settings.js'
 import { buildStemAndLeaf } from './stem-and-leaf/layout.js'
@@ -576,6 +578,31 @@ describe('triangle', () => {
     const read = triangle.readTriangle(s)
     const figure = read.triangle ? buildTriangle(s, read.triangle, read.given) : null
     expect({ query: triangle.settingsToQuery(s), read, figure }).toMatchSnapshot()
+  })
+})
+
+const SIMILAR = [
+  '',
+  'copyFlip=1&copyTurn=30&swap=1&labelSize=large',
+  'shape=trapezoid&k=3&toScale=0',
+  'shape=rectangle&k=1&PQTicks=1&ABTicks=1',
+  'layout=nested',
+  'layout=nested&k=2%2F5&ADLabel=measure&ABLabel=measure&BDLabel=measure&CALabel=text&CAText=2x%2B3&moved=AB%3A4%2C-6',
+  'layout=bowtie&rotate=90&aBLabel=text&aBText=y',
+  'layout=altitude&toScale=0&AD=1&BD=20&aALabel=measure',
+  'layout=shadow&flip=1&rayStyle=solid',
+  'layout=shadow&shared=1&SRLabel=measure&SPLabel=measure&aRLabel=measure',
+  'layout=mirror&unit=m&round=2',
+  'layout=nested&k=1',
+  'AB=1&BC=1&CA=5',
+]
+
+describe('similar figures', () => {
+  test.each(SIMILAR)('%s', (q) => {
+    const s = similar.settingsFromParams(params(q))
+    const read = similar.readSimilar(s)
+    const figure = read.base && read.k ? buildSimilar(s, read.base, read.k) : null
+    expect({ query: similar.settingsToQuery(s), read, figure }).toMatchSnapshot()
   })
 })
 

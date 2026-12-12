@@ -207,6 +207,46 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Middle school', 'High school', 'Geometry'],
   },
 
+  'similar-figures': {
+    heading: 'Similar figures at the scale factor you type',
+    intro: [
+      'The Similar Figures Generator draws two similar figures from one set of measures and a scale factor. Give the first figure as you would in the Triangle Generator, or as a rectangle, parallelogram, rhombus, trapezoid or kite, type a scale factor like 3/2, and the copy is drawn 3/2 times its size, with every side worked out. A scale factor of 1 gives two congruent figures.',
+      'Six layouts cover the similar figures students meet from 7th grade through geometry: two figures side by side, the copy reflected or turned; nested triangles cut by a line parallel to one side; a bowtie, where two triangles meet between parallel sides; a right triangle split by the altitude to its hypotenuse; and shadow and mirror problems drawn as plain lines on the ground. Both figures keep the same line weight and label size, however different their sizes.',
+    ],
+    settings: [
+      'The layout: side by side, nested triangles, a bowtie, the altitude to the hypotenuse, shadows (apart, or ending at the same point) or a mirror',
+      'The first figure: a triangle from any three sides and angles, or a quadrilateral from its kind’s measures; the two parts of the hypotenuse; or an object’s height and its shadow or distance to the mirror',
+      'A scale factor typed as a whole number, decimal or fraction, with 1 for congruent figures',
+      'A label on every side, angle and piece of a side: its measure, math like x or 2x + 3, or nothing; in nested triangles a whole side is labeled past a dimension line, apart from its pieces',
+      'Congruence ticks, angle arcs, parallel arrows, right-angle squares and point names, set beside the matching part of the other figure',
+      'Drawn to scale, or not, with a note such as Not drawn to scale; the copy reflected, turned or on the left; a unit, rounding, and labels dragged where you want them',
+    ],
+    faqs: [
+      {
+        q: 'Which way does the scale factor go?',
+        a: 'From the first figure to the copy. A scale factor of 2 draws the copy twice as big, and 1/2 draws it half the size. In nested triangles and a bowtie the copy shares a corner with the first triangle, so a scale factor bigger than 1 puts it outside.',
+      },
+      {
+        q: 'How do I label a side x for students to find?',
+        a: 'In the Labels list, open the label button beside that side, pick Text and type x, or any math like 2x + 3. Every other side shows its measure if you pick Measure, worked out from the first figure and the scale factor.',
+      },
+      {
+        q: 'What does not drawn to scale change?',
+        a: 'The copy is still drawn bigger or smaller, so the picture never contradicts the labels, but only by between 1.25 and 2 times (or 0.5 to 0.8 times), so a scale factor of 10 doesn’t leave one figure tiny. A note under the figure says it isn’t to scale; change its words or clear it.',
+      },
+      {
+        q: 'Can I label a piece of a side or the whole side in nested triangles?',
+        a: 'Both. Each piece has its own label, written just outside it, and the whole side has one too, written past a thin dimension line with a bar at each end, so students can tell AD from DB.',
+      },
+      {
+        q: 'Why are the text and lines the same size on both figures?',
+        a: 'Both figures are drawn in one picture at one scale, so their lines and labels match whatever the scale factor. Resizing a picture of one figure in a document shrinks its text too; here the label size is one setting for the whole figure.',
+      },
+    ],
+    imageAlt: 'Two similar triangles side by side, ABC with sides 6, 4 and 5 and a reflected copy DEF at scale factor 3/2 with sides 9, 6 and x, made with the Similar Figures Generator',
+    educationalLevel: ['Middle school', 'High school', 'Geometry'],
+  },
+
   'rectangle': {
     heading: 'Rectangle and square figures drawn to scale',
     intro: [
