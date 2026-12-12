@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { LINE, buildDouble } from './layout.js'
+import { LINE, buildDouble, wrap } from './layout.js'
 import { cleanSettings } from './settings.js'
 
 const layout = (raw: Record<string, unknown>) => buildDouble(cleanSettings(raw))
@@ -50,8 +50,31 @@ describe('laying out a double number line', () => {
 
   test('the labels sit left of the lines, a unit in brackets under its name', () => {
     const g = layout({})
-    expect(g.labels[0]).toMatchObject({ name: 'flour', unit: '(cups)' })
+    expect(g.labels[0]).toMatchObject({ rows: [{ text: 'flour' }], unit: '(cups)' })
+    expect(g.labels[0].unitY).toBeGreaterThan(g.labels[0].rows[0].y)
     for (const l of g.labels) expect(l.x).toBeLessThan(g.axes[0].x1)
+  })
+
+  test('a long label wraps onto more rows instead of pushing the lines over', () => {
+    const long = 'distance the train traveled in all'
+    const g = layout({ lines: [{}, {}, { label: long }] })
+    const label = g.labels[2]
+    expect(label.rows.length).toBeGreaterThan(1)
+    expect(label.rows.map((r) => r.text).join(' ')).toBe(long)
+    // its rows are centered on its line and stay below the line above's numbers
+    const ys = label.rows.map((r) => r.y)
+    expect(ys[0]).toBeLessThan(g.axes[2].y)
+    expect(ys.at(-1)!).toBeGreaterThan(g.axes[2].y)
+    const above = g.cells.filter((c) => c.line === 1)
+    expect(ys[0] - g.fs).toBeGreaterThan(Math.max(...above.map((c) => c.bottom)))
+    expect(g.axes[0].x1).toBeLessThan(layout({ lines: [{}, {}, { label: long.replaceAll(' ', '_') }] }).axes[0].x1)
+  })
+
+  test('wrapping puts words in rows no wider than the room, and a long word on its own', () => {
+    const w = (t: string) => t.length
+    expect(wrap('a bb ccc dddd', 6, w)).toEqual(['a bb', 'ccc', 'dddd'])
+    expect(wrap('  ', 6, w)).toEqual([])
+    expect(wrap('abcdefghij k', 6, w)).toEqual(['abcdefghij', 'k'])
   })
 
   test('numbers too wide for their room stretch the lines instead of running together', () => {
@@ -75,6 +98,15 @@ describe('laying out a double number line', () => {
     for (const c of column) {
       expect(ring.y).toBeLessThan(c.top)
       expect(ring.y + ring.h).toBeGreaterThan(c.bottom)
+    }
+  })
+
+  test('a ring at either end stays clear of the labels and inside the figure', () => {
+    for (const labelSize of ['small', 'medium', 'large']) {
+      const g = layout({ marked: [0, 4], markStyle: 'ring', labelSize, lines: [{ label: 'total distance the car drove' }, {}] })
+      const [first, last] = g.marks.map((m) => m.ring!)
+      for (const l of g.labels) expect(first.x).toBeGreaterThan(l.x)
+      expect(last.x + last.w).toBeLessThan(g.width)
     }
   })
 

@@ -23,6 +23,18 @@ const NUMBER_GAP = 10 // the least room between two numbers side by side
 const LABEL_GAP = 14 // from a line's label to the line
 const BETWEEN = 34 // the room between one line and the next, at medium labels
 const RING_PAD = 5 // around a ringed pair
+const LABEL_WRAP = 9 // a line's name wraps past this many font sizes wide
+
+/** Words in rows no wider than max, a word too long for a row on a row of its own. */
+export function wrap(text: string, max: number, width: (t: string) => number): string[] {
+  const rows: string[] = []
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = rows.at(-1)
+    if (last !== undefined && width(`${last} ${word}`) <= max) rows[rows.length - 1] = `${last} ${word}`
+    else rows.push(word)
+  }
+  return rows
+}
 
 /** What goes at one tick on one line, where it is and how big. */
 export type Cell = {
@@ -84,19 +96,33 @@ export function buildDouble(s: Settings) {
   const length = Math.max(LINE, n * (widest + NUMBER_GAP))
   const spacing = length / n
 
-  // Labels on the left: "flour (cups)" is written as flour over (cups).
+  // Labels on the left: "flour (cups)" is written as flour over (cups), and a
+  // long name wraps onto more rows so it doesn't push the lines off the page.
   const names = s.lines.map((l) => {
     const t = l.label.trim()
     const m = /^(.*\S)\s+(\(.*\))$/.exec(t)
-    return m ? { name: m[1], unit: m[2] } : { name: t, unit: '' }
+    const [name, unit] = m ? [m[1], m[2]] : [t, '']
+    return { rows: wrap(name, FS * LABEL_WRAP, (w) => textWidth(w, FS)), unit }
   })
-  const labelW = Math.max(0, ...names.map((l) => Math.max(textWidth(l.name, FS), textWidth(l.unit, UNIT_FS) * 0.92)))
+  const labelW = Math.max(0, ...names.map((l) => Math.max(...l.rows.map((r) => textWidth(r, FS)), textWidth(l.unit, UNIT_FS) * 0.92)))
   const labelRight = labelW ? PAD + labelW + LABEL_GAP : PAD
+  // How tall each label is, centered on its line.
+  const ROW = FS * 1.15
+  const UNIT_ROW = UNIT_FS * 1.15
+  const labelH = names.map((l) => l.rows.length * ROW + (l.unit ? UNIT_ROW : 0))
 
   const extL = s.startCap === 'none' ? 0 : EXT
   const extR = s.endCap === 'none' ? 0 : EXT
-  const firstHalf = Math.max(0, ...cells0.filter((c) => c.tick === 0).map((c) => c.w / 2))
-  const lastHalf = Math.max(0, ...cells0.filter((c) => c.tick === n).map((c) => c.w / 2))
+  // Half the width of a column's numbers, or of its ring if it has one, so a
+  // ring at either end stays clear of the labels and the edge.
+  const ringWidth = (ws: number[]) => Math.max(FS * 1.6, ...ws) + 2 * RING_PAD + 4
+  const ringed = (k: number) => s.markStyle === 'ring' && s.marked.includes(k)
+  const halfAt = (k: number) => {
+    const ws = cells0.filter((c) => c.tick === k).map((c) => c.w)
+    return ringed(k) ? ringWidth(ws) / 2 : Math.max(0, ...ws) / 2
+  }
+  const firstHalf = halfAt(0)
+  const lastHalf = halfAt(n)
   const L = labelRight + Math.max(extL, firstHalf - (labelW ? LABEL_GAP - GAP : 0))
   const width = L + length + Math.max(extR, lastHalf) + PAD
   const x = (k: number) => L + k * spacing
@@ -107,9 +133,9 @@ export function buildDouble(s: Settings) {
   lines.forEach((_, i) => {
     const above = i === 0 && rowH[0] ? rowH[0] + GAP : 0
     // The label is centered on its line, so it needs room above the first line too.
-    axisY.push(Math.max(y + above + TICK, y + (names[i].unit ? FS * 1.15 : FS * 0.6)))
+    axisY.push(Math.max(y + above + TICK, y + labelH[i] / 2 + 1))
     const below = i === 0 ? TICK : TICK + (rowH[i] ? GAP + rowH[i] : 0)
-    y = axisY[i] + Math.max(below, names[i].unit ? UNIT_FS * 1.3 : FS * 0.4)
+    y = axisY[i] + Math.max(below, labelH[i] / 2 + 1)
     if (i < lines.length - 1) y += BETWEEN * scale
   })
   const height = y + PAD
@@ -154,7 +180,7 @@ export function buildDouble(s: Settings) {
     if (s.markStyle === 'ring') {
       const top = Math.min(axisY[0] - TICK, ...column.flatMap((c) => extent(c)?.top ?? []))
       const bottom = Math.max(axisY.at(-1)! + TICK, ...column.flatMap((c) => extent(c)?.bottom ?? []))
-      const w = Math.max(FS * 1.6, ...column.map((c) => (c.box ? c.box.w : c.label ? labelWidth(c.label) : 0))) + 2 * RING_PAD + 4
+      const w = ringWidth(column.map((c) => (c.box ? c.box.w : c.label ? labelWidth(c.label) : 0)))
       const h = bottom - top + 2 * RING_PAD
       return { ring: { x: x(k) - w / 2, y: top - RING_PAD, w, h, r: Math.min(w / 2, 18 * scale) }, dashes: [] }
     }
@@ -168,13 +194,13 @@ export function buildDouble(s: Settings) {
 
   // Labels, right-aligned beside their lines.
   const lineLabels = names.flatMap((l, i) => {
-    if (!l.name && !l.unit) return []
+    if (!l.rows.length && !l.unit) return []
+    const top = axisY[i] - labelH[i] / 2
     return [{
       x: labelRight - LABEL_GAP,
-      name: l.name,
+      rows: l.rows.map((text, r) => ({ text, y: top + (r + 0.5) * ROW + FS * 0.36 })),
       unit: l.unit,
-      nameY: l.unit ? axisY[i] - FS * 0.12 : axisY[i] + FS * 0.35,
-      unitY: axisY[i] + UNIT_FS * 1.02,
+      unitY: top + l.rows.length * ROW + UNIT_ROW / 2 + UNIT_FS * 0.36,
     }]
   })
 

@@ -23,7 +23,14 @@ export const ANSWER_INK = COLORS.red
 
 export const MIN_LINES = 2
 export const MAX_LINES = 3
+export const MIN_INTERVALS = 1
 export const MAX_INTERVALS = 20
+
+/** The equal parts typed in the panel, as a whole number from 1 to 20; null for anything that isn't a number, so the figure keeps what it had. */
+export function typedParts(v: unknown): number | null {
+  const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''))
+  return Number.isFinite(n) ? clamp(Math.round(n), MIN_INTERVALS, MAX_INTERVALS) : null
+}
 
 /** How a line's numbers are written: plain, with % after them, or with $ before them. */
 export const FORMATS = { number: 'Number', percent: 'Percent', money: 'Money' } as const
@@ -103,7 +110,7 @@ export function cleanLine(l: any, place: number, ticks: number): Line {
 export function cleanSettings(s: RawSettings): Settings {
   const d = DEFAULT_SETTINGS
   const n = Number(s.intervals)
-  const intervals = Number.isInteger(n) ? clamp(n, 1, MAX_INTERVALS) : d.intervals
+  const intervals = Number.isInteger(n) ? clamp(n, MIN_INTERVALS, MAX_INTERVALS) : d.intervals
   const given: unknown[] = Array.isArray(s.lines) ? s.lines.slice(0, MAX_LINES) : d.lines
   const lines = Array.from({ length: Math.max(MIN_LINES, given.length) }, (_, i) => cleanLine(given[i], i, intervals + 1))
   const marked: unknown[] = Array.isArray(s.marked) ? s.marked : []

@@ -18,8 +18,8 @@
   import DoubleNumberLine from './DoubleNumberLine.svelte'
   import { buildDouble } from './layout.js'
   import {
-    CAPS, FORMATS, LINE_DEFAULTS, MARK_STYLES, MAX_INTERVALS, MAX_LINES, NEXT_SHOW, SHOWS,
-    answerLines, cleanSettings, lineName, readLines, settingsFromParams, settingsToQuery, valueText,
+    CAPS, FORMATS, LINE_DEFAULTS, MARK_STYLES, MAX_INTERVALS, MAX_LINES, MIN_INTERVALS, NEXT_SHOW, SHOWS,
+    answerLines, cleanSettings, lineName, readLines, settingsFromParams, settingsToQuery, typedParts, valueText,
     type Format, type MarkStyle, type RawSettings, type Show,
   } from './settings.js'
 
@@ -70,7 +70,12 @@
   }
   const toggleMark = (k: number) => (s.marked = clean.marked.includes(k) ? clean.marked.filter((m) => m !== k) : [...clean.marked, k])
 
-  const INTERVALS = Array.from({ length: MAX_INTERVALS }, (_, i) => i + 1)
+  /** The equal parts box: a whole number from 1 to 20, shown back tidied so 50 reads 20 and 2.5 reads 3; anything else keeps what it had. */
+  function setParts(e: Event & { currentTarget: HTMLInputElement }) {
+    const n = typedParts(e.currentTarget.value)
+    if (n !== null) s.intervals = n
+    e.currentTarget.value = String(n ?? clean.intervals)
+  }
   const RANGE_FIELDS = [
     ['start', 'Start'],
     ['step', 'Count by'],
@@ -101,21 +106,30 @@
       <div class="head-row">
         <h2 class="card-head">Lines</h2>
         <HelpTip id="lines-tip" label="How the lines line up">
-          Every line has the same number of equal parts, so its ticks line up with the others. Give each line the number it starts at and what it
-          counts by, like 0 by 3 for cups and 0 by 20 for percent. Fractions like 1/4 are written as fractions.
+          Every line is split into the same number of equal parts, from 1 to 20, so its tick marks line up with the others. A line has one more
+          tick mark than parts: 4 parts make 5 tick marks, one at each end and 3 between. Give each line the number it starts at and what it counts
+          by, like 0 by 3 for cups and 0 by 20 for percent. Fractions like 1/4 are written as fractions.
         </HelpTip>
+      </div>
+
+      <div class="parts-row">
+        <label for="equal-parts">Equal parts</label>
+        <input
+          id="equal-parts" type="number" inputmode="numeric" min={MIN_INTERVALS} max={MAX_INTERVALS} step="1"
+          aria-describedby="equal-parts-ticks" value={clean.intervals} onchange={setParts}
+        />
+        <span id="equal-parts-ticks" class="ticks-note">{clean.intervals + 1} tick marks</span>
       </div>
 
       {#each s.lines as line, i}
         {@const problems = read.lines[i]?.problems}
         <div class="line" role="group" aria-label="Line {i + 1}">
           <div class="line-head">
-            <span class="line-name">Line {i + 1}</span>
+            <input type="text" aria-label="Line {i + 1} label" placeholder="Line {i + 1} label, like miles or cost ($)" bind:value={line.label} />
             {#if i >= 2}
               <button class="icon-btn small-icon" aria-label="Remove line {i + 1}" data-tip="Remove" onclick={() => s.lines.splice(i, 1)}><X size={16} /></button>
             {/if}
           </div>
-          <input type="text" aria-label="Line {i + 1} label" placeholder="Label, like miles or cost ($)" bind:value={line.label} />
           <div class="range-fields">
             {#each RANGE_FIELDS as [key, name]}
               <div class="range-field">
@@ -149,13 +163,6 @@
       {#if s.lines.length < MAX_LINES}
         <button class="add" onclick={addLine}><Plus size={16} aria-hidden="true" /> Add a third line</button>
       {/if}
-
-      <label class="field">
-        Equal parts
-        <select bind:value={s.intervals}>
-          {#each INTERVALS as n}<option value={n}>{n} {n === 1 ? 'part' : 'parts'} ({n + 1} ticks)</option>{/each}
-        </select>
-      </label>
 
       <p class="blank-bar">Click a number on the figure to make it a blank box, a ? or nothing, and click again to go on.</p>
 
@@ -217,9 +224,12 @@
 
   .lines { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
   .head-row { display: flex; align-items: center; justify-content: space-between; }
+  .parts-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.88rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
+  .parts-row input { width: 4.5rem; }
+  .ticks-note { color: var(--muted); font-weight: 600; font-size: 0.84rem; }
   .line { display: flex; flex-direction: column; gap: 0.45rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
-  .line-head { display: flex; align-items: center; justify-content: space-between; min-height: 1.6rem; }
-  .line-name { font-weight: 700; font-size: 0.9rem; }
+  .line-head { display: flex; align-items: center; gap: 0.35rem; }
+  .line-head input { flex: 1; min-width: 0; }
   .small-icon { width: 1.8rem; height: 1.8rem; }
   .range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 0.5rem; }
   .range-field { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; font-size: 0.88rem; min-width: 0; }

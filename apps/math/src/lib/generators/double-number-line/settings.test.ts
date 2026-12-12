@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  DEFAULT_SETTINGS, answerLines, cleanSettings, cleanShows, readLines, sameFigure, settingsFromParams, settingsToQuery, valueText,
+  DEFAULT_SETTINGS, answerLines, cleanSettings, cleanShows, readLines, sameFigure, settingsFromParams, settingsToQuery, typedParts, valueText,
 } from './settings.js'
 
 const roundTrip = (raw: Record<string, unknown>) => {
@@ -56,6 +56,21 @@ describe('tidying settings', () => {
     expect(cleanSettings({ intervals: 0 }).intervals).toBe(1)
     expect(cleanSettings({ intervals: 50 }).intervals).toBe(20)
     expect(cleanSettings({ intervals: 'lots' }).intervals).toBe(4)
+  })
+
+  test('the equal parts box takes a whole number from 1 to 20, and leaves anything else alone', () => {
+    expect(typedParts('6')).toBe(6)
+    expect(typedParts(' 12 ')).toBe(12)
+    expect(typedParts('2.6')).toBe(3)
+    expect(typedParts('0')).toBe(1)
+    expect(typedParts('50')).toBe(20)
+    expect(typedParts('')).toBeNull()
+    expect(typedParts('six')).toBeNull()
+  })
+
+  test('an old address with equal parts still draws the same figure', () => {
+    expect(settingsFromParams(new URLSearchParams('intervals=10')).intervals).toBe(10)
+    expect(settingsFromParams(new URLSearchParams('intervals=99')).intervals).toBe(20)
   })
 
   test('a line’s shows fit its ticks, with unknown letters shown as numbers', () => {
