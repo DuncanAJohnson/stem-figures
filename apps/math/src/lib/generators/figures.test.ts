@@ -171,6 +171,8 @@ const CONGRUENT = [
   'a1=50&a2=60&a3=70&s12=&s31=&S12Label1=measure',
   'layout=overlap&s12=4',
   'a1=abc',
+]
+
 const CENTERS = [
   '',
   'spokes=1&circle=1&cALabel=text&cAText=4x-8&cBLabel=text&cBText=3x%2B2&ABaLabel=measure',
@@ -453,14 +455,17 @@ describe('box plot', () => {
   })
 })
 
-describe('double number line', () => {
-  test.each(DOUBLE)('%s', (q) => {
-    const s = dnl.settingsFromParams(params(q))
-    expect({ query: dnl.settingsToQuery(s), read: dnl.readLines(s), figure: buildDouble(s) }).toMatchSnapshot()
 describe('polar graph', () => {
   test.each(POLAR)('%s', (q) => {
     const s = polar.settingsFromParams(params(q))
     expect({ query: polar.settingsToQuery(s), graph: buildPolar(s) }).toMatchSnapshot()
+  })
+})
+
+describe('double number line', () => {
+  test.each(DOUBLE)('%s', (q) => {
+    const s = dnl.settingsFromParams(params(q))
+    expect({ query: dnl.settingsToQuery(s), read: dnl.readLines(s), figure: buildDouble(s) }).toMatchSnapshot()
   })
 })
 
@@ -680,6 +685,9 @@ describe('congruent triangles', () => {
     const read = congruent.readPair(s)
     const figure = read.pair ? buildPairFigure(s, read as typeof read & { pair: NonNullable<typeof read.pair> }) : null
     expect({ query: congruent.settingsToQuery(s), read, figure }).toMatchSnapshot()
+  })
+})
+
 describe('triangle centers', () => {
   test.each(CENTERS)('%s', (q) => {
     const s = centers.settingsFromParams(params(q))

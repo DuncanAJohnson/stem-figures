@@ -409,6 +409,9 @@ export const EXAMPLES: Example[] = [
         S12Label1: 'text', S12Text1: '2x+4', S12Label2: 'text', S12Text2: '3x-1',
         S31Label1: 'measure', S31Label2: 'measure', A1Label1: 'measure', A1Label2: 'measure',
       },
+    },
+  ]),
+
   ...examplesOf('triangle-centers', [
     {
       slug: 'circumcenter-perpendicular-bisectors-circumscribed-circle-solve-for-x',

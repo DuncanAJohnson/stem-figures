@@ -154,6 +154,9 @@ export const MATH: CatalogEntry[] = [
       'shared side', 'common side', 'vertical angles', 'bowtie', 'alternate interior angles', 'parallel lines', 'overlapping triangles',
       'parallelogram diagonal', 'kite', 'tick marks', 'congruence marks', 'arc marks', 'corresponding parts', 'solve for x',
       'geometry', 'printable',
+    ],
+  },
+  {
     id: 'triangle-centers',
     site: 'math',
     name: 'Triangle Centers Generator',

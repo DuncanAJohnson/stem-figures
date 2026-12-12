@@ -339,6 +339,7 @@ _Avoid_: Given (that's what the marks show), reflexive part
 **Blank copy**:
 The same pair with every congruence mark, square and arrow hidden, for students to mark the given information themselves. Letters and labels stay.
 _Avoid_: Unmarked version, student version
+
 ### Triangle centers
 
 **Triangle centers figure**:

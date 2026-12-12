@@ -337,6 +337,9 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
     ],
     imageAlt: 'A printable pair of congruent triangles ABC and DEF, the second a mirror image, marked with ticks and arcs for SAS, made with the Congruent Triangles Generator',
+    educationalLevel: ['High school', 'Geometry'],
+  },
+
   'triangle-centers': {
     heading: 'Triangle centers and midsegments, marked for students',
     intro: [
