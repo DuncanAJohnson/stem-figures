@@ -1,10 +1,11 @@
 <script lang="ts">
-  // The Polar Graph Generator: presets, what's graphed and collapsed settings
-  // on the left, the figure card on the right. Settings are mirrored into the
-  // page address so a bookmark or shared link brings back exactly this graph,
-  // and the server renders that same graph on first load. Rows are typed and
-  // styled the way the Coordinate Grid Generator's are.
-  import { ChartSpline, Compass, Heading, Plus, Target, X } from '@lucide/svelte'
+  // The Polar Graph Generator: presets, what's graphed and the grid settings
+  // most teachers change, then the rest collapsed, on the left; the figure
+  // card on the right. Settings are mirrored into the page address so a
+  // bookmark or shared link brings back exactly this graph, and the server
+  // renders that same graph on first load. Rows are typed and styled the
+  // way the Coordinate Grid Generator's are.
+  import { Heading, Plus, Target, X } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -16,8 +17,8 @@
   import PolarGraph from './PolarGraph.svelte'
   import { readRow } from './polar.js'
   import {
-    ANGLE_LABELS, DIRECTIONS, GRIDLINES, GUIDES, MAX_RINGS, RING_SIDES, ROW_DEFAULTS, R_GRAPHS, SECTORS, SPOKES, UNITS, angleUnit,
-    cleanSettings, ringStepOf, settingsFromParams, settingsToQuery, type Direction, type Guide, type RawSettings, type Row, type Settings,
+    ANGLE_LABELS, DIRECTIONS, GRIDLINES, GUIDES, MAX_RINGS, ROW_DEFAULTS, SECTORS, SPOKES, angleUnit,
+    cleanSettings, ringSideOptions, ringStepOf, settingsFromParams, settingsToQuery, type Direction, type Guide, type RawSettings, type Row, type Settings, type Unit,
   } from './settings.js'
 
   // There's always a row to type the next curve in.
@@ -75,28 +76,21 @@
   const SPOKE_OPTIONS = $derived(
     Object.entries(SPOKES).map(([n, a]) => [Number(n), clean.unit === 'degrees' ? `Every ${a.degrees}` : `Every ${a.radians} (${a.degrees})`] as const),
   )
+  const UNIT_BUTTONS: [Unit, string][] = [['radians', 'Radians'], ['degrees', 'Degrees'], ['both', 'Both']]
   const RING_EVERY_OPTIONS: [number, string][] = [
     [1, 'Every ring'],
     [2, 'Every 2nd ring'],
     [0, 'No numbers'],
   ]
-  const ringSides = $derived(
-    Object.entries(RING_SIDES)
-      .filter(([k]) => clean.sector === 'full' || (k !== 'down' && (clean.sector === 'half' || k !== 'left')))
-      .map(([k, name]) => [k, clean.unit === 'degrees' ? name.replace('3π/2', '270°').replace('π/2', '90°').replace('π', '180°').replace(/0$/, '0°') : name]),
-  )
+  const ringSides = $derived(ringSideOptions(clean))
 
   const titleSummary = $derived(clean.titleMode === 'blank' ? 'Blank line' : clean.titleMode === 'text' && clean.title.trim() ? `“${clean.title.trim()}”` : 'None')
-  const gridSummary = $derived(
+  const moreSummary = $derived(
     [
       SECTORS[clean.sector].replace(/ \(.*\)/, ''),
-      `${clean.rings} ${clean.rings === 1 ? 'ring' : 'rings'} by ${ringStep.problem ? 1 : clean.ringStep}`,
-      clean.ringEvery ? 'numbered' : 'unnumbered',
+      `spokes every ${SPOKES[clean.spokes][clean.unit === 'degrees' ? 'degrees' : 'radians']}`,
       clean.gridlines === 'none' ? 'no gridlines' : `${GRIDLINES[clean.gridlines].toLowerCase()} lines`,
     ].join(' · '),
-  )
-  const anglesSummary = $derived(
-    [UNITS[clean.unit], `spokes every ${SPOKES[clean.spokes][clean.unit === 'degrees' ? 'degrees' : 'radians']}`, ANGLE_LABELS[clean.angleLabels].toLowerCase()].join(' · '),
   )
 
   let svg = $state<SVGSVGElement>()
@@ -112,11 +106,8 @@
       <div class="head-row">
         <h2 class="card-head">Curves and points</h2>
         <HelpTip id="polar-tip" label="How to type a curve or point">
-          Type a curve as r = …, like r = 1 + 2cos θ, r = 4sin(3θ) or r = 3, or as r² = …, like r^2 = 9cos(2θ). Type theta for θ,
-          pi for π and ^ for a power. To draw only part of a curve, give its θ range after a comma: r = θ, 0 ≤ θ ≤ 4π (type
-          &lt;= for ≤). A line through the pole is θ = π/4. Points are (r, θ), like (3, π/3) or (−2, 30°), and can be named:
-          A(3, π/3). A negative r is plotted the opposite way. Type ° (or deg) for degrees; on a graph in degrees, plain numbers are
-          degrees too.
+          Type a curve as r = 1 + 2cos θ or r^2 = 9cos(2θ), a line through the pole as θ = π/4, or points as (3, π/3) or
+          A(−2, 30°). Type theta for θ, pi for π and ° for degrees. To draw only part of a curve, add its θ range: r = θ, 0 &lt;= θ &lt;= 4π.
         </HelpTip>
       </div>
       {#each s.equations as row, i}
@@ -166,20 +157,18 @@
         </select>
       </div>
     </section>
-  {/snippet}
 
-  {#snippet settings()}
-    <Section title="Title" icon={Heading} summary={titleSummary}>
-      <LabelField name="Chart title" placeholder="Graph of r = 1 + 2cos θ" bind:mode={s.titleMode} bind:text={s.title} />
-    </Section>
-
-    <Section title="Polar grid" icon={Target} summary={gridSummary}>
-      <label class="field">
-        Shape
-        <select bind:value={s.sector}>
-          {#each Object.entries(SECTORS) as [v, name]}<option value={v}>{name}</option>{/each}
-        </select>
-      </label>
+    <section class="grid-quick">
+      <h2 class="card-head">Grid</h2>
+      <div class="field">
+        <span id="unit-name">Angles in</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="unit-name">
+          {#each UNIT_BUTTONS as [v, name]}
+            <button type="button" role="radio" aria-checked={clean.unit === v} class:on={clean.unit === v} onclick={() => (s.unit = v)}>{name}</button>
+          {/each}
+        </div>
+        {#if clean.unit === 'degrees'}<p class="help">Angles you type, like (3, 60), are in degrees too.</p>{/if}
+      </div>
       <div class="pair">
         <label class="field">
           Rings
@@ -193,35 +182,19 @@
         </div>
       </div>
       {#if ringStep.problem}<p class="help problem">{ringStep.problem}</p>{/if}
-      <div class="pair">
-        <label class="field">
-          Ring numbers
-          <select bind:value={s.ringEvery}>
-            {#each RING_EVERY_OPTIONS as [v, name]}<option value={v}>{name}</option>{/each}
-          </select>
-        </label>
-        {#if clean.ringEvery}
-          <label class="field">
-            Written
-            <select bind:value={s.ringSide}>
-              {#each ringSides as [v, name]}<option value={v}>{name}</option>{/each}
-            </select>
-          </label>
-        {/if}
-      </div>
-      <label class="field">
-        <span>Gridlines <span class="hint">bold for photocopies</span></span>
-        <select bind:value={s.gridlines}>
-          {#each Object.entries(GRIDLINES) as [v, name]}<option value={v}>{name}</option>{/each}
-        </select>
+      <label class="check">
+        <input type="checkbox" checked={clean.rGraph === 'beside'} onchange={(e) => (s.rGraph = e.currentTarget.checked ? 'beside' : 'none')} />
+        <span>Graph of r against θ beside it <span class="hint">to see where r is negative</span></span>
       </label>
-    </Section>
+    </section>
+  {/snippet}
 
-    <Section title="Angles" icon={Compass} summary={anglesSummary}>
+  {#snippet settings()}
+    <Section title="More grid settings" icon={Target} summary={moreSummary}>
       <label class="field">
-        <span>Angles in <span class="hint">degrees also reads θ and plain numbers in degrees</span></span>
-        <select bind:value={s.unit}>
-          {#each Object.entries(UNITS) as [v, name]}<option value={v}>{name}</option>{/each}
+        Shape
+        <select bind:value={s.sector}>
+          {#each Object.entries(SECTORS) as [v, name]}<option value={v}>{clean.unit === 'degrees' ? name.replace('π/2', '90°').replace('π', '180°') : name}</option>{/each}
         </select>
       </label>
       <label class="field">
@@ -236,15 +209,32 @@
           {#each Object.entries(ANGLE_LABELS) as [v, name]}<option value={v}>{name}</option>{/each}
         </select>
       </label>
+      <div class="pair">
+        <label class="field">
+          Ring numbers
+          <select bind:value={s.ringEvery}>
+            {#each RING_EVERY_OPTIONS as [v, name]}<option value={v}>{name}</option>{/each}
+          </select>
+        </label>
+        {#if clean.ringEvery}
+          <label class="field">
+            Written along
+            <select bind:value={s.ringSide}>
+              {#each ringSides as [v, name]}<option value={v}>{name}</option>{/each}
+            </select>
+          </label>
+        {/if}
+      </div>
+      <label class="field">
+        <span>Gridlines <span class="hint">bold for photocopies</span></span>
+        <select bind:value={s.gridlines}>
+          {#each Object.entries(GRIDLINES) as [v, name]}<option value={v}>{name}</option>{/each}
+        </select>
+      </label>
     </Section>
 
-    <Section title="Graph of r against θ" icon={ChartSpline} summary={R_GRAPHS[clean.rGraph]}>
-      <div class="segmented" role="radiogroup" aria-label="Graph of r against θ">
-        {#each Object.entries(R_GRAPHS) as [v, name]}
-          <button type="button" role="radio" aria-checked={clean.rGraph === v} class:on={clean.rGraph === v} onclick={() => (s.rGraph = v as Settings['rGraph'])}>{name}</button>
-        {/each}
-      </div>
-      <p class="help below">The same curves on a coordinate grid, θ across and r up, to read where r is positive, negative or 0.</p>
+    <Section title="Title" icon={Heading} summary={titleSummary}>
+      <LabelField name="Chart title" placeholder="Graph of r = 1 + 2cos θ" bind:mode={s.titleMode} bind:text={s.title} />
     </Section>
   {/snippet}
 
@@ -276,7 +266,12 @@
 
   .help { margin: 0; font-size: 0.84rem; color: var(--muted); }
   .help.problem { color: var(--red); font-weight: 600; }
-  .help.below { margin-top: 0.6rem; }
+  .grid-quick { padding: 1rem 1.1rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.6rem; }
+  .grid-quick .field { margin-bottom: 0; }
+  .grid-quick .help { margin-top: 0.1rem; }
+  .check { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+  .check input { width: 1.05rem; height: 1.05rem; margin: 0.1rem 0 0; accent-color: var(--blue); flex: none; }
+  .check .hint { font-weight: 400; color: var(--muted); }
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.75rem; min-width: 0; }
   .field .hint { font-weight: 400; color: var(--muted); }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
