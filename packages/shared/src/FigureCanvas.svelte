@@ -113,7 +113,7 @@
     .toolbar :global(.icon-btn) { width: 2.15rem; height: 2.15rem; }
   }
   .sheet { position: relative; padding: 1rem; display: flex; justify-content: center; }
-  .sheet :global(svg) { max-height: 74vh; width: auto; max-width: 100%; }
+  .sheet :global(svg) { max-height: 74vh; width: auto; height: auto; max-width: 100%; }
   .status {
     position: absolute; left: 50%; bottom: 0.9rem; transform: translate(-50%, 0.4rem);
     max-width: calc(100% - 2rem); margin: 0; padding: 0.45rem 0.85rem; border-radius: 999px;
