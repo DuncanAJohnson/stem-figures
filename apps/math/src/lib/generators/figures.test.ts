@@ -834,6 +834,8 @@ describe('unit cubes', () => {
     'width=2&lengthLabel=length&widthLabel=length&heightLabel=none&unit=in',
     'length=1&width=1&height=1&fill=edges',
     'length=10&width=2&height=1&highlight=1',
+    'labels=length&unit=in&blank=width,height&missing=question',
+    'labels=none&blank=height&missing=question',
   ])('%s', (q) => {
     const s = cubes.settingsFromParams(params(q))
     expect({ query: cubes.settingsToQuery(s), figure: buildCubes(s) }).toMatchSnapshot()

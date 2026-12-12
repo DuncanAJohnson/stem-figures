@@ -955,6 +955,10 @@ _Avoid_: Floor, level, slice
 The row of cubes along the front bottom edge (the length), the row going back along the bottom right edge (the width) and the column up the front left edge (the height), beside the three labeled edges. They can be tinted blue so students see which cubes were counted.
 _Avoid_: Highlighted edges, edge cubes
 
+**Edge labels** (of a box of unit cubes):
+One choice for all three edges: each edge's cube count (4 cubes), its length in a unit (4 cm, each cube one unit long), or nothing. Any edges can instead be left for students to find, shown as a blank line or a question mark; the answer key gives them.
+_Avoid_: Per-edge labels, dimension labels
+
 ### Nets
 
 **Net**:

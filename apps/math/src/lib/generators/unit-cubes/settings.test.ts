@@ -10,8 +10,8 @@ describe('the page address', () => {
   })
 
   test('changed settings go in and come back out', () => {
-    const s = cleanSettings({ length: 6, height: 5, fill: 'layers', layers: 2, column: false, heightLabel: 'blank', highlight: true, unit: 'in', labelSize: 'large' })
-    expect(settingsToQuery(s)).toBe('length=6&height=5&heightLabel=blank&fill=layers&layers=2&column=0&highlight=1&unit=in&labelSize=large')
+    const s = cleanSettings({ length: 6, height: 5, labels: 'length', blank: 'height', missing: 'question', fill: 'layers', layers: 2, column: false, highlight: true, unit: 'in', labelSize: 'large' })
+    expect(settingsToQuery(s)).toBe('length=6&height=5&labels=length&blank=height&missing=question&fill=layers&layers=2&column=0&highlight=1&unit=in&labelSize=large')
     expect(roundTrip(s)).toEqual(s)
   })
 
@@ -23,10 +23,28 @@ describe('the page address', () => {
   })
 
   test('unknown choices fall back to the defaults', () => {
-    const s = cleanSettings({ fill: 'some', lengthLabel: 'x', unit: 'furlongs' })
+    const s = cleanSettings({ fill: 'some', labels: 'x', missing: 'y', unit: 'furlongs' })
     expect(s.fill).toBe('all')
-    expect(s.lengthLabel).toBe('count')
+    expect(s.labels).toBe('count')
+    expect(s.missing).toBe('line')
     expect(s.unit).toBe('cm')
+  })
+
+  test('blank edges: known ones only, each once, in length, width, height order', () => {
+    expect(cleanSettings({ blank: 'height, length,depth,height' }).blank).toBe('length,height')
+    expect(cleanSettings({ blank: 'nope' }).blank).toBe('')
+  })
+
+  test('old addresses with a label for each edge still open, as one label for all three', () => {
+    const from = (q: string) => settingsFromParams(new URLSearchParams(q))
+    expect(from('heightLabel=blank')).toMatchObject({ labels: 'count', blank: 'height' })
+    expect(from('lengthLabel=length&widthLabel=length&heightLabel=length')).toMatchObject({ labels: 'length', blank: '' })
+    expect(from('lengthLabel=length&widthLabel=count&heightLabel=none')).toMatchObject({ labels: 'length' })
+    expect(from('lengthLabel=none&widthLabel=none&heightLabel=none')).toMatchObject({ labels: 'none' })
+    expect(from('lengthLabel=blank&widthLabel=blank&heightLabel=blank')).toMatchObject({ labels: 'count', blank: 'length,width,height' })
+    expect(settingsToQuery(from('heightLabel=blank&length=5'))).toBe('length=5&blank=height')
+    // A stored preset from before the change, too.
+    expect(cleanSettings({ lengthLabel: 'count', widthLabel: 'blank', heightLabel: 'count' })).toMatchObject({ labels: 'count', blank: 'width' })
   })
 
   test('more layers than the box holds fill it', () => {
