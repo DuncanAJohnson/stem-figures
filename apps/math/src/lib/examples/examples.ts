@@ -2553,13 +2553,13 @@ export const EXAMPLES: Example[] = [
     {
       slug: 'comparison-tape-diagram-how-many-more',
       title: 'Comparison tape diagram: how many more?',
-      alt: 'Two tapes lined up on the left, Ava labeled 75 and Ben labeled 45, with a dashed part labeled ? on the end of Ben’s tape reaching to the end of Ava’s',
+      alt: 'Two tapes lined up on the left, Ava labeled 75 and Ben labeled 45, with a gray part labeled ? on the end of Ben’s tape reaching to the end of Ava’s',
       caption:
-        'A comparison model for a “how many more” problem: Ava has 75 and Ben has 45, drawn to scale on the same unit. The dashed part on the end of Ben’s tape is the difference, marked ?, so students can write 45 + ? = 75 or 75 − 45 = ?.',
+        'A comparison model for a “how many more” problem: Ava has 75 and Ben has 45, drawn to scale on the same unit. The gray part on the end of Ben’s tape is the difference, marked ?, so students can write 45 + ? = 75 or 75 − 45 = ?.',
       settings: {
         tapes: [
           { name: 'Ava', parts: [{ label: '75' }] },
-          { name: 'Ben', parts: [{ label: '45' }, { label: '?', dashed: true }] },
+          { name: 'Ben', parts: [{ label: '45' }, { label: '?', shade: 'gray' as const }] },
         ],
         sizes: [{ label: '?', size: '30' }],
       },

@@ -1,7 +1,8 @@
 <script lang="ts">
   // The tape diagram itself, as a self-contained SVG that prints crisply and
   // exports cleanly to PNG/SVG (fonts and colors are inline, no page CSS).
-  // With `onpart`, clicking a part on the figure reports it, for shading.
+  // With `onpart` and `onbrace`, clicking a part or a box on the figure
+  // reports it, for shading.
   import FigureLabels from '$lib/shapes/FigureLabels.svelte'
   import FillPatterns from '$lib/stats/FillPatterns.svelte'
   import { isPattern, paint, type Fill } from '$lib/stats/fills'
@@ -9,15 +10,19 @@
   import type { Settings, Shade } from './settings.js'
 
   let {
-    settings, svg = $bindable(), id = 'tape', onpart,
-  }: { settings: Settings; svg?: SVGSVGElement; id?: string; onpart?: (tape: number, part: number) => void } = $props()
+    settings, svg = $bindable(), id = 'tape', onpart, onbrace,
+  }: {
+    settings: Settings; svg?: SVGSVGElement; id?: string
+    onpart?: (tape: number, part: number) => void
+    onbrace?: (brace: number) => void
+  } = $props()
 
   const g = $derived(buildTapes(settings))
   const INK = '#111827'
   // Light tints, so labels stay easy to read on them.
   const TINTS: Record<string, string> = { none: '#fff', gray: '#d1d5db', blue: '#bfdbfe', yellow: '#fde68a' }
   const fillOf = (shade: Shade) => (isPattern(shade as Fill) ? paint(shade as Fill, id) : TINTS[shade])
-  const patterns = $derived(g.parts.map((p) => p.shade as Fill).filter(isPattern))
+  const patterns = $derived([...new Set([...g.parts, ...g.boxes].map((p) => p.shade as Fill).filter(isPattern))])
 </script>
 
 <svg
@@ -44,11 +49,20 @@
         <rect x={p.x} y={p.y} width={p.w} height={p.h} fill={fillOf(p.shade)} />
       {/if}
     {/each}
+    {#each g.boxes as b}
+      {#if onbrace}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={fillOf(b.shade)} style="cursor: pointer" onclick={() => onbrace(b.brace)} />
+      {:else if b.shade !== 'none'}
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={fillOf(b.shade)} />
+      {/if}
+    {/each}
   </g>
   <g stroke={INK} fill="none" stroke-linecap="butt" pointer-events="none">
     {#each g.lines as l}
-      <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke-width={l.width} stroke-dasharray={l.dashed ? '6 4' : undefined} />
+      <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke-width={l.width} />
     {/each}
+    {#each g.boxes as r}<rect x={r.x} y={r.y} width={r.w} height={r.h} stroke-width={OUTLINE} stroke-linejoin="miter" />{/each}
     {#each g.outlines as r}<rect x={r.x} y={r.y} width={r.w} height={r.h} stroke-width={OUTLINE} stroke-linejoin="miter" />{/each}
   </g>
   <g stroke={INK} fill="none" stroke-linecap="round" pointer-events="none">

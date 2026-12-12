@@ -1468,21 +1468,21 @@ export const COPY: Record<string, GeneratorCopy> = {
   'tape-diagram': {
     heading: 'Tape diagrams and bar models for word problems, ratios and equations',
     intro: [
-      'The Tape Diagram Generator draws one or more tapes split into parts, each part labeled with a number, typed math like x or 3/4, a question mark, a blank line or nothing. Add a brace over or under any run of parts for a total, or down the right side across several tapes, and shade parts in a light color or with hatching that still shows on a black-and-white copy.',
-      'It covers the tape diagrams from first grade word problems to seventh grade equations: part-part-whole with the total on a brace, a whole strip above its parts, comparison tapes with the difference dashed, ratio tapes of equal units, fractions and percents of an amount, fraction division in groups, and two tapes for an equation like 3x + 4 = x + 12. Type an equation and it builds the tapes for you.',
+      'The Tape Diagram Generator draws one or more tapes split into parts, each part labeled with a number, typed math like x or 3/4, a question mark, a blank line or nothing. Add a brace over or under any run of parts for a total, or down the right side across several tapes, drawn as a curly brace or as a box right against the tape, and shade parts and boxes in a light color or with hatching that still shows on a black-and-white copy.',
+      'It covers the tape diagrams from first grade word problems to seventh grade equations: part-part-whole with the total on a brace or in a bar above the parts, comparison tapes with the difference marked, ratio tapes of equal units, fractions and percents of an amount, fraction division in groups, and two tapes for an equation like 3x + 4 = x + 12. Type an equation and it builds the tapes for you.',
     ],
     settings: [
       'One to five tapes, each with a name on its left and 1 to 24 parts',
-      'Each part’s label: a number, a fraction, a letter, ?, a blank line or nothing; a light gray, blue or yellow shade, hatching, dots or cross-hatching; and a dashed outline for a difference',
+      'Each part’s label: a number, a fraction, a letter, ?, a blank line or nothing; and a light gray, blue or yellow shade, hatching, dots or cross-hatching',
       'A thick line every few parts, for wholes split into fourths or groups like x + 9',
-      'Up to eight braces, over or under any parts of a tape or down the right side across tapes, each labeled, blank or unlabeled',
+      'Up to eight braces, over or under any parts of a tape or down the right side across tapes, each labeled, blank or unlabeled, and drawn as a curly brace or a shaded box against the tape',
       'Parts drawn to scale from their numbers or all the same width; every tape on the same unit, or stretched to the same length',
-      'How long a letter, ? or empty part is drawn, an equation or a blank line under the tapes, and small, medium or large labels',
+      'A letter, ? or empty part drawn at its real length when the braces settle it, or as long as you type; an equation or a blank line under the tapes; and small, medium or large labels',
     ],
     faqs: [
       {
         q: 'Does drawing to scale give away the answer?',
-        a: 'Not for parts with a letter or ? in them. Those are drawn as long as the average numbered part, whatever the answer is, and every part with the same letter is the same length. Type a length for x under Drawn lengths when you want it drawn to its real size, as in an answer key.',
+        a: 'It can. When the braces settle a letter or ?, it’s drawn at its real length: 45 and ? under a brace of 120 draws ? as 75. When they don’t, it’s drawn as long as the average numbered part. Every part with the same letter is the same length. To keep the answer hidden, type a different length for it under Drawn lengths, or choose Equal parts.',
       },
       {
         q: 'Can it make a tape diagram from an equation?',
@@ -1494,7 +1494,11 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'How do I make a comparison tape with the difference marked?',
-        a: 'Add a second tape and name both tapes. On the shorter one, add a part for the difference, tick Dashed and label it ?. Under Drawn lengths, give ? the size of the difference so both tapes end where they should.',
+        a: 'Add a second tape and name both tapes. On the shorter one, add a part for the difference, label it ? and shade it. Under Drawn lengths, give ? the size of the difference so both tapes end where they should.',
+      },
+      {
+        q: 'Can the total be a bar above the parts instead of a curly brace?',
+        a: 'Yes. Add a brace over the parts and set its style to Box: it’s drawn as a bar right against the tape, exactly as wide as the parts under it and as tall as the tape, with its label inside. Shade it like a part, or click it on the figure to shade it. Put it below the tape instead for the whole under its parts.',
       },
       {
         q: 'Can I make blank tapes for students?',

@@ -20,10 +20,10 @@ describe('the page address', () => {
   test('tapes, parts, braces and sizes round-trip, labels with | and = included', () => {
     const s = cleanSettings({
       tapes: [
-        { name: 'Boys | girls', group: 2, parts: [newPart('x', { shade: 'hatch' }), newPart('30%=?', { mode: 'blank', dashed: true })] },
+        { name: 'Boys | girls', group: 2, parts: [newPart('x', { shade: 'hatch' }), newPart('30%=?', { mode: 'blank' })] },
         { name: '', parts: [newPart('3 1/2'), newPart('')] },
       ],
-      braces: [newBrace('below', 1, 0, 1, 'a|b'), { ...newBrace('right', 0, 0, 1), mode: 'none' }],
+      braces: [newBrace('below', 1, 0, 1, 'a|b', { style: 'box', shade: 'dots' }), { ...newBrace('right', 0, 0, 1), mode: 'none' }],
       sizes: [{ label: 'x', size: '7' }, { label: '', size: '2' }],
       scale: 'equal',
       align: 'width',
@@ -54,6 +54,17 @@ describe('the page address', () => {
     })
     expect(s.braces.map((b) => [b.side, b.tape, b.from, b.to])).toEqual([['above', 0, 0, 2], ['below', 0, 1, 2], ['right', 0, 0, 1]])
     expect(s.sizes).toEqual([{ label: 'x', size: '4' }])
+  })
+
+  test('an old address with a dashed part still opens, drawn solid', () => {
+    const s = settingsFromParams(new URLSearchParams('tape=&part=45&part=%3F|dashed=1&brace=&size='))
+    expect(s.tapes[0].parts).toEqual([newPart('45'), newPart('?')])
+    expect(buildTapes(s).outlines).toHaveLength(1)
+  })
+
+  test('a curly brace has no shade; a box keeps its own', () => {
+    const s = cleanSettings({ tapes: tapes(['1', '2']), braces: [newBrace('above', 0, 0, 1, '', { shade: 'gray' }), newBrace('above', 0, 0, 1, '', { style: 'box', shade: 'gray' }), { ...newBrace('below', 0, 0, 1), style: 'wavy' }] })
+    expect(s.braces.map((b) => [b.style, b.shade])).toEqual([['curly', 'none'], ['box', 'gray'], ['curly', 'none']])
   })
 
   test('a tape always has a part, and there are at most 24', () => {
@@ -103,11 +114,18 @@ describe('reading labels', () => {
 })
 
 describe('sizes', () => {
-  test('numbers to scale; letters as the average numbered part unless typed, never solved', () => {
+  test('numbers to scale; letters as the average numbered part when nothing settles them, or as typed', () => {
     const s = cleanSettings({ tapes: tapes(['x', 'x', 'x', '5'], ['26']) })
     // The lone 26 is a whole, not a unit, so x is drawn as 5.
     expect(partSizes(s)).toEqual([[5, 5, 5, 5], [26]])
     expect(partSizes(cleanSettings({ ...s, sizes: [{ label: 'x', size: '7' }] }))).toEqual([[7, 7, 7, 5], [26]])
+  })
+
+  test('letters and ? the braces settle are drawn at their real length, unless a length is typed', () => {
+    expect(partSizes(DEFAULT_SETTINGS)).toEqual([[45, 75]])
+    const s = cleanSettings({ tapes: tapes(['x', 'x', 'x', '5']), braces: [newBrace('above', 0, 0, 3, '26')] })
+    expect(partSizes(s)).toEqual([[7, 7, 7, 5]])
+    expect(partSizes(cleanSettings({ ...s, sizes: [{ label: 'x', size: '4' }] }))).toEqual([[4, 4, 4, 5]])
   })
 
   test('equal parts are all one unit', () => {
@@ -139,8 +157,8 @@ describe('the drawing', () => {
   test('every tape the same length stretches each to the longest', () => {
     const g = buildTapes(cleanSettings({ tapes: tapes(['36'], ['8', 'w', 'w', 'w', 'w']), align: 'width' }))
     close(g.edges[0][1], g.edges[1][5])
-    // w is drawn as 8, the same as the known part.
-    close(g.edges[1][1], g.edges[1][2] - g.edges[1][1])
+    // The tapes are the same length, so w is 7: 8 + 4w = 36.
+    close((g.edges[1][2] - g.edges[1][1]) / g.edges[1][1], 7 / 8)
   })
 
   test('a brace spans exactly its parts, and braces that overlap go in separate rows', () => {
@@ -180,11 +198,40 @@ describe('the drawing', () => {
     expect(new Set([...widths.slice(0, 3), ...widths.slice(4)]).size).toBe(1)
   })
 
-  test('a dashed part has dashed edges and ends the solid outline', () => {
-    const g = buildTapes(cleanSettings({ tapes: [{ name: '', group: 0, parts: [newPart('45'), newPart('?', { dashed: true })] }] }))
-    expect(g.outlines).toHaveLength(1)
-    close(g.outlines[0].w, g.edges[0][1])
-    expect(g.lines.filter((l) => l.dashed)).toHaveLength(3)
+  test('a box sits right against the tape, as wide as its parts and as tall as the tape, its label inside', () => {
+    const s = cleanSettings({
+      tapes: tapes(['1 1/2', '2 1/4']),
+      braces: [newBrace('above', 0, 0, 1, '?', { style: 'box', shade: 'gray' }), newBrace('above', 0, 0, 0, 'a'), newBrace('below', 0, 1, 1, 'b', { style: 'box' })],
+    })
+    const g = buildTapes(s)
+    const [over, under] = g.boxes
+    expect(over).toMatchObject({ brace: 0, shade: 'gray', x: 0, h: g.height })
+    close(over.w, g.edges[0][2])
+    close(over.y + over.h, g.tops[0])
+    close(under.y, g.tops[0] + g.height)
+    close(under.x, g.edges[0][1])
+    const label = g.labels.find((l) => l.part === 'brace:0')!
+    close(label.cy, over.y + over.h / 2)
+    // The curly brace goes beyond the box.
+    expect(g.labels.find((l) => l.part === 'brace:1')!.cy).toBeLessThan(over.y)
+    expect(buildTapes(s).description).toContain('A box above parts 1 to 2 of tape 1, shaded gray, labeled ?.')
+  })
+
+  test('a box is made wide enough for its label', () => {
+    const g = buildTapes(cleanSettings({ tapes: tapes(['10', '30']), braces: [newBrace('below', 0, 0, 0, 'a long label here', { style: 'box' })] }))
+    const label = g.labels.find((l) => l.part === 'brace:0')!
+    expect(g.boxes[0].w).toBeGreaterThan(label.box.w)
+  })
+
+  test('a box across tapes sits against the end of the longest, then curly braces beyond it', () => {
+    const g = buildTapes(cleanSettings({
+      tapes: tapes(['', ''], ['', '', '']), scale: 'equal',
+      braces: [newBrace('right', 0, 0, 1, '40'), newBrace('right', 0, 0, 1, 'all', { style: 'box' })],
+    }))
+    close(g.boxes[0].x, g.edges[1][3])
+    close(g.boxes[0].y, g.tops[0])
+    close(g.boxes[0].y + g.boxes[0].h, g.tops[1] + g.height)
+    expect(g.labels.find((l) => l.part === 'brace:0')!.x).toBeGreaterThan(g.boxes[0].x + g.boxes[0].w)
   })
 
   test('names go to the left and the caption underneath', () => {
@@ -208,7 +255,7 @@ describe('building from an equation', () => {
     return { labels: s.tapes.map((t) => t.parts.map((p) => p.label)), groups: s.tapes.map((t) => t.group), braces: s.braces.map((b) => [b.side, b.from, b.to, b.label]), sizes: s.sizes }
   }
 
-  test('px + q = r is one tape with a brace for the total, x not solved', () => {
+  test('px + q = r is one tape with a brace for the total, x worked out from it', () => {
     expect(build('3x+5=26')).toEqual({ labels: [['x', 'x', 'x', '5']], groups: [0], braces: [['above', 0, 3, '26']], sizes: [] })
     expect(build('26 = 3x + 5').labels).toEqual([['x', 'x', 'x', '5']])
   })

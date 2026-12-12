@@ -583,7 +583,7 @@ One long rectangle of a tape diagram, split into parts, with its name (Ava, Boys
 _Avoid_: Bar, strip, row
 
 **Part** (on a tape):
-One box of a tape, labeled with a number, typed math like x, 3/4 or 10%, a question mark, a blank line or nothing. It can be shaded (light gray, blue or yellow, or hatching, dots or cross-hatching that still show on a black-and-white copy) or dashed, as the difference on the end of a comparison tape is.
+One box of a tape, labeled with a number, typed math like x, 3/4 or 10%, a question mark, a blank line or nothing. It can be shaded light gray, blue or yellow, or with hatching, dots or cross-hatching that still show on a black-and-white copy.
 _Avoid_: Segment, section, box, unit (a unit is any one of a tape's equal parts)
 
 **Group** (on a tape):
@@ -591,11 +591,11 @@ A run of parts closed off by a thick line, with thin lines between the parts ins
 _Avoid_: Partition, subdivision, chunk
 
 **Brace** (on a tape diagram):
-A curly brace over or under a run of parts on one tape, or down the right side across tapes, with its own label: the total, a group of the divisor, the difference. Braces on the same side of a tape that overlap go in separate rows, the shorter nearer the tape.
+A mark over or under a run of parts on one tape, or down the right side across tapes, with its own label: the total, a group of the divisor, the difference. It's drawn as a curly brace, or as a **box**: a bar right against the tape, exactly as wide as the parts it covers and as tall as a tape, sharing its edge with the tape, with its label inside and a shade like a part's (the whole bar of a bar model). Boxes go nearest the tape, curly braces beyond them; braces on the same side of a tape that overlap go in separate rows, the shorter nearer the tape.
 _Avoid_: Bracket, span (that's a segment addition figure's), total
 
 **Drawn length** (on a tape diagram):
-How long a part is drawn: its number when to scale, or the same for every part. A part with a letter, ? or nothing in it is drawn as long as the size typed for its label, or else as the average numbered part on a tape of two or more parts, so the picture doesn't give the answer away; every part with the same label is the same length. Tapes share one unit length, or are each stretched to the same length.
+How long a part is drawn: its number when to scale, or the same for every part. A part with a letter, ? or nothing in it is drawn as long as the size typed for its label; or else at its real length when the figure settles it (each brace labeled with a number is the sum of its parts, and tapes stretched to the same length have equal totals, so 45 and ? under 120 draws ? as 75); or else as the average numbered part on a tape of two or more parts. Every part with the same label is the same length. Tapes share one unit length, or are each stretched to the same length.
 _Avoid_: Width, scale (that's the to-scale choice), size
 
 ### Circles
