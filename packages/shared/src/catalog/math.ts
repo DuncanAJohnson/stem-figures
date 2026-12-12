@@ -378,7 +378,7 @@ export const MATH: CatalogEntry[] = [
       'Draw network diagrams for graph theory and decision math. Click to add vertices, drag them into place and join them with edges, give each edge a weight or an arrow for one way, highlight a spanning tree or shortest path, and copy the network into a worksheet or test.',
     keywords: [
       'network', 'networks', 'network diagram', 'graph theory', 'graph', 'graphs', 'vertices and edges', 'vertex', 'vertices',
-      'edge', 'edges', 'node', 'nodes', 'arcs', 'weighted graph', 'weighted network', 'weights', 'directed graph', 'digraph',
+      'edge', 'edges', 'node', 'nodes', 'arcs', 'loop', 'loops', 'multiple edges', 'multigraph', 'weighted graph', 'weighted network', 'weights', 'directed graph', 'digraph',
       'directed network', 'one-way', 'degree', 'euler trail', 'euler circuit', 'eulerian', 'hamiltonian path', 'hamiltonian cycle',
       'spanning tree', 'minimum spanning tree', 'minimum connector', "prim's algorithm", "kruskal's algorithm", 'shortest path',
       "dijkstra's algorithm", 'route', 'discrete math', 'decision math', 'decision maths', 'general maths', 'editor', 'draw', 'printable',

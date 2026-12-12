@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { DOT_R, drawNetwork, segmentHitsRect, type Rect } from './figure'
+import { DOT_R, drawNetwork, segmentHitsRect, type Drawn, type Rect } from './figure'
 import {
-  addVertex, BOARD, connect, deleteEdge, deleteVertex, describe as describeNetwork, emptyNetwork, EXAMPLES, exampleNetwork, MARGIN,
+  addVertex, BOARD, connect, degree, deleteEdge, deleteVertex, describe as describeNetwork, emptyNetwork, EXAMPLES, exampleNetwork, MARGIN,
   moveVertex, nextName, renameVertex, setEdge, tidyNetwork, type Network,
 } from './network'
 
@@ -57,12 +57,22 @@ describe('edges', () => {
     expect(n.edges).toEqual([{ id: 'e1', a: 'v1', b: 'v2', weight: '', direction: 'both', highlight: false, dashed: false }])
   })
 
-  it('never join a vertex to itself, or the same two vertices twice', () => {
-    const n = built([[100, 100], [300, 100]], ['AB'])
-    expect(connect(n, 'v1', 'v1')).toBeNull()
-    const again = connect(n, 'v2', 'v1')!
-    expect(again.network).toBe(n)
-    expect(again.id).toBe('e1')
+  it('can join the same two vertices again, and a vertex to itself as a loop', () => {
+    const n = built([[100, 100], [300, 100]], ['AB', 'BA', 'AA'])
+    expect(n.edges.map((e) => [e.id, e.a, e.b])).toEqual([['e1', 'v1', 'v2'], ['e2', 'v2', 'v1'], ['e3', 'v1', 'v1']])
+    expect(connect(n, 'v1', 'v9')).toBeNull()
+  })
+
+  it('count toward degree once at each end, so a loop counts 2', () => {
+    const n = built([[100, 100], [300, 100], [200, 300]], ['AB', 'AB', 'AA', 'BC'])
+    expect(n.vertices.map((v) => degree(n, v.id))).toEqual([4, 3, 1])
+    // Every edge has two ends.
+    expect(n.vertices.reduce((s, v) => s + degree(n, v.id), 0)).toBe(2 * n.edges.length)
+  })
+
+  it('describe a loop and its way round', () => {
+    const n = setEdge(built([[100, 100]], ['AA']), 'e1', { direction: 'forward', weight: '3' })
+    expect(describeNetwork(n)).toBe('A network of 1 vertex and 1 edge; a loop at A, clockwise (3)')
   })
 
   it('take a weight, a direction, a highlight and dashes, and can be deleted', () => {
@@ -85,16 +95,21 @@ describe('a network from storage', () => {
       ],
       edges: [
         { id: 'e1', a: 'v1', b: 'v2', weight: 5, direction: 'sideways', highlight: 'yes' },
-        { id: 'e2', a: 'v2', b: 'v1' },
+        { id: 'e2', a: 'v2', b: 'v1', direction: 'forward' },
         { id: 'e3', a: 'v1', b: 'v1' },
         { id: 'e4', a: 'v1', b: 'v9' },
+        { id: 'e1', a: 'v1', b: 'v2' },
       ],
     })
     expect(n.vertices).toEqual([
       { id: 'v1', name: 'A', x: 100, y: 100 },
       { id: 'v2', name: 'B', x: BOARD.w - MARGIN, y: 100 },
     ])
-    expect(n.edges).toEqual([{ id: 'e1', a: 'v1', b: 'v2', weight: '5', direction: 'both', highlight: false, dashed: false }])
+    expect(n.edges).toEqual([
+      { id: 'e1', a: 'v1', b: 'v2', weight: '5', direction: 'both', highlight: false, dashed: false },
+      { id: 'e2', a: 'v2', b: 'v1', weight: '', direction: 'forward', highlight: false, dashed: false },
+      { id: 'e3', a: 'v1', b: 'v1', weight: '', direction: 'both', highlight: false, dashed: false },
+    ])
   })
 
   it('is empty when there is nothing readable', () => {
@@ -104,7 +119,7 @@ describe('a network from storage', () => {
 })
 
 describe('the examples', () => {
-  it('are all readable networks with no loops or repeated edges, on the board', () => {
+  it('are all readable networks, on the board', () => {
     for (const ex of EXAMPLES) expect(tidyNetwork(ex.network), ex.id).toEqual(ex.network)
   })
 
@@ -142,8 +157,7 @@ describe('the examples', () => {
 
   it('give the Euler trail network exactly two odd vertices', () => {
     const n = exampleNetwork('euler')
-    const degree = (id: string) => n.edges.filter((e) => e.a === id || e.b === id).length
-    expect(n.vertices.filter((v) => degree(v.id) % 2).map((v) => v.name)).toEqual(['A', 'C'])
+    expect(n.vertices.filter((v) => degree(n, v.id) % 2).map((v) => v.name)).toEqual(['A', 'C'])
   })
 
   it('are copies, so changing one leaves the example as it was', () => {
@@ -153,26 +167,35 @@ describe('the examples', () => {
   })
 })
 
+/** Every straight piece of every edge, as drawn. */
+const pieces = (d: Drawn) => d.edges.flatMap((e) => e.pts.slice(1).map((q, k) => ({ id: e.id, p: e.pts[k], q })))
+
 describe('the drawing', () => {
-  it('draws each edge from vertex to vertex, thick when highlighted, and an arrowhead centered on a one-way edge', () => {
+  it('draws each edge from vertex to vertex, thick when highlighted, with the arrowhead at its end touching the dot', () => {
     let n = built([[100, 300], [500, 300]], ['AB'])
     n = setEdge(n, 'e1', { direction: 'forward', highlight: true })
     const d = drawNetwork(n, 'medium')
-    expect(d.edges[0]).toMatchObject({ from: [100, 300], to: [500, 300], dashed: false })
+    expect(d.edges[0]).toMatchObject({ pts: [[100, 300], [500, 300]], dashed: false })
+    expect(d.edges[0].whole).toBe('M100.0,300.0 L500.0,300.0')
     expect(d.edges[0].width).toBeGreaterThan(drawNetwork(built([[100, 300], [500, 300]], ['AB']), 'medium').edges[0].width)
     const [tip, p, q] = d.heads[0]
-    // Pointing from A to B, symmetric about the edge, centered on its middle.
+    // Pointing from A to B, symmetric about the edge, its tip at the edge of B's dot.
     expect(tip[1]).toBeCloseTo(300)
+    expect(tip[0]).toBeCloseTo(500 - DOT_R)
     expect(tip[0]).toBeGreaterThan(p[0])
     expect(p[0]).toBeCloseTo(q[0])
     expect(p[1] + q[1]).toBeCloseTo(600)
-    expect((tip[0] + p[0]) / 2).toBeCloseTo(300)
+    // The line stops inside the arrowhead, short of its tip.
+    const end = Number(d.edges[0].d.split(/[ ,L]+/).at(-2))
+    expect(end).toBeGreaterThan(p[0])
+    expect(end).toBeLessThan(tip[0])
   })
 
   it('points a back edge from B to A', () => {
     const n = setEdge(built([[100, 300], [500, 300]], ['AB']), 'e1', { direction: 'back' })
     const [tip, p] = drawNetwork(n, 'medium').heads[0]
     expect(tip[0]).toBeLessThan(p[0])
+    expect(tip[0]).toBeCloseTo(100 + DOT_R)
   })
 
   it('puts a weight beside the middle of its edge, clear of the line', () => {
@@ -189,6 +212,43 @@ describe('the drawing', () => {
     for (const [x, y] of d.heads[0]) expect(x > w.rect.x0 && x < w.rect.x1 && y > w.rect.y0 && y < w.rect.y1).toBe(false)
   })
 
+  it('bows several edges between the same two vertices apart, each with its own weight', () => {
+    let n = built([[100, 300], [500, 300]], ['AB', 'BA', 'AB'])
+    n = setEdge(setEdge(setEdge(n, 'e1', { weight: '4' }), 'e2', { weight: '5' }), 'e3', { weight: '6' })
+    const d = drawNetwork(n, 'medium')
+    const middles = d.edges.map((e) => e.pts[Math.floor(e.pts.length / 2)][1]).sort((a, b) => a - b)
+    // One above, one straight, one below, well apart.
+    expect(middles[1]).toBeCloseTo(300)
+    expect(middles[1] - middles[0]).toBeGreaterThan(30)
+    expect(middles[2] - middles[1]).toBeGreaterThan(30)
+    expect(d.labels.filter((l) => l.of.kind === 'edge')).toHaveLength(3)
+    // Two edges: both bowed, one each side.
+    const two = drawNetwork(built([[100, 300], [500, 300]], ['AB', 'AB']), 'medium')
+    const [m1, m2] = two.edges.map((e) => e.pts[12][1])
+    expect(Math.sign(m1 - 300) * Math.sign(m2 - 300)).toBe(-1)
+  })
+
+  it('draws a loop off its vertex, away from its other edges, with its arrow and weight', () => {
+    // A with an edge to its right: the loop goes left.
+    let n = built([[300, 300], [600, 300]], ['AB', 'AA'])
+    n = setEdge(n, 'e2', { direction: 'forward', weight: '2' })
+    const d = drawNetwork(n, 'medium')
+    const loop = d.edges.find((e) => e.id === 'e2')!
+    expect(loop.pts[0]).toEqual([300, 300])
+    expect(loop.pts.at(-1)![0]).toBeCloseTo(300)
+    expect(loop.pts[12][0]).toBeLessThan(270)
+    const [tip] = d.heads[0]
+    expect(Math.hypot(tip[0] - 300, tip[1] - 300)).toBeCloseTo(DOT_R)
+    const w = d.labels.find((l) => l.key === 'e:e2')!
+    expect(w.rect.x1).toBeLessThan(Math.min(...loop.pts.map((p) => p[0])))
+    // Clockwise on the page: leaving A down and to the left, coming back from above. Counterclockwise the other way.
+    expect(loop.pts[2][1]).toBeGreaterThan(300)
+    expect(tip[1]).toBeLessThan(300)
+    const back = drawNetwork(setEdge(n, 'e2', { direction: 'back' }), 'medium')
+    expect(back.edges.find((e) => e.id === 'e2')!.pts[2][1]).toBeLessThan(300)
+    expect(back.heads[0][0][1]).toBeGreaterThan(300)
+  })
+
   it('names a vertex on the side away from its edges', () => {
     // A at the left end of a single edge running right: its name goes on its left.
     const d = drawNetwork(built([[100, 300], [500, 300]], ['AB']), 'medium')
@@ -196,24 +256,26 @@ describe('the drawing', () => {
     expect(a.rect.x1).toBeLessThan(100 - DOT_R)
   })
 
-  it('keeps every label clear of every line, dot and other label in the examples, at every label size', () => {
-    for (const ex of EXAMPLES) {
+  it('keeps every label clear of every line, dot and other label in the examples and a multigraph, at every label size', () => {
+    let multi = built([[200, 300], [500, 150], [500, 450], [800, 300]], ['AB', 'AB', 'AC', 'BC', 'BD', 'CD', 'CD', 'CC', 'AA'])
+    for (const e of multi.edges) multi = setEdge(multi, e.id, { weight: e.id.slice(1) + '0', direction: e.a === e.b ? 'forward' : 'both' })
+    for (const [id, net] of [...EXAMPLES.map((ex) => [ex.id, ex.network] as const), ['multigraph', multi] as const]) {
       for (const size of ['small', 'medium', 'large'] as const) {
-        const d = drawNetwork(ex.network, size)
+        const d = drawNetwork(net, size)
         for (const [i, l] of d.labels.entries()) {
-          for (const e of d.edges) expect(segmentHitsRect(e.from, e.to, l.rect), `${ex.id} ${size} ${l.key} on ${e.id}`).toBe(false)
+          for (const e of pieces(d)) expect(segmentHitsRect(e.p, e.q, l.rect), `${id} ${size} ${l.key} on ${e.id}`).toBe(false)
           for (const dot of d.dots) {
             const r = l.rect
             const near = Math.hypot(dot.at[0] - Math.max(r.x0, Math.min(dot.at[0], r.x1)), dot.at[1] - Math.max(r.y0, Math.min(dot.at[1], r.y1)))
-            expect(near, `${ex.id} ${size} ${l.key} on ${dot.id}`).toBeGreaterThan(DOT_R)
+            expect(near, `${id} ${size} ${l.key} on ${dot.id}`).toBeGreaterThan(DOT_R)
           }
-          for (const other of d.labels.slice(i + 1)) expect(meet(l.rect, other.rect), `${ex.id} ${size} ${l.key} on ${other.key}`).toBe(false)
+          for (const other of d.labels.slice(i + 1)) expect(meet(l.rect, other.rect), `${id} ${size} ${l.key} on ${other.key}`).toBe(false)
         }
       }
     }
   })
 
-  it('crops round everything drawn, labels included', () => {
+  it('crops round everything drawn, labels and loops included', () => {
     const d = drawNetwork(exampleNetwork('weighted'), 'large')
     const c = d.crop!
     for (const l of d.labels) {
@@ -221,6 +283,11 @@ describe('the drawing', () => {
       expect(l.rect.y0).toBeGreaterThanOrEqual(c.y)
       expect(l.rect.x1).toBeLessThanOrEqual(c.x + c.w)
       expect(l.rect.y1).toBeLessThanOrEqual(c.y + c.h)
+    }
+    const loop = drawNetwork(built([[300, 300]], ['AA']), 'medium')
+    for (const [x, y] of loop.edges[0].pts) {
+      expect(x).toBeGreaterThan(loop.crop!.x)
+      expect(y).toBeGreaterThan(loop.crop!.y)
     }
     expect(drawNetwork(emptyNetwork(), 'medium').crop).toBeNull()
   })

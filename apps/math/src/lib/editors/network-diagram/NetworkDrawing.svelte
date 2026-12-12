@@ -14,9 +14,8 @@
 
 <g pointer-events="none">
   {#each drawn.edges as e (e.id)}
-    <line
-      x1={e.from[0].toFixed(1)} y1={e.from[1].toFixed(1)} x2={e.to[0].toFixed(1)} y2={e.to[1].toFixed(1)}
-      stroke={INK} stroke-width={e.width} stroke-dasharray={e.dashed ? DASH : undefined} stroke-linecap={e.dashed ? 'butt' : 'round'}
+    <path
+      d={e.d} fill="none" stroke={INK} stroke-width={e.width} stroke-dasharray={e.dashed ? DASH : undefined} stroke-linecap={e.dashed ? 'butt' : 'round'}
     />
   {/each}
   {#each drawn.heads as h}<polygon points={pts(h)} fill={INK} stroke={INK} stroke-width="1" stroke-linejoin="round" />{/each}
