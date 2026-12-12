@@ -3,19 +3,22 @@
   // <= → ≤ and pi → π, "/" for fractions, and the value kept as readable text
   // for the page address. `kind` is "number" (a range value like 3π/2) or
   // "inequality" (like −2 < x ≤ 5, with "or" and "and" set as words).
+  // `theta` (a polar graph's rows) also turns "theta" into θ.
   import { MathField } from '@caret-js/svelte'
-  import { classifyFor, commands, fromText, schema, toText, typingRules, type MathKind } from './math.js'
+  import { classifyFor, commands, fromText, schema, thetaTypingRules, toText, typingRules, type MathKind } from './math.js'
 
   // The rest (id, aria-label, placeholder…) go to the field's text box.
-  let { value = $bindable(''), kind = 'number', ...rest }: { value?: string; kind?: MathKind; [attribute: string]: unknown } = $props()
+  let {
+    value = $bindable(''), kind = 'number', theta = false, ...rest
+  }: { value?: string; kind?: MathKind; theta?: boolean; [attribute: string]: unknown } = $props()
 </script>
 
 <MathField
   {schema}
   bind:value
-  {fromText}
-  toText={(doc) => toText(doc, kind)}
-  {typingRules}
+  fromText={(text: string) => fromText(text, theta)}
+  toText={(doc) => toText(doc, kind, theta)}
+  typingRules={theta ? thetaTypingRules : typingRules}
   {commands}
   classify={classifyFor(kind)}
   {...rest}

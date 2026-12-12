@@ -16,6 +16,7 @@ import CompositeShapePreview from '$lib/editors/composite-shape/Preview.svelte'
 import TransformationsPreview from '$lib/editors/transformations/Preview.svelte'
 import ConePreview from './cone/Preview.svelte'
 import CoordinateGridPreview from './coordinate-grid/Preview.svelte'
+import PolarGraphPreview from './polar-graph/Preview.svelte'
 import CylinderPreview from './cylinder/Preview.svelte'
 import DotPlotPreview from './dot-plot/Preview.svelte'
 import HistogramPreview from './histogram/Preview.svelte'
@@ -45,6 +46,7 @@ import VennDiagramPreview from './venn-diagram/Preview.svelte'
 /** Each generator's directory preview, by id. */
 export const PREVIEWS: Record<string, Component> = {
   'coordinate-grid': CoordinateGridPreview,
+  'polar-graph': PolarGraphPreview,
   'number-line': NumberLinePreview,
   'triangle': TrianglePreview,
   'rectangle': RectanglePreview,

@@ -24,6 +24,9 @@ import { lengthSettings, answerLine as lengthAnswer } from '$lib/generators/leng
 import * as mapping from '$lib/generators/mapping-diagram/settings'
 import { buildPieChart, hiddenText } from '$lib/generators/pie-chart/layout'
 import * as pieChart from '$lib/generators/pie-chart/settings'
+import { buildPolar } from '$lib/generators/polar-graph/layout'
+import { piecesOf, readRow } from '$lib/generators/polar-graph/polar'
+import * as polar from '$lib/generators/polar-graph/settings'
 import type { Interval } from '$lib/generators/number-line/inequality'
 import { buildCurve } from '$lib/generators/normal-curve/layout'
 import { areaOf, unfold } from '$lib/generators/net/layout'
@@ -104,6 +107,30 @@ function gridAnswer(s: SettingsById['coordinate-grid']): ExampleDetails['answer'
     const { line } = read
     if (line && Math.abs(line.b) > 1e-12) return [`${mathText(row.text)}: slope ${fmt(-line.a / line.b)}, y-intercept ${fmt(-line.c / line.b)}`]
     return [mathText(row.text)]
+  })
+  return out.length ? { heading: 'Answer key', lines: out } : null
+}
+
+/** A polar graph's rows: each point in x and y too (where a negative r puts it), and the θ range each curve is drawn over. */
+function polarAnswer(s: SettingsById['polar-graph']): ExampleDetails['answer'] {
+  const unit = polar.angleUnit(s)
+  const notes = buildPolar(s).notes
+  const angle = (t: number) => (unit === 'degrees' ? niceText(t / (Math.PI / 180), 'degree') : niceText(t, 'pi'))
+  const two = (v: number) => fmt(Math.round(v * 100) / 100)
+  const out = s.equations.flatMap((row, i) => {
+    const read = readRow(row.text, unit)
+    if (!read) return []
+    if (notes[i]) throw new Error(`The polar graph example can’t draw ${row.text}: ${notes[i]}`)
+    const text = mathText(row.text.replace(/theta/g, 'θ'))
+    if (read.points) {
+      return read.points.map((p) => {
+        const away = p.r < 0 ? `, plotted at ${angle((p.t + Math.PI) % (2 * Math.PI))} since r is negative` : ''
+        return `${p.name ?? ''}(${fmt(p.r)}, ${angle(p.t)}): x = ${two(p.r * Math.cos(p.t))}, y = ${two(p.r * Math.sin(p.t))}${away}`
+      })
+    }
+    if (read.line !== undefined) return [`${text}: a line through the pole`]
+    const range = piecesOf(read.curve!)[0].range
+    return [`${text}: drawn for ${angle(range.from)} ≤ θ ≤ ${angle(range.to)}`]
   })
   return out.length ? { heading: 'Answer key', lines: out } : null
 }
@@ -511,6 +538,7 @@ function tableOfValuesAnswer(s: SettingsById['table-of-values']): ExampleDetails
 
 const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<SettingsById[G]>; answer: Answer<SettingsById[G]> } } = {
   'coordinate-grid': { definition: definitionOf(grid), answer: gridAnswer },
+  'polar-graph': { definition: definitionOf(polar), answer: polarAnswer },
   'number-line': { definition: definitionOf(numberLine), answer: numberLineAnswer },
   'triangle': { definition: definitionOf(triangle), answer: triangleAnswer },
   'rectangle': { definition: definitionOf(rectangleFamily), answer: quadrilateralAnswer },

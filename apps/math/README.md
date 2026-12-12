@@ -14,6 +14,13 @@ and `docs/adr/` for decisions.
   chart and axis titles (text or a blank line for students), axis labels, and
   a Figma-style end cap for each end of each axis. Presets, undo/redo, copy
   image, PNG/SVG download and copy link.
+- `/polar-graph` **Polar Graph Generator**: a polar grid (full circle, top
+  half or first quadrant) of 1 to 12 rings counted by any number, spokes every
+  5° to 90°, angles written in radians, degrees or both. Rows like the
+  coordinate grid's: curves r = … or r² = … with an optional θ range and
+  direction arrows, lines through the pole, and labeled (r, θ) points with r
+  and θ or the right triangle to x and y drawn in. The graph of r against θ
+  can go beside it.
 - `/triangle` **Triangle Generator**: a triangle drawn to scale from any three
   of its sides and angles (typed with fractions or √), solved for the rest.
   Each side and angle is labeled with its measure, typed math like x, or
