@@ -6,7 +6,9 @@
   // It opens below the spot unless `side` says otherwise, flipping to the
   // other side when there's no room. Given `around`, a box on screen it must
   // not cover, it goes beside the box instead: on `side` if there's room,
-  // else whichever side has.
+  // else whichever side has. Wherever it goes, it stays inside the window, even
+  // as its contents grow, scrolling within itself if it's taller than the window
+  // (popoverSpot.ts).
   //
   // A `movable` panel is one the teacher works in for a while, like Google
   // Calendar's event popup: it has a header to drag it by and a close button,
@@ -15,8 +17,8 @@
   // it was put (`moved`) while its contents change.
   import { X } from '@lucide/svelte'
   import { tick, type Snippet } from 'svelte'
+  import { EDGE, keepOnScreen, popoverSpot, type Spot } from './popoverSpot.js'
 
-  type Spot = { left: number; top: number }
   let {
     at, label, owner = null, side = 'below', around = null, movable = false, title = '', moved = $bindable(null), onclose, children,
   }: {
@@ -28,46 +30,30 @@
 
   let panel = $state<HTMLElement>()
   let pos = $state<Spot>({ left: 0, top: 0 })
-  const GAP = 10
-  const EDGE = 8
 
+  const win = () => ({ w: window.innerWidth, h: window.innerHeight })
   async function place() {
     await tick()
     if (!panel) return
-    const [w, h] = [panel.offsetWidth, panel.offsetHeight]
-    const clampX = (x: number) => Math.max(EDGE, Math.min(x, window.innerWidth - EDGE - w))
-    const clampY = (y: number) => Math.max(EDGE, Math.min(y, window.innerHeight - EDGE - h))
-    if (moved) {
-      pos = { left: clampX(moved.left), top: clampY(moved.top) }
-      return
-    }
-    if (around) {
-      const r = around
-      const spots = {
-        right: { left: r.x + r.w + GAP, top: clampY(r.y + r.h / 2 - h / 2) },
-        left: { left: r.x - GAP - w, top: clampY(r.y + r.h / 2 - h / 2) },
-        below: { left: clampX(r.x + r.w / 2 - w / 2), top: r.y + r.h + GAP },
-        above: { left: clampX(r.x + r.w / 2 - w / 2), top: r.y - GAP - h },
-      }
-      const fits = (p: Spot) => p.left >= EDGE && p.top >= EDGE && p.left + w <= window.innerWidth - EDGE && p.top + h <= window.innerHeight - EDGE
-      const order = [side, 'right', 'left', 'below', 'above'] as const
-      pos = order.map((k) => spots[k]).find(fits) ?? { left: clampX(spots[side].left), top: clampY(spots[side].top) }
-      return
-    }
-    if (side === 'left' || side === 'right') {
-      const right = side === 'right' ? at.x + GAP + w <= window.innerWidth - EDGE : at.x - GAP - w < EDGE
-      pos = { top: clampY(at.y - h / 2), left: clampX(right ? at.x + GAP : at.x - GAP - w) }
-      return
-    }
-    const below = side === 'below' ? at.y + GAP + h <= window.innerHeight - EDGE : at.y - GAP - h < EDGE
-    pos = {
-      top: Math.max(EDGE, below ? at.y + GAP : at.y - GAP - h),
-      left: clampX(at.x - w / 2),
-    }
+    pos = popoverSpot({ at, side, around, moved, w: panel.offsetWidth, h: panel.offsetHeight, win: win() })
   }
   $effect(() => {
     void at.x, at.y, around, moved
     place()
+  })
+  // What's in it can grow after it opens (a text box appearing, say): it moves just enough to stay on screen.
+  // One as tall as the window scrolls within itself; only then, so a menu that drops out of it isn't cut off.
+  let tall = $state(false)
+  $effect(() => {
+    if (!panel) return
+    const el = panel
+    const watch = new ResizeObserver(() => {
+      tall = el.offsetHeight >= win().h - 2 * EDGE - 1
+      const p = keepOnScreen(pos, el.offsetWidth, el.offsetHeight, win())
+      if (p.left !== pos.left || p.top !== pos.top) pos = p
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
   })
   // A movable panel keeps its place as its contents change, so only a fresh one takes focus.
   $effect(() => {
@@ -106,7 +92,7 @@
   onscrollcapture={(e) => !movable && !panel?.contains(e.target as Node) && onclose()}
 />
 
-<div bind:this={panel} class="panel" class:movable role="dialog" tabindex="-1" aria-label={label} style="left: {pos.left}px; top: {pos.top}px">
+<div bind:this={panel} class="panel" class:movable class:tall role="dialog" tabindex="-1" aria-label={label} style="left: {pos.left}px; top: {pos.top}px">
   {#if movable}
     <div class="grip" role="presentation" title="Drag to move" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
       <span class="title">{title}</span>
@@ -123,7 +109,9 @@
     position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 0.7rem; width: 17rem;
     padding: 0.8rem; border: 1px solid var(--border); border-radius: 12px; background: #fff;
     box-shadow: 0 12px 32px -8px rgb(17 24 39 / 25%);
+    max-height: calc(100dvh - 16px);
   }
+  .panel.tall { overflow-y: auto; }
   .panel.movable { padding: 0; gap: 0; }
   .grip {
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.4rem 0.35rem 0.8rem;
