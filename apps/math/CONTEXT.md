@@ -782,3 +782,21 @@ _Avoid_: Missing value (that's the list of them), hidden value, gap
 **Pattern** (on a table of values):
 What the panel says the pairs do: linear, with its rate of change (and, for typed pairs, the line y = mx + b), not linear, or not a function when an x-value has two y-values. It's never written on the figure.
 _Avoid_: Trend, relationship, slope (fine in teaching)
+
+### Network diagrams
+
+**Network** (network diagram):
+Vertices joined by edges, drawn by hand in the Network Diagram Editor for graph theory and decision math: degree, Euler trails, spanning trees and shortest paths. Two vertices are joined by one edge at most, and no edge joins a vertex to itself (no loops or multiple edges). Where the vertices sit means nothing; the teacher drags them about until the network reads clearly.
+_Avoid_: Graph (fine in teaching and as a search word, but on this site a graph is drawn on axes), node diagram
+
+**Vertex** (in a network):
+A dot in a network, with a name beside it. A click on the empty board adds one, named with the first free letter of A, B, C… (then AA, AB…); the name can be changed to any short word, or left empty. Its name is placed round it in the widest gap between its edges.
+_Avoid_: Node, point, dot (a shape has vertices too, named the same way, but they are its corners)
+
+**Edge** (in a network):
+A straight line joining two vertices, made by clicking one vertex and then the other. It can have a **weight** (a number or a little math, such as 12 or x + 3), placed beside its middle in clear space, run one way, with an arrowhead in its middle, and be dashed or **highlighted**.
+_Avoid_: Arc, link, branch (that's a tree diagram's), side (that's a shape's)
+
+**Highlighted edge**:
+An edge drawn thick, to pick out a spanning tree, a route or a path among the rest. It's thickness, not color, so it survives a photocopier.
+_Avoid_: Bold edge, selected edge (selection is only the editor's, never printed)

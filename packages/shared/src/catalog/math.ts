@@ -61,6 +61,23 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'network-diagram',
+    site: 'math',
+    kind: 'editor',
+    name: 'Network Diagram Editor',
+    path: '/network-diagram',
+    blurb: 'Click out vertices and join them with edges, with weights, arrows and highlighted routes.',
+    description:
+      'Draw network diagrams for graph theory and decision math. Click to add vertices, drag them into place and join them with edges, give each edge a weight or an arrow for one way, highlight a spanning tree or shortest path, and copy the network into a worksheet or test.',
+    keywords: [
+      'network', 'networks', 'network diagram', 'graph theory', 'graph', 'graphs', 'vertices and edges', 'vertex', 'vertices',
+      'edge', 'edges', 'node', 'nodes', 'arcs', 'weighted graph', 'weighted network', 'weights', 'directed graph', 'digraph',
+      'directed network', 'one-way', 'degree', 'euler trail', 'euler circuit', 'eulerian', 'hamiltonian path', 'hamiltonian cycle',
+      'spanning tree', 'minimum spanning tree', 'minimum connector', "prim's algorithm", "kruskal's algorithm", 'shortest path',
+      "dijkstra's algorithm", 'route', 'discrete math', 'decision math', 'decision maths', 'general maths', 'editor', 'draw', 'printable',
+    ],
+  },
+  {
     id: 'number-line',
     site: 'math',
     name: 'Number Line Generator',
