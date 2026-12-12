@@ -19,6 +19,10 @@
 // 0–3 as the teacher set them on the figure. The triangle's own angles can be
 // labeled and given arcs (`ALabel`, `AArcs`), and a side without a point on
 // it can have ticks (`ABTicks`), all set by clicking them on the figure.
+//
+// Right-angle squares show while Marks is on, except the ones the teacher
+// clicked off (`noSquares`, "AB,C"): each is named by the side the line meets
+// at 90° (AB), or by the corner for a right triangle's own right angle (C).
 
 import { cleanLabelSize, type LabelSize } from '$shared/labelSize'
 import {
@@ -86,6 +90,7 @@ export type Settings = { [K in `name${Vertex}` | Part | `point${Side}`]: string 
   rotate: number
   other: boolean
   moved: string
+  noSquares: string
   labelSize: LabelSize
 }
 
@@ -126,6 +131,7 @@ export const DEFAULT_SETTINGS = {
   rotate: 0,
   other: false, // the ambiguous case's second triangle
   moved: '', // labels dragged from their spots: "cA:4,-6;o:0,3"
+  noSquares: '', // right-angle squares clicked off: "AB,C"
   labelSize: 'medium',
 } as Settings
 
@@ -152,8 +158,26 @@ export function cleanSettings(s: RawSettings): Settings {
   out.base = oneOf(SIDES, out.base, d.base)
   out.rotate = Math.max(-180, Math.min(180, Math.round(out.rotate)))
   out.moved = writeMoved(readMoved(out.moved))
+  out.noSquares = writeSquares(readSquares(out.noSquares))
   out.labelSize = cleanLabelSize(out.labelSize)
   return out as Settings
+}
+
+/** What a right-angle square is named by: the side a line meets at 90°, or a right angle's corner. */
+export type SquareId = Side | Vertex
+const SQUARE_IDS: readonly SquareId[] = [...SIDES, ...ANGLES]
+
+/** The squares clicked off, from `noSquares`; anything else in it is ignored. */
+export const readSquares = (text: string): Set<SquareId> =>
+  new Set(text.split(',').map((t) => t.trim()).filter((t): t is SquareId => (SQUARE_IDS as readonly string[]).includes(t)))
+const writeSquares = (off: Set<SquareId>) => SQUARE_IDS.filter((id) => off.has(id)).join(',')
+
+/** `noSquares` with one square clicked on or off. */
+export function toggleSquare(noSquares: string, id: SquareId): string {
+  const off = readSquares(noSquares)
+  if (off.has(id)) off.delete(id)
+  else off.add(id)
+  return writeSquares(off)
 }
 
 /** Do two settings draw the same figure? */

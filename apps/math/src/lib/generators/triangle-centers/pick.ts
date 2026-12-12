@@ -14,7 +14,7 @@ import { sectorPath } from '$lib/labeling/marks.js'
 import type { Part, Pickable } from '$lib/labeling/pick.js'
 import { add, cross, dot, len, mul, sub, unit, type Vec } from '$lib/shapes/vec.js'
 import { OPPOSITE, type Side, type Vertex } from '../triangle/solve.js'
-import type { CentersLayout } from './layout.js'
+import type { CentersLayout, RightAngle } from './layout.js'
 import { ANGLES, SEGMENTS, SIDES, sidesInParts, type Segment, type Settings } from './settings.js'
 
 const ON = 0.5 // how close (in figure units) counts as the same place
@@ -57,6 +57,30 @@ export function pickableOf(d: CentersLayout, s: Settings, name: (part: Part) => 
   ]
 
   return { frame: d.frame, segments, angles, spots, labels: d.labels }
+}
+
+/** A path through points, closed or not. */
+const path = (pts: Vec[], closed: boolean) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + (closed ? ' Z' : '')
+
+/**
+ * The right-angle squares where a line meets a side, to click on or off:
+ * `hit` is where a click lands (the square, a little bigger, clear of the
+ * corner so the point there is still clicked), and `outline` the square, to
+ * light up. A right triangle's own corner square is set in its angle's popup.
+ */
+export function squaresToClick(d: Pick<CentersLayout, 'rightAngles'>): { id: Side; shown: boolean; hit: string; outline: string }[] {
+  const at = (r: RightAngle, a: number, u: number) => add(r.corner, add(mul(r.along, a), mul(r.up, u)))
+  return d.rightAngles
+    .filter((r): r is RightAngle & { id: Side } => (SIDES as readonly string[]).includes(r.id))
+    .map((r) => {
+      const [lo, hi] = [Math.min(5, r.size / 2.5), r.size + 4]
+      return {
+        id: r.id,
+        shown: r.shown,
+        hit: path([at(r, lo, lo), at(r, hi, lo), at(r, hi, hi), at(r, lo, hi)], true),
+        outline: path([at(r, r.size, 0), at(r, r.size, r.size), at(r, 0, r.size)], false),
+      }
+    })
 }
 
 /** The part a label on the figure belongs to, whose popup clicking it opens. */

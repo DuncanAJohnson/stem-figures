@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { exampleDetails } from '$lib/examples/details.server'
 import { EXAMPLES } from '$lib/examples/examples'
 import {
-  DEFAULT_SETTINGS, centerName, cleanSettings, midsegmentsOf, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesInParts, sidesWithPoints,
+  DEFAULT_SETTINGS, centerName, cleanSettings, toggleSquare, midsegmentsOf, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesInParts, sidesWithPoints,
 } from './settings.js'
 
 const params = (q: string) => settingsFromParams(new URLSearchParams(q))
@@ -28,6 +28,13 @@ describe('the page address', () => {
     expect(settingsToQuery(s)).toBe(q)
     const bad = params('AArcs=9&ABTicks=-1&cATicks=7')
     expect([bad.AArcs, bad.ABTicks, bad.cATicks]).toEqual([0, 0, -1])
+  })
+
+  test('squares clicked off come back the same, in order, and nonsense in them is ignored', () => {
+    expect(params('noSquares=C,AB,XY,AB').noSquares).toBe('AB,C')
+    expect(toggleSquare('', 'BC')).toBe('BC')
+    expect(toggleSquare('AB,BC', 'AB')).toBe('BC')
+    expect(toggleSquare('BC', 'A')).toBe('BC,A')
   })
 
   test('nonsense falls back to defaults', () => {

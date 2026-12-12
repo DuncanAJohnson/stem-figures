@@ -24,12 +24,39 @@ import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
 import { cornersOf } from '../triangle/layout.js'
 import { OPPOSITE, type Part, type Side, type Solved, type Vertex } from '../triangle/solve.js'
 import { bisectorFoot, centroid, circumcenter, exitAlong, footOn, incenter, midpoint, orthocenter } from './geometry.js'
-import { ANGLES, SIDES, centerName, midsegmentsOf, sidesInParts, sidesWithPoints, type Segment, type Settings } from './settings.js'
+import {
+  ANGLES, SIDES, centerName, midsegmentsOf, readSquares, sidesInParts, sidesWithPoints, type Segment, type Settings, type SquareId,
+} from './settings.js'
 
 const RIGHT = 1e-6 // how close to 90° counts as a right angle
 const SQUARE = 12 // a right-angle square where a line meets a side
 const ON = 0.5 // how close (in figure units) counts as on a line
+const NAME_GAP = 3 // the least room between a moved name and any line
 
+/** Does the segment from p to q come within `gap` of a label box centered at c? */
+export function touches(box: Pick<MathBox, 'w' | 'asc' | 'desc'>, c: Vec, p: Vec, q: Vec, gap: number): boolean {
+  // Clip the segment to the box grown by the gap (Liang–Barsky).
+  const [hw, hh] = [box.w / 2 + gap, (box.asc + box.desc) / 2 + gap]
+  const d = sub(q, p)
+  let [t0, t1] = [0, 1]
+  for (const [dd, lo, hi] of [[d[0], c[0] - hw - p[0], c[0] + hw - p[0]], [d[1], c[1] - hh - p[1], c[1] + hh - p[1]]]) {
+    if (Math.abs(dd) < 1e-12) {
+      if (lo > 0 || hi < 0) return false
+      continue
+    }
+    const [a, b] = [lo / dd, hi / dd].sort((x, y) => x - y)
+    t0 = Math.max(t0, a)
+    t1 = Math.min(t1, b)
+    if (t0 > t1) return false
+  }
+  return true
+}
+
+/**
+ * A place a right-angle square goes while Marks is on, drawn or clicked off:
+ * its corner, the two directions it runs along from there, and its size.
+ */
+export type RightAngle = { id: SquareId; corner: Vec; along: Vec; up: Vec; size: number; shown: boolean }
 /** A circle drawn on the figure. */
 export type Circle = { at: Vec; r: number; style: LineStyle }
 /** A triangle with its construction, laid out for ShapeFigure.svelte to draw. */
@@ -44,6 +71,8 @@ export type CentersLayout = ShapeLayout & {
   segmentTicks: Partial<Record<Segment, number>>
   /** The points on the sides, where they're drawn. */
   points: Partial<Record<Side, Vec>>
+  /** Every right-angle square's place, so one can be clicked off or back on. */
+  rightAngles: RightAngle[]
 }
 
 /** The center of a construction that has one, for any three corners. */
@@ -141,7 +170,25 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
   const O = centerOf(kind, corners)
   const lines = [...shape.lines]
   const extensions = [...shape.extensions]
-  const squares = [...shape.squares]
+  // Right-angle squares, each drawn unless the teacher clicked it off. The
+  // shape layout's (a right angle's corner, an altitude's foot) are sorted out
+  // by where their corner is.
+  const hidden = readSquares(s.noSquares)
+  const squares: [Vec, Vec, Vec][] = []
+  const rightAngles: RightAngle[] = []
+  const addSquare = (id: SquareId, corner: Vec, along: Vec, up: Vec, size: number) => {
+    const shown = !hidden.has(id)
+    rightAngles.push({ id, corner, along, up, size, shown })
+    if (shown) squares.push([add(corner, mul(along, size)), add(corner, add(mul(along, size), mul(up, size))), add(corner, mul(up, size))])
+  }
+  for (const [p, q, r] of shape.squares) {
+    const corner = sub(add(p, r), q)
+    const atCorner = ANGLES.find((v) => len(sub(P[v], corner)) < ON)
+    const fromCorner = ANGLES.find((v) => len(sub(footOn(P[v], ...(ends(OPPOSITE[v]).map((w) => P[w]) as [Vec, Vec])).at, corner)) < ON)
+    const id = atCorner ?? (fromCorner && OPPOSITE[fromCorner])
+    if (!id) squares.push([p, q, r])
+    else addSquare(id, corner, unit(sub(p, corner)), unit(sub(r, corner)), len(sub(p, corner)))
+  }
   const arcs = [...shape.arcs]
   const ticks = [...shape.ticks]
   const arrows = [...shape.arrows]
@@ -175,10 +222,7 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     if (dot(out, sub(middle, midpoint(p, q))) > 0) out = mul(out, -1)
     return { p, q, t, out }
   }
-  const square = (corner: Vec, along: Vec, up: Vec, room: number) => {
-    const q = Math.min(SQUARE, room * 0.4)
-    squares.push([add(corner, mul(along, q)), add(corner, add(mul(along, q), mul(up, q))), add(corner, mul(up, q))])
-  }
+  const square = (side: Side, corner: Vec, along: Vec, up: Vec, room: number) => addSquare(side, corner, along, up, Math.min(SQUARE, room * 0.4))
   /** Congruence ticks across a line at c, which runs in direction t. */
   const tickAt = (c: Vec, t: Vec, count: number) => {
     const n = perp(t)
@@ -270,13 +314,23 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     })
     return dir
   }
-  /** A point's name, in the first of `dirs` that's clear of other labels. */
-  const nameAt = (part: string, text: string, at: Vec, dirs: Vec[]) => {
+  /**
+   * A point's name, in the first of `dirs` that's clear of other labels.
+   * With `clear`, it moves out along that way until no line, side or dashed
+   * extension comes near it either (a corner's name between an obtuse
+   * triangle's run-on lines, say).
+   */
+  const nameAt = (part: string, text: string, at: Vec, dirs: Vec[], clear = false) => {
     const box = text.trim() ? layoutMath(text.trim(), NAME_FS) : null
     if (!box) return
     const spots = dirs.map((d) => add(at, mul(d, 7 + reach(box, d))))
     const i = Math.max(0, spots.findIndex((c) => !overlaps(box, c)))
-    place(part, box, spots[i], dirs[i], perp(dirs[i]))
+    let c = spots[i]
+    if (clear) {
+      const segments: [Vec, Vec][] = [...sidesOf(), ...lines.map((l) => [l.from, l.to] as [Vec, Vec]), ...extensions]
+      for (let k = 0; k < 40 && segments.some(([p, q]) => touches(box, c, p, q, NAME_GAP)); k++) c = add(c, mul(dirs[i], 1))
+    }
+    place(part, box, c, dirs[i], perp(dirs[i]))
   }
 
   // The points on the sides, the two parts of each side they split, and
@@ -317,7 +371,7 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
       const span = s.reach === 'side' ? [Math.min(0, tO), Math.max(exitAlong(M, n, corners), tO)] : [Math.min(0, tO), Math.max(0, tO)]
       if (span[1] - span[0] > 1e-6) {
         lines.push({ part: `b${side}`, from: add(M, mul(n, span[0])), to: add(M, mul(n, span[1])), style: s.style })
-        if (s.marks) square(M, t, span[1] > 1e-6 ? n : out, Math.max(span[1], -span[0]))
+        if (s.marks) square(side, M, t, span[1] > 1e-6 ? n : out, Math.max(span[1], -span[0]))
         outwardLine[side] = span[0] < -1e-6
       }
     }
@@ -349,7 +403,7 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
       for (const side of SIDES) {
         const T = pointsOn[side]!
         lines.push({ part: `o${side}`, from: O, to: T, style: s.spokeStyle })
-        if (s.marks) square(T, frame(side).t, unit(sub(O, T)), len(sub(O, T)))
+        if (s.marks) square(side, T, frame(side).t, unit(sub(O, T)), len(sub(O, T)))
       }
     }
     if (s.circle) circles.push({ at: O, r: len(sub(pointsOn.AB!, O)), style: 'solid' })
@@ -411,7 +465,7 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
       if (i < 0) continue
       labels.splice(i, 1)
       const dir = widestGap(point)
-      nameAt(part, text, point, [dir, turn(dir, 20), turn(dir, -20)])
+      nameAt(part, text, point, [dir, turn(dir, 20), turn(dir, -20)], true)
     }
   }
 
@@ -446,6 +500,7 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
   // drawn from its corner, so none runs through it. At a right angle the
   // square marks it; the incenter's bisected angles already have their arcs.
   const bisected = kind === 'incenter' && s.marks
+  const squared = (v: Vertex) => rightAngles.some((r) => r.id === v && r.shown)
   for (const v of ANGLES) {
     const [a, b] = ANGLES.filter((w) => w !== v)
     const [u1, u2] = [unit(sub(P[a], P[v])), unit(sub(P[b], P[v]))]
@@ -455,11 +510,11 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     const mode = s[`${v}Label`] === 'auto' ? (given[v] != null ? 'measure' : 'none') : s[`${v}Label`]
     const box =
       mode === 'text' ? layoutMath(s[`${v}Text`], FS) : mode === 'measure' ? layoutMath(given[v] != null ? s[v] : roundTo(triangle.angles[v], s.round), FS, { suffix: '°' }) : null
-    const count = right && s.marks ? 0 : bisected ? 0 : box ? Math.max(1, s[`${v}Arcs`]) : s[`${v}Arcs`]
+    const count = right && squared(v) ? 0 : bisected ? 0 : box ? Math.max(1, s[`${v}Arcs`]) : s[`${v}Arcs`]
     const r0 = Math.min(ARC, room)
     if (count) arcAt(P[v], u1, u2, r0, count, () => 0)
     if (!box) continue
-    const outer = right && s.marks ? Math.min(14, room) * Math.SQRT2 : bisected ? Math.min(ARC, room) + 2 * ARC_GAP : count ? r0 + (count - 1) * ARC_GAP : 0
+    const outer = right && squared(v) ? Math.min(14, room) * Math.SQRT2 : bisected ? Math.min(ARC, room) + 2 * ARC_GAP : count ? r0 + (count - 1) * ARC_GAP : 0
     // The lines out from this corner that run inside its angle.
     const between = (p: Vec, q: Vec) => Math.acos(Math.max(-1, Math.min(1, dot(p, q))))
     const rays = [...lines.map((l) => [l.from, l.to] as [Vec, Vec]), ...extensions]
@@ -531,5 +586,6 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     ends: segEnds,
     segmentTicks: segTicks,
     points: pointsOn,
+    rightAngles,
   }
 }

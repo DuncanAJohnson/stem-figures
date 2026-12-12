@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { cross, dot, len, sub, type Vec } from '$lib/shapes/vec.js'
 import { bisectorFoot, centroid, circumcenter, exitAlong, footOn, incenter, midpoint, orthocenter } from './geometry.js'
-import { buildCenters } from './layout.js'
+import { buildCenters, touches } from './layout.js'
 import { cleanSettings, readTriangle, type RawSettings } from './settings.js'
 
 const [A, B, C]: Vec[] = [[0, 0], [10, 0], [3, 7]]
@@ -183,3 +183,54 @@ describe('marks and labels set on the figure', () => {
     expect(right.labels.some((l) => l.part === 'B')).toBe(true)
   })
 })
+
+describe('right-angle squares clicked off one at a time', () => {
+  test('each square is named by the side its line meets, and one clicked off goes while the rest stay', () => {
+    const all = build({}).figure
+    expect(all.rightAngles.map((r) => [r.id, r.shown])).toEqual([['AB', true], ['BC', true], ['CA', true]])
+    const one = build({ noSquares: 'BC' }).figure
+    expect(one.squares).toHaveLength(2)
+    expect(one.rightAngles.find((r) => r.id === 'BC')!.shown).toBe(false)
+  })
+
+  test('the orthocenter’s squares at the altitudes’ feet, and a right angle’s own at its corner', () => {
+    expect(build({ center: 'orthocenter', noSquares: 'AB' }).figure.squares).toHaveLength(2)
+    const right = build({ center: 'orthocenter', A: '', B: '90', AB: '3', BC: '4' }).figure
+    expect(right.rightAngles.map((r) => r.id).sort()).toEqual(['B', 'CA'])
+    const bare = build({ center: 'orthocenter', A: '', B: '90', AB: '3', BC: '4', noSquares: 'B' }).figure
+    expect(bare.squares).toHaveLength(1)
+  })
+
+  test('the incenter’s squares where its segments meet the sides', () => {
+    expect(build({ center: 'incenter', spokes: '1', noSquares: 'AB,CA' }).figure.squares).toHaveLength(1)
+  })
+
+  test('Marks off still hides them all', () => {
+    expect(build({ marks: '0', noSquares: 'AB' }).figure.squares).toHaveLength(0)
+  })
+})
+
+describe('names clear of the lines', () => {
+  test('a box touches a segment that runs through or near it, and not one well away', () => {
+    const box = { w: 10, asc: 8, desc: 2 }
+    expect(touches(box, [0, 0], [-20, 0], [20, 0], 3)).toBe(true)
+    expect(touches(box, [0, 0], [-20, 7], [20, 7], 3)).toBe(true) // within the gap
+    expect(touches(box, [0, 0], [-20, 9], [20, 9], 3)).toBe(false)
+    expect(touches(box, [0, 0], [20, -20], [20, 20], 3)).toBe(false)
+  })
+
+  test('an obtuse triangle’s corner names stay off the dashed lines of its orthocenter', () => {
+    for (const raw of [{ A: '110', B: '30' }, { A: '25', B: '30' }, { A: '30', B: '120' }, { A: '15', B: '20' }]) {
+      const { figure } = build({ center: 'orthocenter', ...raw })
+      const segments: [Vec, Vec][] = [
+        ...figure.extensions,
+        ...figure.lines.map((l) => [l.from, l.to] as [Vec, Vec]),
+        ...[0, 1, 2].map((i) => [figure.corners[i], figure.corners[(i + 1) % 3]] as [Vec, Vec]),
+      ]
+      for (const l of figure.labels.filter((l) => /^[vf][ABC]$/.test(l.part))) {
+        for (const [p, q] of segments) expect(touches(l.box, [l.cx, l.cy], p, q, 1), `${l.part} in ${JSON.stringify(raw)}`).toBe(false)
+      }
+    }
+  })
+})
+
