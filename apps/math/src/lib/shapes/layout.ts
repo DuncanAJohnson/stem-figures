@@ -21,19 +21,20 @@ import { LABEL_SCALE, type LabelSize } from '$shared/labelSize'
 import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
 import { readMoved, roundTo, type LabelMode, type LineLabelMode, type LineStyle, type Offset } from './parts.js'
 
-const BASE_FS = 20 // label font size, at medium labels
-const BASE_NAME_FS = 21
+// Sizes in the figure's units, exported for figures that add marks of their own (triangle centers).
+export const BASE_FS = 20 // label font size, at medium labels
+export const BASE_NAME_FS = 21
 const FIT_W = 440
 const FIT_H = 320
-const PAD = 12
-const ARC = 24 // angle arc radius
-const ARC_GAP = 4.5 // between congruence arcs
+export const PAD = 12
+export const ARC = 24 // angle arc radius
+export const ARC_GAP = 4.5 // between congruence arcs
 const SQUARE = 14 // right-angle square
-const TICK = 7 // half a congruence tick
-const TICK_GAP = 5
-const ARROW = 4.5 // half a parallel arrow's length, and
-const ARROW_W = 5 // half its width
-const ARROW_GAP = 6
+export const TICK = 7 // half a congruence tick
+export const TICK_GAP = 5
+export const ARROW = 4.5 // half a parallel arrow's length, and
+export const ARROW_W = 5 // half its width
+export const ARROW_GAP = 6
 const RIGHT = 1e-6 // how close to 90° counts as a right angle
 /** The sizes above, for a figure that lays out its own shapes (the Congruent Triangles Generator's pair), so its marks and labels match. */
 export const SHAPE_SIZES = { BASE_FS, BASE_NAME_FS, PAD, ARC, ARC_GAP, SQUARE, TICK, TICK_GAP, ARROW, ARROW_W, ARROW_GAP } as const
@@ -95,6 +96,8 @@ export type ShapeSpec = {
   /** The shape's center, placed like the corners, shown as a dot and named when asked, and the lines out from it. */
   center?: { at: Vec; dot: boolean; name: string }
   spokes?: SpokeSpec[]
+  /** Points beyond the corners, placed like them, that the shape is scaled to fit too (a circle around it, say). */
+  fit?: Vec[]
   unit: string
   round: number
   square: boolean
@@ -130,8 +133,9 @@ export function layoutShape(spec: ShapeSpec) {
     return [x * Math.cos(turn) - y * Math.sin(turn), -(x * Math.sin(turn) + y * Math.cos(turn))]
   }
   for (const c of spec.corners) pts[c.id] = turned(c.at)
-  const xs = ids.map((v) => pts[v][0])
-  const ys = ids.map((v) => pts[v][1])
+  const extra = (spec.fit ?? []).map(turned)
+  const xs = [...ids.map((v) => pts[v][0]), ...extra.map((p) => p[0])]
+  const ys = [...ids.map((v) => pts[v][1]), ...extra.map((p) => p[1])]
   const scale = Math.min(FIT_W / (Math.max(...xs) - Math.min(...xs) || 1), FIT_H / (Math.max(...ys) - Math.min(...ys) || 1))
   const [x0, y0] = [Math.min(...xs), Math.min(...ys)]
   const fitted = ([x, y]: Vec): Vec => [(x - x0) * scale, (y - y0) * scale]

@@ -8,9 +8,12 @@
   import type { PlacedLabel, ShapeLayout, Vec } from './layout.js'
   import { INK, type LineStyle, type Offset } from './parts.js'
 
+  /** A circle drawn on the shape, such as one through its corners. */
+  type Circle = { at: Vec; r: number; style: LineStyle }
+
   let {
     figure, svg = $bindable(), label, onmove = null,
-  }: { figure: ShapeLayout; svg?: SVGSVGElement; label: string; onmove?: ((part: string, offset: Offset) => void) | null } = $props()
+  }: { figure: ShapeLayout & { circles?: Circle[] }; svg?: SVGSVGElement; label: string; onmove?: ((part: string, offset: Offset) => void) | null } = $props()
 
   let drag: { id: number; x: number; y: number; l: PlacedLabel } | null = null
   let frozen = $state<ShapeLayout['frame'] | null>(null)
@@ -53,6 +56,12 @@
 
   {#each figure.extensions as [p, q]}
     <line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={INK} stroke-width="1.6" stroke-dasharray="6 5" />
+  {/each}
+  {#each figure.circles ?? [] as c}
+    <circle
+      cx={c.at[0].toFixed(1)} cy={c.at[1].toFixed(1)} r={c.r.toFixed(1)} fill="none" stroke={INK} stroke-width={c.style === 'dotted' ? 2.4 : 1.8}
+      stroke-dasharray={DASH[c.style]} stroke-linecap={c.style === 'dotted' ? 'round' : 'butt'}
+    />
   {/each}
   {#each figure.lines as h}
     <line

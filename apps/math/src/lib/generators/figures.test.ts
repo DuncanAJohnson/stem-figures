@@ -58,6 +58,8 @@ import { buildPolygon } from './regular-polygon/layout.js'
 import * as polygon from './regular-polygon/settings.js'
 import { family as trapezoid } from './trapezoid/family.js'
 import { buildTriangle } from './triangle/layout.js'
+import { buildCenters } from './triangle-centers/layout.js'
+import * as centers from './triangle-centers/settings.js'
 import * as triangle from './triangle/settings.js'
 import { buildPairFigure } from './congruent-triangles/layout.js'
 import * as congruent from './congruent-triangles/settings.js'
@@ -169,6 +171,19 @@ const CONGRUENT = [
   'a1=50&a2=60&a3=70&s12=&s31=&S12Label1=measure',
   'layout=overlap&s12=4',
   'a1=abc',
+const CENTERS = [
+  '',
+  'spokes=1&circle=1&cALabel=text&cAText=4x-8&cBLabel=text&cBText=3x%2B2&ABaLabel=measure',
+  'A=25&B=30&reach=center&circle=1&circumName=O&pointAB=',
+  'A=&B=90&AB=6&BC=8&circle=1&reach=center',
+  'center=incenter&circle=1&spokes=1&oABLabel=text&oABText=5x-1&cALabel=measure&unit=cm',
+  'center=incenter&reach=center&marks=0&flip=1&rotate=30',
+  'center=centroid&cALabel=text&cAText=3x%2B8&oBCLabel=text&oBCText=x%2B6&labelSize=large',
+  'center=orthocenter&A=30&B=35&hALabel=measure',
+  'center=orthocenter&A=&B=90&AB=3&BC=4',
+  'center=midsegment&mABLabel=text&mABText=x%2B6&ABLabel=text&ABText=3x-2',
+  'center=midsegment&midsegment=all&base=BC&moved=mAB%3A4%2C-6%3Bo%3A0%2C3',
+  'A=60&B=60&C=60&AB=',
 ]
 
 const QUADRILATERALS = {
@@ -665,6 +680,12 @@ describe('congruent triangles', () => {
     const read = congruent.readPair(s)
     const figure = read.pair ? buildPairFigure(s, read as typeof read & { pair: NonNullable<typeof read.pair> }) : null
     expect({ query: congruent.settingsToQuery(s), read, figure }).toMatchSnapshot()
+describe('triangle centers', () => {
+  test.each(CENTERS)('%s', (q) => {
+    const s = centers.settingsFromParams(params(q))
+    const read = centers.readTriangle(s)
+    const figure = read.triangle ? buildCenters(s, read.triangle, read.given) : null
+    expect({ query: centers.settingsToQuery(s), read, figure }).toMatchSnapshot()
   })
 })
 

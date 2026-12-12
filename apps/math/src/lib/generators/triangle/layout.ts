@@ -3,10 +3,18 @@
 // marks and labels is the shared shape layout's job (see $lib/shapes/layout.ts).
 
 import { layoutShape, type HeightSpec, type LabelSpec, type Vec } from '$lib/shapes/layout.js'
-import { ANGLES, OPPOSITE, SIDES, sideOf, type Part, type Solved, type Vertex } from './solve.js'
+import { ANGLES, OPPOSITE, SIDES, sideOf, type Part, type Side, type Solved, type Vertex } from './solve.js'
 import { HEIGHTS, type Settings } from './settings.js'
 
 const RAD = Math.PI / 180
+
+/** Where the corners go: the base side flat along the bottom from (0, 0), and the third corner above it (y up). */
+export function cornersOf(base: Side, { angles, sides }: Pick<Solved, 'angles' | 'sides'>): Record<Vertex, Vec> {
+  const [P, Q] = [base[0] as Vertex, base[1] as Vertex]
+  const R = ANGLES.find((v) => v !== P && v !== Q)!
+  const pr = sides[sideOf(P, R)]
+  return { [P]: [0, 0], [Q]: [sides[base], 0], [R]: [pr * Math.cos(angles[P] * RAD), pr * Math.sin(angles[P] * RAD)] } as Record<Vertex, Vec>
+}
 
 /** A triangle laid out for ShapeFigure.svelte to draw. */
 export type TriangleLayout = ReturnType<typeof buildTriangle>
@@ -19,11 +27,7 @@ export type TriangleLayout = ReturnType<typeof buildTriangle>
 export function buildTriangle(s: Settings, triangle: Pick<Solved, 'angles' | 'sides' | 'sized'>, given: Record<Part, number | null>) {
   const { angles, sides, sized } = triangle
 
-  // Corners with the base side flat along the bottom and the third corner above it.
-  const [P, Q] = [s.base[0] as Vertex, s.base[1] as Vertex]
-  const R = ANGLES.find((v) => v !== P && v !== Q)!
-  const pr = sides[sideOf(P, R)]
-  const at = { [P]: [0, 0], [Q]: [sides[s.base], 0], [R]: [pr * Math.cos(angles[P] * RAD), pr * Math.sin(angles[P] * RAD)] } as Record<Vertex, Vec>
+  const at = cornersOf(s.base, triangle)
 
   const label = (k: Part): LabelSpec => ({ mode: s[`${k}Label`], text: s[`${k}Text`], given: given[k] != null, typed: given[k] != null ? s[k] : '' })
   const heights: HeightSpec[] = HEIGHTS.filter((h) => s[h]).map((h) => {

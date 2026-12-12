@@ -337,6 +337,44 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
     ],
     imageAlt: 'A printable pair of congruent triangles ABC and DEF, the second a mirror image, marked with ticks and arcs for SAS, made with the Congruent Triangles Generator',
+  'triangle-centers': {
+    heading: 'Triangle centers and midsegments, marked for students',
+    intro: [
+      'The Triangle Centers Generator draws one construction on a triangle: the perpendicular bisectors meeting at the circumcenter, the angle bisectors meeting at the incenter, the medians meeting at the centroid, the altitudes meeting at the orthocenter, or a midsegment. Every point is worked out exactly, so the lines really meet at one point and a midsegment really is half the side it’s parallel to.',
+      'Teachers use it for the relationships within triangles unit: solve-for-x problems like PA = 4x − 8 and PB = 3x + 2, the centroid’s 2 : 1 split, and questions on where each center falls in acute, right and obtuse triangles. The marks students read are drawn for them: right-angle squares, ticks on equal parts, matching arcs on bisected angles and parallel arrows.',
+    ],
+    settings: [
+      'The triangle from any three sides and angles, as in the Triangle Generator, so it can be acute, right or obtuse',
+      'One construction: circumcenter, incenter, centroid, orthocenter, or one midsegment or all three',
+      'Lines that run across the triangle or stop at the center, solid, dashed or dotted',
+      'A circumscribed or inscribed circle, and segments from the center to the corners or to the sides',
+      'Letters for the corners, the center and the points on the sides (midpoints, feet or where the circle touches)',
+      'A label on each segment: its length, math like 2x + 3, or nothing; marks on or off; a unit and rounding',
+      'Which side sits at the bottom, flip and turn, and labels dragged where you want them',
+    ],
+    faqs: [
+      {
+        q: 'What happens with an obtuse triangle?',
+        a: 'The circumcenter and orthocenter move outside it, and the figure grows to keep them in view. For the orthocenter, the sides the altitudes land on run on in dashes, and the altitudes run on in dashes to where they meet.',
+      },
+      {
+        q: 'And with a right triangle?',
+        a: 'The circumcenter sits at the middle of the hypotenuse, and the orthocenter is the right angle’s corner, which is named for both, such as C = H.',
+      },
+      {
+        q: 'How do I write a centroid problem like 3x + 8 and x + 6?',
+        a: 'Pick Centroid, leave the medians running to the midpoints, then under Labels and marks set the segment from a corner to the centroid to text 3x + 8 and the one from the centroid to the midpoint to x + 6. Both labels go on the same side of the median. The longer part is always the one from the corner, twice the other, so 3x + 8 = 2(x + 6).',
+      },
+      {
+        q: 'Can I show several centers at once, or the Euler line?',
+        a: 'No. It draws one construction at a time so the figure stays readable. Make one figure for each center.',
+      },
+      {
+        q: 'Can I give the triangle coordinates?',
+        a: 'No. The triangle is set by its sides and angles, the way the Triangle Generator sets one, and isn’t drawn on a grid.',
+      },
+    ],
+    imageAlt: 'A printable triangle with its perpendicular bisectors meeting at the circumcenter P, the circumscribed circle and the segments PA and PB labeled 4x − 8 and 3x + 2, made with the Triangle Centers Generator',
     educationalLevel: ['High school', 'Geometry'],
   },
 

@@ -28,6 +28,7 @@ import type { Settings as TableOfValuesSettings } from '$lib/generators/table-of
 import type { Settings as TapeDiagramSettings } from '$lib/generators/tape-diagram/settings'
 import type { Settings as TreeDiagramSettings } from '$lib/generators/tree-diagram/settings'
 import type { Settings as TriangleSettings } from '$lib/generators/triangle/settings'
+import type { Settings as TriangleCentersSettings } from '$lib/generators/triangle-centers/settings'
 import type { Settings as TwoWayTableSettings } from '$lib/generators/two-way-table/settings'
 import type { Settings as UnitCubesSettings } from '$lib/generators/unit-cubes/settings'
 import type { Settings as VennSettings } from '$lib/generators/venn-diagram/settings'
@@ -41,6 +42,7 @@ export interface SettingsById {
   'double-number-line': DoubleNumberLineSettings
   'triangle': TriangleSettings
   'congruent-triangles': CongruentSettings
+  'triangle-centers': TriangleCentersSettings
   'rectangle': QuadrilateralSettings
   'parallelogram': QuadrilateralSettings
   'trapezoid': QuadrilateralSettings

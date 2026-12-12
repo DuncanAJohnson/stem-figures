@@ -42,6 +42,15 @@ and `docs/adr/` for decisions.
   or marks are set by hand on matching parts and kept the same on both; each
   part labeled with its measure, typed math or nothing; marks off for a blank
   copy, and a "Not drawn accurately" note.
+- `/triangle-centers` **Triangle Centers Generator**: a triangle set the
+  Triangle Generator's way with one construction on it: perpendicular
+  bisectors to the circumcenter, angle bisectors to the incenter, medians to
+  the centroid, altitudes to the orthocenter (sides and altitudes run on in
+  dashes outside an obtuse triangle), or one or all three midsegments. Lines
+  across the triangle or to the center, an inscribed or circumscribed circle,
+  segments from the center, letters for the center and the points on the
+  sides, labels on each segment (a length, typed math or nothing), and ticks,
+  arcs, parallel arrows and right-angle squares that turn off together.
 - `/rectangle`, `/parallelogram`, `/trapezoid`, `/kite` **Rectangle,
   Parallelogram, Trapezoid and Kite Generators**: one page each, drawing its
   own kinds (rectangles and squares; parallelograms and rhombi; trapezoids,

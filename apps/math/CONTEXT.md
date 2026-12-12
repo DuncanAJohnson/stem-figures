@@ -339,6 +339,39 @@ _Avoid_: Given (that's what the marks show), reflexive part
 **Blank copy**:
 The same pair with every congruence mark, square and arrow hidden, for students to mark the given information themselves. Letters and labels stay.
 _Avoid_: Unmarked version, student version
+### Triangle centers
+
+**Triangle centers figure**:
+A **Triangle** with one **Construction** drawn on it, marked and labeled for students. Its generator is the Triangle Centers Generator, which sets the triangle the Triangle Generator's way and draws one construction at a time, never several centers at once.
+_Avoid_: Points of concurrency diagram (fine as a search word)
+
+**Construction**:
+The special segments drawn on the triangle: the perpendicular bisectors of its sides, meeting at the **circumcenter**; its angle bisectors, meeting at the **incenter**; its medians, meeting at the **centroid**; its altitudes, meeting at the **orthocenter**; or a **midsegment**. Each is an **Extra line** in the shape sense.
+_Avoid_: Center type, mode
+
+**Triangle center**:
+The point a construction's three lines meet at, shown as a dot and named with its own letter: P for the circumcenter, I for the incenter, G for the centroid and H for the orthocenter by default. Each center keeps its own letter, so switching back brings it back. When the orthocenter is a right triangle's corner, that corner is named for both, as in C = H.
+_Avoid_: Center (alone; a regular polygon's center is different), point of concurrency
+
+**Midsegment**:
+The segment joining the middles of two sides, parallel to the third side and half as long. It's named by the side it's parallel to; one or all three can be drawn.
+_Avoid_: Midline, mid-segment
+
+**Point on a side**:
+Where a construction meets a side and that can be named, D on BC, E on CA and F on AB by default: the midpoints (circumcenter, centroid, midsegment), the feet of the altitudes (orthocenter), or where the inscribed circle touches (incenter).
+_Avoid_: Foot (alone; that's only the orthocenter's)
+
+**Reach**:
+How far a construction's lines run: across the triangle to the side opposite where they start, or only as far as the center. Lines always reach the center, wherever it is; an orthocenter's altitudes always reach their feet, and run on in dashes to an orthocenter outside the triangle.
+_Avoid_: Length, extent
+
+**Spokes**:
+The circumcenter's segments to the corners, or the incenter's segments to the sides at right angles: the equal distances its theorem is about. Drawn dashed unless the teacher picks another line.
+_Avoid_: Radii (they are, but the circle is optional)
+
+**Segment label**:
+A **Part label** on one piece of the construction: half a side, a corner to the center, the center to a point on a side, an altitude or a midsegment. Like an extra line's label, it's a length, typed math such as 3x + 8, or nothing.
+_Avoid_: Side label (the triangle's own sides keep theirs)
 
 ### Quadrilaterals
 

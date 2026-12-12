@@ -47,6 +47,7 @@ import TapeDiagramPreview from './tape-diagram/Preview.svelte'
 import TrapezoidPreview from './trapezoid/Preview.svelte'
 import TreeDiagramPreview from './tree-diagram/Preview.svelte'
 import TrianglePreview from './triangle/Preview.svelte'
+import TriangleCentersPreview from './triangle-centers/Preview.svelte'
 import VennDiagramPreview from './venn-diagram/Preview.svelte'
 
 /** Each generator's directory preview, by id. */
@@ -57,6 +58,7 @@ export const PREVIEWS: Record<string, Component> = {
   'double-number-line': DoubleNumberLinePreview,
   'triangle': TrianglePreview,
   'congruent-triangles': CongruentTrianglesPreview,
+  'triangle-centers': TriangleCentersPreview,
   'rectangle': RectanglePreview,
   'parallelogram': ParallelogramPreview,
   'trapezoid': TrapezoidPreview,
