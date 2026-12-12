@@ -40,6 +40,8 @@ import * as pie from './pie-chart/settings.js'
 import { buildQuadrilateral } from '$lib/shapes/quadrilateral/layout.js'
 import { readQuadrilateral } from '$lib/shapes/quadrilateral/settings.js'
 import { family as kite } from './kite/family.js'
+import { drawNetwork } from '$lib/editors/network-diagram/figure.js'
+import { EXAMPLES as NETWORKS } from '$lib/editors/network-diagram/network.js'
 import { family as parallelogram } from './parallelogram/family.js'
 import { family as rectangle } from './rectangle/family.js'
 import { buildAngles } from './angles/layout.js'
@@ -658,6 +660,13 @@ describe('net', () => {
     const read = readNet(s)
     const figure = read.values ? buildNet(s, { ...read, values: read.values }) : null
     expect({ query: netSettings.settingsToQuery(s), read, figure }).toMatchSnapshot()
+  })
+})
+
+// An editor keeps no settings in the address, so its cases are its examples.
+describe('network diagram editor', () => {
+  test.each(NETWORKS.map((ex) => ex.id))('%s', (id) => {
+    expect(drawNetwork(NETWORKS.find((ex) => ex.id === id)!.network, 'medium')).toMatchSnapshot()
   })
 })
 

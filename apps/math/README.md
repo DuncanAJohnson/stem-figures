@@ -131,6 +131,12 @@ and `docs/adr/` for decisions.
   own label can be a blank line or a letter), with a key and color or
   black-and-white fills. A value left empty leaves its share as one empty
   sector; a table with no values draws a blank circle.
+- `/network-diagram` **Network Diagram Editor**: a network drawn by hand on a
+  board: click to add lettered vertices, drag them about, click one vertex then
+  another to join them, and give each edge a weight, one direction (an arrow
+  in its middle), a dash or a highlight. Names and weights are placed in clear
+  space. It starts from one of four examples or a blank board, keeps the
+  network in the browser (none of it in the address) and has no example pages.
 - `/<generator>/examples/<slug>` **Example figures** (see below), and
   `/reuse`, how teachers may reuse them.
 - `/about`, `/privacy`, `/sitemap.xml`, `/robots.txt`

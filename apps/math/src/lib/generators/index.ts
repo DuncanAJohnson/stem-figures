@@ -15,6 +15,7 @@ import CirclePreview from './circle/Preview.svelte'
 import CumulativeFrequencyPreview from './cumulative-frequency/Preview.svelte'
 import CompositeShapePreview from '$lib/editors/composite-shape/Preview.svelte'
 import TransformationsPreview from '$lib/editors/transformations/Preview.svelte'
+import NetworkDiagramPreview from '$lib/editors/network-diagram/Preview.svelte'
 import ConePreview from './cone/Preview.svelte'
 import CoordinateGridPreview from './coordinate-grid/Preview.svelte'
 import CylinderPreview from './cylinder/Preview.svelte'
@@ -83,6 +84,7 @@ export const PREVIEWS: Record<string, Component> = {
   'length-reading': LengthReadingPreview,
   'composite-shape': CompositeShapePreview,
   transformations: TransformationsPreview,
+  'network-diagram': NetworkDiagramPreview,
 }
 
 export const GENERATORS = generatorsOn(SITE_ID, PREVIEWS)
