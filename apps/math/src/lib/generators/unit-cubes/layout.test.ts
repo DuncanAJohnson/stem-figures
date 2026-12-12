@@ -79,6 +79,48 @@ describe('the drawing', () => {
     expect(asked.labels.map((l) => l.part)).toEqual(['height'])
     expect(asked.blanks).toEqual([])
   })
+
+  test('on a box one cube wide, the width label sits right against its short edge', () => {
+    for (const s of [{ length: 4, width: 1, height: 3 }, { length: 10, width: 1, height: 1 }, { length: 1, width: 1, height: 1 }]) {
+      const f = buildCubes(box(s))
+      const corner = f.faces.flatMap((x) => x.pts).reduce((a, p) => (p[0] > a[0] || (p[0] === a[0] && p[1] > a[1]) ? p : a)) // back bottom right
+      const width = f.labels.find((l) => l.part === 'width')!
+      const front = f.edges.find((e) => !e.hidden && e.a[1] === e.b[1] && e.a[1] === Math.max(...f.edges.map((x) => x.a[1])))! // front bottom
+      const a = [Math.max(front.a[0], front.b[0]), front.a[1]] // front bottom right
+      const mid = [(a[0] + corner[0]) / 2, (a[1] + corner[1]) / 2]
+      // Level with the edge's middle, its left side just past the edge.
+      expect(Math.abs(width.cy - mid[1]), JSON.stringify(s)).toBeLessThan(1)
+      expect(width.x).toBeGreaterThan(mid[0])
+      expect(width.x - corner[0]).toBeLessThan(12)
+      // Never over the length label.
+      const length = f.labels.find((l) => l.part === 'length')!
+      expect(width.x >= length.x + length.box.w || width.cy + width.box.desc <= length.cy - length.box.asc).toBe(true)
+    }
+  })
+
+  test('a blank width is a line beside the edge, not off below the corner', () => {
+    const f = buildCubes(box({ blank: 'width' }))
+    const bottom = Math.max(...f.edges.flatMap((e) => [e.a[1], e.b[1]]))
+    expect(f.blanks[0].y).toBeLessThan(bottom)
+  })
+
+  test('the frame is trimmed to the drawing: something drawn reaches each side, the padding from it', () => {
+    for (const s of [{ length: 10, width: 1, height: 1 }, { length: 1, width: 1, height: 10 }, { length: 10, width: 10, height: 1 }, {}, { labels: 'none' }]) {
+      const f = buildCubes(box(s))
+      const xs = [...f.faces.flatMap((x) => x.pts), ...f.edges.flatMap((e) => [e.a, e.b])].map((p) => p[0])
+      const ys = [...f.faces.flatMap((x) => x.pts), ...f.edges.flatMap((e) => [e.a, e.b])].map((p) => p[1])
+      for (const l of f.labels) xs.push(l.x, l.x + l.box.w), ys.push(l.y - l.box.asc, l.y + l.box.desc)
+      expect(Math.min(...xs) - f.frame.x).toBeCloseTo(12, 0)
+      expect(Math.min(...ys) - f.frame.y).toBeCloseTo(12, 0)
+      expect(f.frame.x + f.frame.w - Math.max(...xs)).toBeCloseTo(12, 0)
+      expect(f.frame.y + f.frame.h - Math.max(...ys)).toBeCloseTo(12, 0)
+    }
+  })
+
+  test('one of a unit is singular: 1 unit, 4 units', () => {
+    const s = box({ length: 4, width: 1, labels: 'length', unit: 'units', blank: 'width' })
+    expect(answerLines(s)[0]).toBe('Width: 1 unit')
+  })
 })
 
 describe('in words', () => {

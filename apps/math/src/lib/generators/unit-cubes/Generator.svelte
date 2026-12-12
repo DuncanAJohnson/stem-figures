@@ -4,7 +4,7 @@
   // by cube count or length. Settings are mirrored into the page address so a
   // bookmark or shared link brings back exactly this figure, and the server
   // renders that same figure on first load.
-  import { Boxes, Tag } from '@lucide/svelte'
+  import { Tag } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Section from '$shared/Section.svelte'
@@ -39,7 +39,8 @@
       blank.length ? `${blank.map((k) => NAMES[k].toLowerCase()).join(', ')} ${clean.missing === 'question' ? 'as ?' : 'blank'}` : '',
     ].filter(Boolean).join(' · '),
   )
-  const cubesSummary = $derived(clean.highlight ? 'counted rows tinted' : 'all cubes alike')
+  // Each choice shows what it writes on an edge, so it needs no explaining.
+  const labelChoice = (v: string) => (v === 'count' ? '4 cubes' : v === 'length' ? `4 ${clean.unit}` : EDGE_LABELS.none)
 
   let svg = $state<SVGSVGElement>()
 </script>
@@ -79,10 +80,14 @@
         {#if !full}
           <label class="check">
             <input type="checkbox" bind:checked={s.column} />
-            <span>A column showing the height <span class="hint">up the front left corner</span></span>
+            <span>A column of cubes up one corner <span class="hint">shows the height</span></span>
           </label>
         {/if}
       {/if}
+      <label class="check">
+        <input type="checkbox" bind:checked={s.highlight} />
+        <span>Tint the rows along the edges blue <span class="hint">the cubes counted for each edge</span></span>
+      </label>
       <p class="help">{countNote}</p>
     </section>
   {/snippet}
@@ -90,17 +95,16 @@
   {#snippet settings()}
     <Section title="Labels" icon={Tag} summary={labelsSummary}>
       <div class="field">
-        <span id="edge-labels">On the edges <span class="hint">the length, width and height alike</span></span>
+        <span id="edge-labels">On the edges</span>
         <div class="segmented" role="radiogroup" aria-labelledby="edge-labels">
-          {#each Object.entries(EDGE_LABELS) as [v, name]}
-            <button type="button" role="radio" aria-checked={clean.labels === v} class:on={clean.labels === v} onclick={() => (s.labels = v as EdgeLabel)}>{name}</button>
+          {#each Object.keys(EDGE_LABELS) as v}
+            <button type="button" role="radio" aria-checked={clean.labels === v} class:on={clean.labels === v} onclick={() => (s.labels = v as EdgeLabel)}>{labelChoice(v)}</button>
           {/each}
         </div>
-        <span class="hint">{clean.labels === 'count' ? 'Like 4 cubes.' : clean.labels === 'length' ? `Like 4 ${clean.unit}: each cube is 1 ${clean.unit} long.` : 'No numbers on the edges.'}</span>
       </div>
       {#if clean.labels === 'length'}
         <label class="field">
-          Unit
+          Unit <span class="hint">each cube is 1 {clean.unit === 'units' ? 'unit' : clean.unit} long</span>
           <select bind:value={s.unit}>
             {#each UNITS as u}<option value={u}>{u}</option>{/each}
           </select>
@@ -117,7 +121,7 @@
       </div>
       {#if blank.length}
         <div class="field">
-          <span id="missing-as">Shown as</span>
+          <span id="missing-as">Show them as</span>
           <div class="segmented" role="radiogroup" aria-labelledby="missing-as">
             {#each Object.entries(MISSING) as [v, name]}
               <button type="button" role="radio" aria-checked={clean.missing === v} class:on={clean.missing === v} onclick={() => (s.missing = v as Missing)}>{name}</button>
@@ -125,13 +129,6 @@
           </div>
         </div>
       {/if}
-    </Section>
-
-    <Section title="Cubes" icon={Boxes} summary={cubesSummary}>
-      <label class="check">
-        <input type="checkbox" bind:checked={s.highlight} />
-        <span>Highlight the counted rows <span class="hint">the cubes along the length, width and height, tinted blue</span></span>
-      </label>
     </Section>
   {/snippet}
 
