@@ -36,6 +36,8 @@ import * as twoWay from './two-way-table/settings.js'
 import { buildTable as buildValues } from './table-of-values/layout.js'
 import * as values from './table-of-values/settings.js'
 import { buildPieChart } from './pie-chart/layout.js'
+import { buildProtractor } from './protractor/layout.js'
+import { answerLine as protractorAnswer, protractorSettings } from './protractor/settings.js'
 import * as pie from './pie-chart/settings.js'
 import { buildQuadrilateral } from '$lib/shapes/quadrilateral/layout.js'
 import { readQuadrilateral } from '$lib/shapes/quadrilateral/settings.js'
@@ -625,6 +627,28 @@ describe('angles', () => {
     const s = angles.settingsFromParams(params(q))
     const figure = buildAngles(s)
     expect({ query: angles.settingsToQuery(s), problems: angles.readRays(s).problems, figure }).toMatchSnapshot()
+  })
+})
+
+const PROTRACTOR = [
+  '',
+  'angle=130&start=left&label=text',
+  'angle=75&start=any&from=30&label=text&text1=y',
+  'angle=120&scales=one&marks=5',
+  'angle=143&points=1&past=0&cap=line',
+  'angle=48&next=77&points=1&p1=F&vertex=G&p2=D&p3=K',
+  'mode=draw&angle=65&turn=20&points=1&p1=R&vertex=Q&titleMode=text&title=Draw',
+  'angle=40&start=left&scales=one&marks=10&numbers=30&label=measure&labelSize=large&cap=circle',
+  'angle=500&start=sideways&from=-4&next=90&turn=999&marks=3',
+]
+
+describe('protractor', () => {
+  test.each(PROTRACTOR)('%s', (q) => {
+    const s = protractorSettings.fromParams(params(q))
+    const figure = buildProtractor(s)
+    // The marks and numbers by count and text, as their places follow from the protractor's own tests.
+    const numbers = figure.numbers.map((n) => `${n.row} ${n.text} ${n.rotate}°`)
+    expect({ query: protractorSettings.toQuery(s), answer: protractorAnswer(s), figure: { ...figure, ticks: figure.ticks.length, numbers } }).toMatchSnapshot()
   })
 })
 

@@ -2191,6 +2191,58 @@ export const EXAMPLES: Example[] = [
       settings: { system: 'imperial', imperialMarks: '4', start: 1, length: 2.5 },
     },
   ]),
+  ...examplesOf('protractor', [
+    {
+      slug: 'measuring-an-angle-with-a-protractor',
+      title: 'Measuring an angle with a protractor from the right-hand 0',
+      alt: 'A 180° protractor with two scales laid over an angle, its center on the vertex and its first ray on the right-hand 0, with an arc in the angle',
+      caption:
+        'A 180° protractor marked every degree and numbered every 10° on two scales, with its center on the vertex of an angle. The first ray lies along the right-hand 0 and the second crosses the inner scale at 65°, with both rays running past the edge. An arc marks the angle to measure.',
+      settings: { angle: 65 },
+    },
+    {
+      slug: 'protractor-inner-or-outer-scale-angle-opening-left',
+      title: 'Inner or outer scale? An angle opening to the left',
+      alt: 'A two-scale protractor over an angle x whose first ray lies on the left-hand 0, so it reads 130° on the outer scale and 50° on the inner scale',
+      caption:
+        'An angle x with its first ray on the protractor’s left-hand 0, so it opens to the left. Read on the outer scale, which counts from that 0, it is 130°; the inner scale shows 50° where the second ray crosses it, the classic wrong reading. Ask whether x is acute or obtuse before measuring.',
+      settings: { angle: 130, start: 'left', label: 'text' },
+    },
+    {
+      slug: 'measuring-an-angle-when-neither-ray-is-on-zero',
+      title: 'Measuring an angle when neither ray is on 0',
+      alt: 'A protractor over an angle y whose rays cross the inner scale at 30° and 105°',
+      caption:
+        'An angle y with neither ray on 0: one crosses the inner scale at 30° and the other at 105°. Students read both and subtract, 105° − 30° = 75°, the same way as measuring with a ruler that doesn’t start at 0.',
+      settings: { angle: 75, start: 'any', from: 30, label: 'text', text1: 'y' },
+    },
+    {
+      slug: 'beginner-protractor-with-one-scale-and-5-degree-marks',
+      title: 'Beginner protractor: one scale with 5° marks',
+      alt: 'A protractor with one row of numbers every 10° and marks every 5°, over a 120° angle from the right-hand 0',
+      caption:
+        'An easier protractor for a first lesson: one row of numbers, counting from 0 on the right every 10°, and marks every 5° with no 1° marks. The angle opens from the right-hand 0 and its second ray lands on 120°, a mark students can read exactly.',
+      settings: { angle: 120, scales: 'one', marks: '5' },
+    },
+    {
+      slug: 'adjacent-angles-on-a-protractor-fgd-and-dgk',
+      title: 'Adjacent angles on a protractor: ∠FGD and ∠DGK',
+      alt: 'A protractor centered on point G with rays through points F, D and K, making adjacent angles FGD and DGK with an arc in each',
+      caption:
+        'Three rays from G with the protractor centered on it: GF along the right-hand 0, GD and GK further round, each through a lettered point past the edge. An arc marks each of the adjacent angles ∠FGD and ∠DGK. Students measure both, then ∠FGK, and check that the two parts add up to the whole.',
+      settings: { angle: 48, next: 77, points: true, p1: 'F', vertex: 'G', p2: 'D', p3: 'K' },
+    },
+    {
+      slug: 'draw-an-angle-of-65-degrees-with-a-protractor',
+      title: 'Draw an angle of 65° with the protractor in place',
+      alt: 'A protractor turned 20° with its center on point Q at the end of ray QR, with no second ray, titled Draw ∠RQP = 65°',
+      caption:
+        'A construction question: ray QR with the protractor already on it, center on Q and baseline along the ray, all turned 20° so the ray isn’t level. There is no second ray. Students mark 65° on the inner scale, which counts from QR, and draw ray QP through it.',
+      settings: {
+        mode: 'draw', angle: 65, turn: 20, points: true, p1: 'R', vertex: 'Q', titleMode: 'text', title: 'Draw ∠RQP = 65°',
+      },
+    },
+  ]),
   ...examplesOf('segment-addition', [
     {
       slug: 'segment-addition-postulate-solve-for-x',

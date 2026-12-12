@@ -1363,6 +1363,46 @@ export const COPY: Record<string, GeneratorCopy> = {
     imageAlt: 'A printable 6 inch ruler marked in quarter inches with a metal cylinder lying along it and a magnified view of its right end, made with the Length Reading Generator',
     educationalLevel: ['Elementary school', 'Middle school'],
   },
+  protractor: {
+    heading: 'Protractor figures for measuring and drawing angles',
+    intro: [
+      'The Protractor Generator draws an angle with a 180° protractor laid over it, its center on the vertex and its baseline on the first ray. You type the angle in whole degrees and pick where the first ray lies: on the right-hand 0, on the left-hand 0, where students have to read the outer scale (130°, not 50°), or at any reading, so they read both rays and subtract.',
+      'Teachers use it for 4th grade angle measurement and middle school geometry: reading a protractor, naming ∠ABC from lettered points, adding adjacent angles, and drawing an angle of a given size from a ray with the protractor already in place. The answer key prints the angle, and the readings it comes from.',
+    ],
+    settings: [
+      'The angle, 1° to 179°, typed or picked at random, to measure or to draw',
+      'The first ray on the right-hand 0, the left-hand 0 or any reading, and the whole figure turned off level',
+      'A second angle beside the first, sharing a ray, for adjacent angles',
+      'Two scales (inner and outer) or one, marked every 1°, 5° or 10° and numbered every 10°, 30° or 90°',
+      'Rays that stop at the edge or run past it, with arrows, dots or plain ends',
+      'Lettered points on the rays and at the vertex, and an arc in each angle with a letter or its measure',
+      'Small, medium or large labels, a chart title, and an answer key line',
+    ],
+    faqs: [
+      {
+        q: 'Can I make questions where students have to pick the right scale?',
+        a: 'Yes. Put the first ray on the left-hand 0 with two scales. The angle opens to the left, so it’s read on the outer scale, and the inner scale shows the wrong answer, 180° minus it. The answer key says which scale it’s read on.',
+      },
+      {
+        q: 'Can neither ray be on 0?',
+        a: 'Yes. Choose Any reading and type where the first ray sits, such as 30°. Students read both rays and subtract, and the answer key gives both readings as well as the angle.',
+      },
+      {
+        q: 'How do I make a “draw an angle of 65°” question?',
+        a: 'Choose Draw the angle. Only the first ray is drawn, with the protractor already on it, and students mark the angle and draw the second ray. The answer key says which reading on which scale the second ray goes through.',
+      },
+      {
+        q: 'Is there an easier protractor for beginners?',
+        a: 'Yes. Choose One scale, with 5° or 10° marks, and keep the angle on a mark. The single row of numbers counts from the 0 the first ray is on, so there’s no second row to confuse.',
+      },
+      {
+        q: 'Are the angles exact?',
+        a: 'Yes. Every ray is drawn exactly at its reading, to the whole degree, so the angle students measure is the one you typed. An angle that isn’t a multiple of the smallest marks falls between them, for estimating.',
+      },
+    ],
+    imageAlt: 'A printable 180° protractor with two scales laid over a 65° angle, its first ray on the right-hand 0, made with the Protractor Generator',
+    educationalLevel: ['Elementary school', 'Middle school'],
+  },
 }
 
 /** The copy for a generator; every generator on the site has some. */

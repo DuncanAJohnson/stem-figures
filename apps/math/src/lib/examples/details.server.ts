@@ -25,6 +25,7 @@ import { lengthSettings, answerLine as lengthAnswer } from '$lib/generators/leng
 import * as mapping from '$lib/generators/mapping-diagram/settings'
 import { buildPieChart, hiddenText } from '$lib/generators/pie-chart/layout'
 import * as pieChart from '$lib/generators/pie-chart/settings'
+import { protractorSettings, answerLine as protractorAnswer } from '$lib/generators/protractor/settings'
 import type { Interval } from '$lib/generators/number-line/inequality'
 import { buildCurve } from '$lib/generators/normal-curve/layout'
 import { areaOf, unfold } from '$lib/generators/net/layout'
@@ -552,6 +553,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'mapping-diagram': { definition: definitionOf(mapping), answer: mappingAnswer },
   'table-of-values': { definition: definitionOf(tableOfValues), answer: tableOfValuesAnswer },
   'length-reading': { definition: lengthSettings, answer: (s) => ({ heading: 'Answer key', lines: lengthAnswer(s).split(' · ') }) },
+  'protractor': { definition: protractorSettings, answer: (s) => ({ heading: 'Answer key', lines: protractorAnswer(s).split(' · ') }) },
   'circle': { definition: definitionOf(circle), answer: circleAnswer },
 }
 

@@ -137,6 +137,11 @@ and `docs/adr/` for decisions.
   in its middle), a dash or a highlight. Names and weights are placed in clear
   space. It starts from one of four examples or a blank board, keeps the
   network in the browser (none of it in the address) and has no example pages.
+- `/protractor` **Protractor Generator**: an angle in whole degrees with a 180°
+  protractor over it (two scales or one, marked every 1°, 5° or 10°), its first
+  ray on the right-hand 0, the left-hand 0 or any reading, a second angle
+  beside it, a turn, rays to or past the edge, lettered points, arcs with a
+  letter or the measure, and an answer key; or, to draw, just the first ray.
 - `/<generator>/examples/<slug>` **Example figures** (see below), and
   `/reuse`, how teachers may reuse them.
 - `/about`, `/privacy`, `/sitemap.xml`, `/robots.txt`

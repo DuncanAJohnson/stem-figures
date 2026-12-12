@@ -32,6 +32,7 @@ import ParallelLinesPreview from './parallel-lines/Preview.svelte'
 import ParallelogramPreview from './parallelogram/Preview.svelte'
 import PieChartPreview from './pie-chart/Preview.svelte'
 import PrismPreview from './prism/Preview.svelte'
+import ProtractorPreview from './protractor/Preview.svelte'
 import PyramidPreview from './pyramid/Preview.svelte'
 import RectanglePreview from './rectangle/Preview.svelte'
 import RegularPolygonPreview from './regular-polygon/Preview.svelte'
@@ -82,6 +83,7 @@ export const PREVIEWS: Record<string, Component> = {
   'mapping-diagram': MappingDiagramPreview,
   'table-of-values': TableOfValuesPreview,
   'length-reading': LengthReadingPreview,
+  'protractor': ProtractorPreview,
   'composite-shape': CompositeShapePreview,
   transformations: TransformationsPreview,
   'network-diagram': NetworkDiagramPreview,
