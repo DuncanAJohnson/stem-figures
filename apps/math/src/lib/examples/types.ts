@@ -32,6 +32,7 @@ import type { Settings as TriangleSettings } from '$lib/generators/triangle/sett
 import type { Settings as TriangleCentersSettings } from '$lib/generators/triangle-centers/settings'
 import type { Settings as TwoWayTableSettings } from '$lib/generators/two-way-table/settings'
 import type { Settings as UnitCubesSettings } from '$lib/generators/unit-cubes/settings'
+import type { Settings as UnitCircleSettings } from '$lib/generators/unit-circle/settings'
 import type { Settings as VennSettings } from '$lib/generators/venn-diagram/settings'
 import type { Settings as QuadrilateralSettings } from '$lib/shapes/quadrilateral/settings'
 
@@ -76,6 +77,7 @@ export interface SettingsById {
   'length-reading': LengthSettings
   'protractor': ProtractorSettings
   'circle': CircleSettings
+  'unit-circle': UnitCircleSettings
 }
 
 export type ExampleGeneratorId = keyof SettingsById

@@ -183,6 +183,15 @@ and `docs/adr/` for decisions.
   scale or equal, one unit for every tape or each the same length, with
   letters never drawn to their solved size unless typed. Builds the tapes
   from a sum like 3x + 5 = 26 or 3x + 4 = x + 12.
+- `/unit-circle` **Unit Circle Generator**: the unit circle chart, with a point
+  at each angle of a family (multiples of π/6, of π/4, both, or every 15°) in
+  all four quadrants or one, labeled with degrees and radians inside the circle
+  and coordinates and tan θ outside it, each kind shown, blank or hidden, and
+  any label clicked to switch it; or one angle in standard position, typed in
+  degrees or radians with π (negative turns clockwise, past 360° a spiral) on a
+  circle of any radius or no circle, or drawn through a point (x, y), with its
+  reference angle, reference triangle and point labeled. The circle grows
+  when a chart's labels need room, so they never overlap.
 - `/<generator>/examples/<slug>` **Example figures** (see below), and
   `/reuse`, how teachers may reuse them.
 - `/about`, `/privacy`, `/sitemap.xml`, `/robots.txt`

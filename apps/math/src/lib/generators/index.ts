@@ -49,6 +49,7 @@ import TrapezoidPreview from './trapezoid/Preview.svelte'
 import TreeDiagramPreview from './tree-diagram/Preview.svelte'
 import TrianglePreview from './triangle/Preview.svelte'
 import TriangleCentersPreview from './triangle-centers/Preview.svelte'
+import UnitCirclePreview from './unit-circle/Preview.svelte'
 import VennDiagramPreview from './venn-diagram/Preview.svelte'
 
 /** Each generator's directory preview, by id. */
@@ -70,6 +71,7 @@ export const PREVIEWS: Record<string, Component> = {
   'parallel-lines': ParallelLinesPreview,
   'segment-addition': SegmentAdditionPreview,
   'circle': CirclePreview,
+  'unit-circle': UnitCirclePreview,
   'prism': PrismPreview,
   'unit-cubes': UnitCubesPreview,
   'cylinder': CylinderPreview,
