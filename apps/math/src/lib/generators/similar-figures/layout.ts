@@ -138,6 +138,8 @@ function sideBySide(
     const piece: Piece = {
       frame: laid.frame, polygons: [laid.corners], lines: laid.lines, extensions: laid.extensions, arcs: laid.arcs, squares: laid.squares,
       ticks: laid.ticks, arrows: laid.arrows, dims: [], dots: laid.dots, labels: laid.labels, bottom: Math.max(...laid.corners.map((c) => c[1])),
+      points: Object.fromEntries(ids.map((id, i) => [id, laid.corners[i]])),
+      hits: Object.fromEntries(sidesOf(ids).map(([id, from, to]) => [id, [laid.corners[ids.indexOf(from)], laid.corners[ids.indexOf(to)]]])),
     }
     return piece
   }

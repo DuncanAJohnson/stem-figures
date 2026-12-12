@@ -4,7 +4,8 @@
   // Each figure, or the one figure of a layout like nested triangles, is a
   // piece drawn at its place, all with the same line weights and label sizes.
   // With `onmove`, labels can be dragged; the frame holds still while one is,
-  // so the figure doesn't rescale under the pointer.
+  // so the figure doesn't rescale under the pointer. A `frame` given is drawn
+  // instead of the figure's own (held still by a page that drags labels itself).
   import FigureLabels from '$lib/shapes/FigureLabels.svelte'
   import { INK, type LineStyle, type Offset } from '$lib/shapes/parts.js'
   import { SERIF } from '$lib/shared/mathSvg.js'
@@ -13,11 +14,14 @@
   import type { SimilarLayout } from './layout.js'
 
   let {
-    figure, svg = $bindable(), label, onmove = null,
-  }: { figure: SimilarLayout; svg?: SVGSVGElement; label: string; onmove?: ((part: string, offset: Offset) => void) | null } = $props()
+    figure, svg = $bindable(), label, onmove = null, frame = null,
+  }: {
+    figure: SimilarLayout; svg?: SVGSVGElement; label: string; onmove?: ((part: string, offset: Offset) => void) | null
+    frame?: SimilarLayout['frame'] | null
+  } = $props()
 
   let frozen = $state<SimilarLayout['frame'] | null>(null)
-  const f = $derived(frozen ?? figure.frame)
+  const f = $derived(frame ?? frozen ?? figure.frame)
 
   const DASH: Record<LineStyle, string | undefined> = { solid: undefined, dashed: '7 5', dotted: '0.01 5' }
   const WIDTH: Record<LineStyle, number> = { solid: 2.4, dashed: 1.8, dotted: 2.4 }

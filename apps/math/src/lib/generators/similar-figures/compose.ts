@@ -72,6 +72,14 @@ export type Piece = {
   labels: PlacedLabel[]
   /** Where the figure's lowest point sits, for standing pieces side by side. */
   bottom: number
+  /** Where each named point is, by its id, for clicking it on the figure. */
+  points: Record<string, Vec>
+  /**
+   * Where each length is clicked on the figure, by its id: along it, or for a
+   * whole side that runs through other points, out beside it where its
+   * dimension line goes, so it isn't on top of its pieces.
+   */
+  hits: Record<string, [Vec, Vec]>
 }
 
 export function layoutComposite(spec: CompositeSpec): Piece {
@@ -152,13 +160,15 @@ export function layoutComposite(spec: CompositeSpec): Piece {
   const ticks: [Vec, Vec][] = []
   const arrows: Vec[][] = []
   const dims: [Vec, Vec][] = []
-  const wholes: { id: string; content: MathBox; p: Vec; q: Vec; t: Vec; nrm: Vec }[] = []
+  const wholes: { id: string; content: MathBox | null; p: Vec; q: Vec; t: Vec; nrm: Vec }[] = []
+  const hits: Record<string, [Vec, Vec]> = {}
   for (const l of spec.lengths) {
     const [p, q] = [pts[l.from], pts[l.to]]
     const mid = mul(add(p, q), 0.5)
     const t = unit(sub(q, p))
     let nrm = perp(t)
     if (dot(nrm, sub(toSvg(l.away), mid)) > 0) nrm = mul(nrm, -1)
+    hits[l.id] = [p, q]
     const both = l.ticks && l.arrows
     const tickMid = both ? add(mid, mul(t, -(l.ticks * TICK_GAP) / 2 - 4)) : mid
     const arrowMid = both ? add(mid, mul(t, (l.arrows * ARROW_GAP) / 2 + 4)) : mid
@@ -167,11 +177,11 @@ export function layoutComposite(spec: CompositeSpec): Piece {
     const way = t[0] > 1e-9 || (Math.abs(t[0]) <= 1e-9 && t[1] > 0) ? t : mul(t, -1)
     arrows.push(...parallelArrows(arrowMid, way, nrm, l.arrows, ARROW, ARROW_W, ARROW_GAP))
     const content = box(l.text)
-    if (!content) continue
     if (l.whole) wholes.push({ id: l.id, content, p, q, t, nrm })
-    else place(l.id, content, add(mid, mul(nrm, (l.ticks || l.arrows ? TICK + 6 : 6) + reach(content, nrm))), t, nrm, 0.3 * len(sub(q, p)))
+    else if (content) place(l.id, content, add(mid, mul(nrm, (l.ticks || l.arrows ? TICK + 6 : 6) + reach(content, nrm))), t, nrm, 0.3 * len(sub(q, p)))
   }
-  // Whole sides last, out past every label on their side.
+  // Whole sides last, out past every label on their side. One with no label
+  // is still clicked there, where its dimension line would go.
   for (const w of wholes) {
     const clear = labels.reduce((most, lab) => {
       const rel = sub([lab.cx, lab.cy], w.p)
@@ -182,6 +192,8 @@ export function layoutComposite(spec: CompositeSpec): Piece {
     }, TICK + 4)
     const off = clear + 8
     const [a, b] = [add(w.p, mul(w.nrm, off)), add(w.q, mul(w.nrm, off))]
+    hits[w.id] = [a, b]
+    if (!w.content) continue
     dims.push([a, b])
     place(w.id, w.content, add(mul(add(a, b), 0.5), mul(w.nrm, 6 + reach(w.content, w.nrm))), w.t, w.nrm)
   }
@@ -208,7 +220,9 @@ export function layoutComposite(spec: CompositeSpec): Piece {
   }
 
   const lines = spec.lines.map((l) => ({ part: `${l.from}${l.to}`, from: pts[l.from], to: pts[l.to], style: l.style ?? 'solid' }))
-  return finish({ polygons: [], lines, extensions: [], arcs, squares, ticks, arrows, dims, dots: spec.dots.map((d) => pts[d]), labels, bottom: Math.max(...ids.map((id) => pts[id][1])) })
+  return finish({ polygons: [], lines, extensions: [], arcs, squares, ticks, arrows, dims, dots: spec.dots.map((d) => pts[d]), labels, bottom: Math.max(...ids.map((id) => pts[id][1])),
+    points: Object.fromEntries(spec.names.map((n) => [n.id, pts[n.id]])), hits,
+  })
 }
 
 /** A piece's frame: everything in it, and every label, with room around. */

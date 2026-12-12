@@ -155,15 +155,15 @@ export function partsOf(layout: LayoutId, shape: ShapeId = 'triangle', shared = 
     points: [point('P', 'the first object’s foot'), point('Q', 'its top'), point('M', 'the mirror'), point('S', 'the second object’s foot', true), point('T', 'its top', true)],
     lengths: [
       { id: 'PQ', from: 'P', to: 'Q', about: 'the first object' },
-      { id: 'PM', from: 'P', to: 'M', about: 'to the mirror' },
+      { id: 'PM', from: 'P', to: 'M', about: 'its distance to the mirror' },
       { id: 'ST', from: 'S', to: 'T', about: 'the second object', copy: true, match: 'PQ' },
-      { id: 'SM', from: 'M', to: 'S', about: 'to the mirror', copy: true, match: 'PM' },
+      { id: 'SM', from: 'M', to: 'S', about: 'its distance to the mirror', copy: true, match: 'PM' },
     ],
     angles: [
       { id: 'aMQ', at: 'M', from: 'P', to: 'Q', about: 'at the mirror' },
-      { id: 'aQ', at: 'Q', from: 'P', to: 'M' },
+      { id: 'aQ', at: 'Q', from: 'P', to: 'M', about: 'the angle at its top' },
       { id: 'aMT', at: 'M', from: 'T', to: 'S', about: 'at the mirror', copy: true, match: 'aMQ' },
-      { id: 'aT', at: 'T', from: 'M', to: 'S', copy: true, match: 'aQ' },
+      { id: 'aT', at: 'T', from: 'M', to: 'S', about: 'the angle at its top', copy: true, match: 'aQ' },
     ],
   }
 }
