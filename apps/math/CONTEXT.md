@@ -591,7 +591,7 @@ A run of parts closed off by a thick line, with thin lines between the parts ins
 _Avoid_: Partition, subdivision, chunk
 
 **Brace** (on a tape diagram):
-A mark over or under a run of parts on one tape, or down the right side across tapes, with its own label: the total, a group of the divisor, the difference. It's drawn as a curly brace, or as a **box**: a bar right against the tape, exactly as wide as the parts it covers and as tall as a tape, sharing its edge with the tape, with its label inside and a shade like a part's (the whole bar of a bar model). Boxes go nearest the tape, curly braces beyond them; braces on the same side of a tape that overlap go in separate rows, the shorter nearer the tape.
+A mark over or under a run of parts on one tape, or down the right side across tapes, with its own label: the total, a group of the divisor, the difference. It's drawn as a curly brace, or as a **box**: a bar right against the tape, exactly as wide as the parts it covers and as tall as a tape, sharing its edge with the tape, with its label inside and a shade like a part's (the whole bar of a bar model). Boxes go nearest the tape, curly braces beyond them; braces on the same side of a tape that overlap go in separate rows, the shorter nearer the tape. Down the right side, a brace or box sits just past the tapes it covers (the longest of them), not past every tape on the figure.
 _Avoid_: Bracket, span (that's a segment addition figure's), total
 
 **Drawn length** (on a tape diagram):

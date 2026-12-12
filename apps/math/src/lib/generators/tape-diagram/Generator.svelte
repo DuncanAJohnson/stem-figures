@@ -1,19 +1,23 @@
 <script lang="ts">
   // The Tape Diagram Generator: presets, building tapes from an equation, the
-  // tapes, their parts and the braces, then the figure's settings on the
-  // left, the figure card on the right. Settings are mirrored into the page
+  // tapes, their parts' labels and the braces, then the figure's settings on
+  // the left, the figure card on the right. Clicking a part or a brace on the
+  // figure opens a small popup for the rest: a blank line, shading, box or
+  // curly brace. Settings are mirrored into the page
   // address so a bookmark or shared link brings back exactly this figure, and
   // the server renders that same figure on first load.
   import { Captions, Plus, Ruler, X } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Section from '$shared/Section.svelte'
+  import Popover from '$lib/labeling/Popover.svelte'
   import MathInput from '$lib/shared/MathInput.svelte'
   import { buildFromEquation } from './equation.js'
   import { buildTapes } from './layout.js'
+  import ShadePicker from './ShadePicker.svelte'
   import TapeFigure from './TapeFigure.svelte'
   import {
-    ALIGNS, BRACE_STYLES, LABEL_MODES, MAX_BRACES, MAX_GROUP, MAX_PARTS, MAX_TAPES, SCALES, SHADES, SIDES,
+    ALIGNS, BRACE_STYLES, LABEL_MODES, MAX_BRACES, MAX_GROUP, MAX_PARTS, MAX_TAPES, SCALES, SIDES,
     addTape, cleanSettings, newBrace, removeTape, setPartCount, settingsFromParams, settingsToQuery, tapeName, unknownLabels,
     type Brace, type BraceStyle, type LabelMode, type Part, type RawSettings, type Settings, type Shade, type Side, type Tape,
   } from './settings.js'
@@ -54,16 +58,25 @@
     setBrace(k, side === 'right' ? { side, tape: 0, from: 0, to: clean.tapes.length - 1 } : { side, tape, from: 0, to: clean.tapes[tape].parts.length - 1 })
   }
 
-  // Clicking a part or a box on the figure shades it with this, or clears it.
-  let brush = $state<Shade>('gray')
-  const shadePart = (t: number, j: number) => {
-    const p = clean.tapes[t]?.parts[j]
-    if (p) setPart(t, j, { shade: p.shade === brush ? 'none' : brush })
+  // Clicking a part or a brace on the figure opens its popup beside it.
+  type Spot = { x: number; y: number; w: number; h: number }
+  let popup = $state<({ kind: 'part'; tape: number; part: number } | { kind: 'brace'; brace: number }) & { around: Spot } | null>(null)
+  const spot = (r: DOMRect): Spot => ({ x: r.x, y: r.y, w: r.width, h: r.height })
+  const closePopup = () => (popup = null)
+  const popPart = $derived(popup?.kind === 'part' ? clean.tapes[popup.tape]?.parts[popup.part] : undefined)
+  const popBrace = $derived(popup?.kind === 'brace' ? clean.braces[popup.brace] : undefined)
+  function removeFromPopup(k: number) {
+    popup = null
+    removeBrace(k)
   }
-  const shadeBox = (k: number) => {
-    const b = clean.braces[k]
-    if (b) setBrace(k, { shade: b.shade === brush ? 'none' : brush })
+  // A part's box in the panel is tinted like its shade, so the panel matches the figure.
+  const TINTS: Record<string, string> = {
+    gray: '#d1d5db', blue: '#bfdbfe', yellow: '#fde68a',
+    hatch: 'repeating-linear-gradient(45deg, #fff 0 5px, #d1d5db 5px 7px)',
+    cross: 'repeating-linear-gradient(45deg, #fff 0 5px, #d1d5db 5px 7px), repeating-linear-gradient(-45deg, #fff 0 5px, #d1d5db 5px 7px)',
+    dots: 'radial-gradient(#9ca3af 1.2px, #fff 1.6px) 0 0 / 7px 7px',
   }
+  const tint = (shade: Shade) => (shade === 'none' ? '' : `background: ${TINTS[shade]}`)
 
   // Building from an equation: not a setting, an action that replaces the tapes and braces.
   let equation = $state('')
@@ -89,7 +102,7 @@
   const setSize = (label: string, size: string) => change({ sizes: [...clean.sizes.filter((z) => z.label !== label), { label, size }] })
   const partOption = (p: Part, j: number) => `${j + 1}${p.label.trim() ? `: ${p.label.trim()}` : ''}`
 
-  const sizesSummary = $derived(`${SCALES[clean.scale]}, ${clean.align === 'unit' ? 'same unit' : 'same length'}`)
+  const sizesSummary = $derived(clean.tapes.length > 1 ? `${SCALES[clean.scale]}, ${clean.align === 'unit' ? 'same unit' : 'same length'}` : SCALES[clean.scale])
   const captionSummary = $derived(clean.captionMode === 'blank' ? 'Blank line' : clean.captionMode === 'text' && clean.caption.trim() ? clean.caption.trim() : 'None')
 
   let svg = $state<SVGSVGElement>()
@@ -123,35 +136,27 @@
           </div>
           <div class="parts">
             {#each tape.parts as p, j (j)}
-              <div class="part">
-                <span class="num">{j + 1}</span>
-                <input type="text" class="label" id="part-{t}-{j}" aria-label="Label of part {j + 1} of {tapeName(clean, t)}" placeholder="x" value={p.label} oninput={(e) => setPart(t, j, { label: e.currentTarget.value })} />
-                <select aria-label="How part {j + 1} of {tapeName(clean, t)} is labeled" value={p.mode} onchange={(e) => setPart(t, j, { mode: e.currentTarget.value as LabelMode })}>
-                  {#each Object.entries(LABEL_MODES) as [v, name]}<option value={v}>{name}</option>{/each}
-                </select>
-                <select aria-label="Shading of part {j + 1} of {tapeName(clean, t)}" value={p.shade} onchange={(e) => setPart(t, j, { shade: e.currentTarget.value as Shade })}>
-                  {#each Object.entries(SHADES) as [v, name]}<option value={v}>{v === 'none' ? 'No shade' : name}</option>{/each}
-                </select>
-              </div>
+              <input
+                type="text" class="part" class:hidden-label={p.mode !== 'text'} id="part-{t}-{j}" style={tint(p.shade)}
+                aria-label="Label of part {j + 1} of {tapeName(clean, t)}" title={p.mode === 'blank' ? 'Shown as a blank line' : p.mode === 'none' ? 'Label hidden' : ''}
+                value={p.label} oninput={(e) => setPart(t, j, { label: e.currentTarget.value })}
+              />
             {/each}
           </div>
-          <label class="inline group">
-            Thick line every
-            <select aria-label="Thick line every so many parts on {tapeName(clean, t)}" value={tape.group} onchange={(e) => setTape(t, { group: Number(e.currentTarget.value) })}>
-              <option value={0}>none</option>
-              {#each Array.from({ length: MAX_GROUP - 1 }, (_, i) => i + 2) as n}<option value={n}>{n} parts</option>{/each}
-            </select>
-          </label>
+          {#if tape.parts.length >= 4}
+            <label class="inline group">
+              Thick line every
+              <select aria-label="Thick line every so many parts on {tapeName(clean, t)}" value={tape.group} onchange={(e) => setTape(t, { group: Number(e.currentTarget.value) })}>
+                <option value={0}>none</option>
+                {#each Array.from({ length: MAX_GROUP - 1 }, (_, i) => i + 2) as n}<option value={n}>{n} parts</option>{/each}
+              </select>
+            </label>
+          {/if}
         </div>
       {/each}
       <div class="row-buttons">
         <button type="button" class="btn-ghost small" disabled={clean.tapes.length >= MAX_TAPES} onclick={() => change(addTape(clean))}><Plus size={15} aria-hidden="true" /> Tape</button>
-        <label class="inline">
-          Click the figure to shade a part or box
-          <select bind:value={brush} aria-label="Shade for clicking a part">
-            {#each Object.entries(SHADES) as [v, name]}{#if v !== 'none'}<option value={v}>{name}</option>{/if}{/each}
-          </select>
-        </label>
+        <span class="help">Click a part or brace on the figure to shade it or show a blank line.</span>
       </div>
 
       <h2 class="card-head sub">Braces</h2>
@@ -194,22 +199,14 @@
 
           <span class="row-name">Label</span>
           <div class="brace-row">
-            <input type="text" class="label grow" id="brace-{k}" aria-label="Label of brace {k + 1}" placeholder="120" value={b.label} oninput={(e) => setBrace(k, { label: e.currentTarget.value })} />
-            <select aria-label="How brace {k + 1} is labeled" value={b.mode} onchange={(e) => setBrace(k, { mode: e.currentTarget.value as LabelMode })}>
-              {#each Object.entries(LABEL_MODES) as [v, name]}<option value={v}>{name}</option>{/each}
-            </select>
-          </div>
-
-          <span class="row-name">Style</span>
-          <div class="brace-row">
+            <input
+              type="text" class="label grow" class:hidden-label={b.mode !== 'text'} id="brace-{k}" style={b.style === 'box' ? tint(b.shade) : ''}
+              aria-label="Label of brace {k + 1}" placeholder="120" title={b.mode === 'blank' ? 'Shown as a blank line' : b.mode === 'none' ? 'Label hidden' : ''}
+              value={b.label} oninput={(e) => setBrace(k, { label: e.currentTarget.value })}
+            />
             <select aria-label="How brace {k + 1} is drawn" value={b.style} onchange={(e) => setBrace(k, { style: e.currentTarget.value as BraceStyle })}>
               {#each Object.entries(BRACE_STYLES) as [v, name]}<option value={v}>{name}</option>{/each}
             </select>
-            {#if b.style === 'box'}
-              <select aria-label="Shading of box {k + 1}" value={b.shade} onchange={(e) => setBrace(k, { shade: e.currentTarget.value as Shade })}>
-                {#each Object.entries(SHADES) as [v, name]}<option value={v}>{v === 'none' ? 'No shade' : name}</option>{/each}
-              </select>
-            {/if}
           </div>
         </div>
       {/each}
@@ -221,22 +218,22 @@
 
   {#snippet settings()}
     <Section title="Drawn lengths" icon={Ruler} summary={sizesSummary}>
-      <div class="pair">
-        <label class="field">
-          Parts
-          <select bind:value={s.scale}>
-            {#each Object.entries(SCALES) as [v, name]}<option value={v}>{name}</option>{/each}
-          </select>
-        </label>
+      <label class="field">
+        Parts
+        <select bind:value={s.scale}>
+          {#each Object.entries(SCALES) as [v, name]}<option value={v}>{name}</option>{/each}
+        </select>
+      </label>
+      {#if clean.tapes.length > 1}
         <label class="field">
           Tapes
           <select bind:value={s.align}>
             {#each Object.entries(ALIGNS) as [v, name]}<option value={v}>{name}</option>{/each}
           </select>
         </label>
-      </div>
+      {/if}
       {#if unknown.length}
-        <p class="hint">A letter, ? or empty part is drawn at its real length when the braces settle it (45 and ? under 120 draws ? as 75), or else as long as the average numbered part. Type a length to change it, say to keep the answer hidden.</p>
+        <p class="hint">Letters, ? and empty parts are drawn at their worked-out length (45 and ? under 120 draws ? as 75). Type a length to change it, say to keep the answer hidden.</p>
         <div class="sizes">
           {#each unknown as label (label)}
             <label class="field">
@@ -259,9 +256,68 @@
   {/snippet}
 
   {#snippet figure()}
-    <TapeFigure settings={clean} bind:svg onpart={shadePart} onbrace={shadeBox} />
+    <TapeFigure
+      settings={clean} bind:svg
+      onpart={(tape, part, r) => (popup = { kind: 'part', tape, part, around: spot(r) })}
+      onbrace={(brace, r) => (popup = { kind: 'brace', brace, around: spot(r) })}
+    />
   {/snippet}
 </GeneratorPage>
+
+{#if popup && popPart && popup.kind === 'part'}
+  {@const { tape: t, part: j } = popup}
+  <Popover at={{ x: popup.around.x + popup.around.w / 2, y: popup.around.y + popup.around.h }} around={popup.around} label="Settings for this part" onclose={closePopup}>
+    <div class="pop-head">Part {j + 1}{clean.tapes.length > 1 ? ` of ${tapeName(clean, t)}` : ''}</div>
+    <label class="group">
+      <span class="name">Label</span>
+      <input type="text" value={popPart.label} placeholder="x, ? or a number" oninput={(e) => setPart(t, j, { label: e.currentTarget.value })} />
+    </label>
+    <div class="group">
+      <span class="name" id="pop-part-show">Show the label as</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="pop-part-show">
+        {#each Object.entries(LABEL_MODES) as [v, name]}
+          <button type="button" role="radio" aria-checked={popPart.mode === v} class:on={popPart.mode === v} onclick={() => setPart(t, j, { mode: v as LabelMode })}>{name}</button>
+        {/each}
+      </div>
+    </div>
+    <div class="group">
+      <span class="name" id="pop-part-shade">Shade</span>
+      <ShadePicker id="pop-part-shade" value={popPart.shade} onpick={(shade) => setPart(t, j, { shade })} />
+    </div>
+  </Popover>
+{:else if popup && popBrace && popup.kind === 'brace'}
+  {@const k = popup.brace}
+  <Popover at={{ x: popup.around.x + popup.around.w / 2, y: popup.around.y + popup.around.h }} around={popup.around} side={popBrace.side === 'right' ? 'right' : popBrace.side} label="Settings for this brace" onclose={closePopup}>
+    <div class="pop-head">{popBrace.style === 'box' ? 'Box' : 'Brace'}</div>
+    <label class="group">
+      <span class="name">Label</span>
+      <input type="text" value={popBrace.label} placeholder="120" oninput={(e) => setBrace(k, { label: e.currentTarget.value })} />
+    </label>
+    <div class="group">
+      <span class="name" id="pop-brace-show">Show the label as</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="pop-brace-show">
+        {#each Object.entries(LABEL_MODES) as [v, name]}
+          <button type="button" role="radio" aria-checked={popBrace.mode === v} class:on={popBrace.mode === v} onclick={() => setBrace(k, { mode: v as LabelMode })}>{name}</button>
+        {/each}
+      </div>
+    </div>
+    <div class="group">
+      <span class="name" id="pop-brace-style">Drawn as</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="pop-brace-style">
+        {#each Object.entries(BRACE_STYLES) as [v, name]}
+          <button type="button" role="radio" aria-checked={popBrace.style === v} class:on={popBrace.style === v} onclick={() => setBrace(k, { style: v as BraceStyle })}>{name}</button>
+        {/each}
+      </div>
+    </div>
+    {#if popBrace.style === 'box'}
+      <div class="group">
+        <span class="name" id="pop-brace-shade">Shade</span>
+        <ShadePicker id="pop-brace-shade" value={popBrace.shade} onpick={(shade) => setBrace(k, { shade })} />
+      </div>
+    {/if}
+    <button type="button" class="btn-ghost delete" onclick={() => removeFromPopup(k)}>Remove</button>
+  </Popover>
+{/if}
 
 <style>
   .card-head { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -272,20 +328,19 @@
   .hint { font-weight: 400; color: var(--muted); font-size: 0.84rem; margin: 0.25rem 0 0.75rem; }
   input, select { min-width: 0; }
   input.label { width: 100%; }
-  .part select { width: 7.4rem; }
 
   .build { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem; align-items: center; }
   .tape { border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.45rem; }
   .tape-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.5rem; align-items: center; }
   .tape-head input[type='number'] { width: 4rem; }
-  .parts { display: flex; flex-direction: column; gap: 0.3rem; max-height: 22rem; overflow-y: auto; }
-  .part { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto auto; gap: 0.35rem; align-items: center; }
-  .num { font-size: 0.8rem; color: var(--muted); text-align: right; }
+  .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 0.3rem; }
+  .part { width: 100%; text-align: center; }
+  .hidden-label { border-style: dashed; color: var(--muted); }
   .inline { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }
   .group { font-weight: 500; color: var(--muted); white-space: nowrap; }
   .group select { width: auto; }
-  .row-buttons select { width: auto; }
-  .row-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .row-buttons { display: flex; align-items: center; gap: 0.75rem; }
+  .row-buttons .help { font-size: 0.8rem; }
   .brace { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0.35rem 0.5rem; align-items: center; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
   .row-name { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
   .brace-row { display: flex; gap: 0.35rem; align-items: center; min-width: 0; }
@@ -300,8 +355,6 @@
 
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.75rem; }
   .field:last-child { margin-bottom: 0; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-  .pair .field { margin-bottom: 0.6rem; }
   .sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .sizes .field { margin-bottom: 0; }
   .size-name { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.05rem; }
