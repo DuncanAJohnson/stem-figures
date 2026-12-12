@@ -3,7 +3,8 @@
   // exports cleanly to PNG/SVG (fonts and colors are inline, no page CSS),
   // drawn with the same lines and marks as ShapeFigure. With `onmove`, its
   // labels can be dragged; the frame holds still while one is, so the figure
-  // doesn't rescale under the pointer.
+  // doesn't rescale under the pointer. On the page they're dragged from
+  // handles over it instead (see Generator.svelte), which hold it still with `frame`.
   import FigureLabels from '$lib/shapes/FigureLabels.svelte'
   import { INK, type Offset } from '$lib/shapes/parts.js'
   import type { Vec } from '$lib/shapes/vec.js'
@@ -11,11 +12,15 @@
   import type { PairLayout } from './layout.js'
 
   let {
-    figure, svg = $bindable(), label, onmove = null,
-  }: { figure: PairLayout; svg?: SVGSVGElement; label: string; onmove?: ((part: string, offset: Offset) => void) | null } = $props()
+    figure, svg = $bindable(), label, onmove = null, frame = null,
+  }: {
+    figure: PairLayout; svg?: SVGSVGElement; label: string; onmove?: ((part: string, offset: Offset) => void) | null
+    /** A frame to draw in instead of the figure's own, held while a label is dragged. */
+    frame?: PairLayout['frame'] | null
+  } = $props()
 
   let frozen = $state<PairLayout['frame'] | null>(null)
-  const f = $derived(frozen ?? figure.frame)
+  const f = $derived(frame ?? frozen ?? figure.frame)
   const pts = (list: Vec[]) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 </script>
 

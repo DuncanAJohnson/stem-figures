@@ -350,7 +350,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       'The layout: separate triangles, a shared side, vertical angles, parallel segments, a parallelogram and its diagonal, overlapping triangles or right triangles',
       'A shortcut, SSS, SAS, ASA, AAS or HL, that marks both triangles, or your own marks: one to three ticks on each pair of sides and arcs on each pair of angles, kept the same on both',
       'Whether to also mark what the figure gives for free, like a shared side or vertical angles, and right-angle squares and parallel arrows',
-      'A label on each side and angle of each triangle: its measure, math like 2x + 4, or nothing',
+      'A label on each side and angle of each triangle, set by clicking it on the figure: its measure, math like 2x + 4, or nothing',
       'The first triangle’s shape from any three sides and angles, and the letters at each point',
       'For separate triangles, whether the copy is flipped and how far it’s turned; a unit, rounding, and a “Not drawn accurately” note',
     ],
@@ -365,11 +365,11 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'Can I put an expression on a side to solve for x?',
-        a: 'Yes. Each part of each triangle has its own label, so a side can say 2x + 4 on one triangle and 3x − 1 on the matching side of the other. Click the label button beside the part under Matching parts and choose Text.',
+        a: 'Yes. Each part of each triangle has its own label, so a side can say 2x + 4 on one triangle and 3x − 1 on the matching side of the other. Click the side on the figure, choose Text and type the expression.',
       },
       {
         q: 'Can I mark only some sides myself?',
-        a: 'Yes. Click any part’s label button and choose its ticks or arcs. The matching part on the other triangle changes with it, and the shortcut becomes Custom.',
+        a: 'Yes. Click a side or an angle on the figure and choose its ticks or arcs. The matching part on the other triangle changes with it, and the shortcut becomes Custom.',
       },
       {
         q: 'Why are the long sides of overlapping triangles marked in two pieces?',
