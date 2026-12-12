@@ -27,6 +27,17 @@ const FIT_H = 320
 const RIGHT = 1e-6
 const RAD = Math.PI / 180
 
+/** Whether segment pq crosses segment ab, other than at p. */
+function crosses(p: Vec, q: Vec, a: Vec, b: Vec) {
+  const d = sub(q, p)
+  const e = sub(b, a)
+  const den = cross(d, e)
+  if (Math.abs(den) < 1e-12) return false
+  const t = cross(sub(a, p), e) / den
+  const u = cross(sub(a, p), d) / den
+  return t > 1e-6 && t <= 1 && u >= -1e-9 && u <= 1 + 1e-9
+}
+
 export const NOTE = 'Not drawn accurately'
 
 /** Each pair's letter in a label's part id. */
@@ -45,6 +56,19 @@ export type PairLayout = ReturnType<typeof buildPairFigure>
  * @param read the settings read, with a pair (the last good one, while the measures make none)
  */
 export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeometry }) {
+  // A narrow pair can leave too little room between its sides for every label, so it's
+  // drawn bigger (its labels the same size) until they all fit.
+  let figure = layoutPair(s, read, 1)
+  for (const grow of [1.3, 1.7, 2.2, 3]) {
+    if (!figure.squeezed) break
+    figure = layoutPair(s, read, grow)
+  }
+  const { squeezed: _, ...out } = figure
+  return out
+}
+
+/** The pair laid out `grow` times its usual size. */
+function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: number) {
   const { pair, sized } = read
   const FS = BASE_FS * LABEL_SCALE[s.labelSize]
   const NAME_FS = BASE_NAME_FS * LABEL_SCALE[s.labelSize]
@@ -61,7 +85,7 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
   const raw: Vec[] = pair.points.map((p) => (p ? turned(p) : [0, 0]))
   const xs = slots.map((i) => raw[i][0])
   const ys = slots.map((i) => raw[i][1])
-  const scale = Math.min(FIT_W / (Math.max(...xs) - Math.min(...xs) || 1), FIT_H / (Math.max(...ys) - Math.min(...ys) || 1))
+  const scale = grow * Math.min(FIT_W / (Math.max(...xs) - Math.min(...xs) || 1), FIT_H / (Math.max(...ys) - Math.min(...ys) || 1))
   const [x0, y0] = [Math.min(...xs), Math.min(...ys)]
   const pts: Vec[] = raw.map(([x, y]) => [(x - x0) * scale, (y - y0) * scale])
   const middles = pair.tris.map((t) => mul(t.reduce<Vec>((m, i) => add(m, pts[i]), [0, 0]), 1 / 3))
@@ -101,7 +125,62 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
     return out
   }
 
-  const { labels, place } = labelPlacer(s.moved)
+  const { labels, overlaps, place } = labelPlacer(s.moved)
+  /** Whether a label found no clear spot. */
+  let squeezed = false
+  /** Whether a label's box centered at `c` would sit on a drawn side. */
+  const onSide = (box: MathBox, c: Vec) =>
+    segments.some(([i, j]) => {
+      const [a, b] = [pts[i], pts[j]]
+      const [hw, hh] = [box.w / 2 + 1, (box.asc + box.desc) / 2 + 1]
+      if (Math.max(a[0], b[0]) < c[0] - hw || Math.min(a[0], b[0]) > c[0] + hw) return false
+      if (Math.max(a[1], b[1]) < c[1] - hh || Math.min(a[1], b[1]) > c[1] + hh) return false
+      const n = perp(unit(sub(b, a)))
+      return Math.abs(dot(n, sub(c, a))) < hw * Math.abs(n[0]) + hh * Math.abs(n[1])
+    })
+  /**
+   * Where an angle's label goes: on the angle's middle line just clear of its
+   * arc, or when that spot is on another label or a side (two angles facing
+   * each other across a narrow gap, like overlapping triangles' ∠D and ∠E),
+   * the nearest spot inside the angle that's clear, turned toward either side
+   * or further out.
+   */
+  function angleSpot(box: MathBox, v: Vec, u1: Vec, u2: Vec, outer: number, tris: number[][]): Vec {
+    const spotAlong = (dir: Vec, extra: number) => {
+      const [s1, s2] = [u1, u2].map((u) => Math.abs(cross(dir, u)))
+      const d = Math.max(outer + 5 + reach(box, dir), (reach(box, perp(u1)) + 3) / s1, (reach(box, perp(u2)) + 3) / s2)
+      return add(v, mul(dir, d + extra))
+    }
+    const first = spotAlong(unit(add(u1, u2)), 0)
+    const clear = (c: Vec) => !overlaps(box, c) && !onSide(box, c)
+    // In sight of the corner, with no side between them.
+    const inSight = (c: Vec) => !segments.some(([i, j]) => crosses(v, c, pts[i], pts[j]))
+    // Inside the angle's own triangle (both, for a shared angle).
+    const inside = (c: Vec) =>
+      tris.every((t) =>
+        t.every((i, n) => {
+          const [a, b, o] = [pts[i], pts[t[(n + 1) % 3]], pts[t[(n + 2) % 3]]]
+          let nrm = unit(perp(sub(b, a)))
+          if (dot(nrm, sub(o, a)) < 0) nrm = mul(nrm, -1)
+          return dot(nrm, sub(c, a)) > reach(box, nrm) + 2
+        }),
+      )
+    // Clearly nearer its own corner than any other with an angle label, so it can't be read as that angle's.
+    const own = (c: Vec) => [...labeledAt].every((q) => pts[q] === v || len(sub(c, v)) < 0.9 * len(sub(c, pts[q])))
+    if (clear(first) && inSight(first) && own(first)) return first
+    // Moved, it keeps a little further from other labels, so it reads as a label of its own.
+    const roomy = { ...box, w: box.w + 8, asc: box.asc + 3, desc: box.desc + 3 }
+    const tries: Vec[] = []
+    for (let t = 0.1; t < 0.95; t += 0.05) for (let k = 0; k < 30; k++) tries.push(spotAlong(unit(add(mul(u1, 1 - t), mul(u2, t))), k * 3))
+    tries.sort((a, b) => len(sub(a, v)) - len(sub(b, v)))
+    const found = tries.find((c) => !overlaps(roomy, c) && !onSide(box, c) && inSight(c) && own(c)) ?? tries.find((c) => clear(c) && inside(c) && own(c))
+    if (found) return found
+    // Tight for room but clear of other labels: as it was.
+    if (!overlaps(box, first) && own(first)) return first
+    // Drawn bigger, it'll find room (see buildPairFigure); as big as it goes, anywhere clear will do.
+    squeezed = true
+    return tries.find((c) => !overlaps(box, c) && inside(c)) ?? tries.find((c) => !overlaps(box, c)) ?? first
+  }
   const rounded = (v: number) => roundTo(v, s.round)
   const unitText = s.unit.trim() ? ` ${s.unit.trim()}` : ''
   /** What's written at a part, as math, or null for nothing. */
@@ -122,6 +201,8 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
   // part id, and every point by its slot ("v0").
   const pickSegments: Pickable['segments'] = []
   const pickAngles: Pickable['angles'] = []
+  /** The points with an angle label. */
+  const labeledAt = new Set(pair.pairs.flatMap((p) => p.parts.flatMap((part, k) => (part.kind === 'angle' && content(p, k, part) ? [part.at] : []))))
 
   // Angles: an arc (or congruence arcs) when labeled or marked, a square at a right angle.
   const arcs: string[] = []
@@ -169,7 +250,7 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
       ;(taken[v] ??= []).push([u1, u2])
       if (!box) return
       // Far enough in to clear the arc, and to fit between the angle's two sides.
-      place(partId(p, k), box, add(pts[v], mul(mid, distance(box, outer))), mid, perp(mid))
+      place(partId(p, k), box, angleSpot(box, pts[v], u1, u2, outer, part.tri === null ? pair.tris : [pair.tris[part.tri]]), mid, perp(mid))
     })
   }
 
@@ -225,12 +306,26 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
       const middle: Vec = [Math.cos(at), Math.sin(at)]
       const near = (a: Vec, b: Vec) => len(sub(a, b)) < 1e-6
       const busy = (taken[v] ?? []).some(([a, b]) => (near(a, u) && near(b, w)) || (near(a, w) && near(b, u)))
-      return { gap, middle, busy }
+      const toward = (f: number): Vec => [Math.cos(angleOf(u) + gap * f), Math.sin(angleOf(u) + gap * f)]
+      return { gap, middle, busy, toward }
     })
-    const free = gaps.filter((g) => !g.busy)
-    const best = (free.length ? free : gaps).reduce((a, b) => (b.gap > a.gap + 1e-9 ? b : a))
-    const out = best.middle
-    place(`v${'abcdef'[v]}`, box, add(pts[v], mul(out, 7 + reach(box, out))), out, perp(out))
+    // The middle of the widest free gap first, then the others, then off the middle of a wide gap,
+    // each a little further out if a label is in the way.
+    const ranked = [...gaps].sort((a, b) => Number(a.busy) - Number(b.busy) || (Math.abs(b.gap - a.gap) > 1e-9 ? b.gap - a.gap : 0))
+    const spots = [0, 4, 8].flatMap((extra) =>
+      [0.5, 0.3, 0.7].flatMap((f) =>
+        ranked
+          .filter((g) => f === 0.5 || g.gap >= Math.PI / 2)
+          .map((g) => {
+            const out = f === 0.5 ? g.middle : g.toward(f)
+            return { out, at: add(pts[v], mul(out, 7 + extra + reach(box, out))) }
+          }),
+      ),
+    )
+    const spot = spots.find((sp) => !overlaps(box, sp.at))
+    if (!spot) squeezed = true // drawn bigger, it'll find room (see buildPairFigure)
+    const { out, at } = spot ?? spots[0]
+    place(`v${'abcdef'[v]}`, box, at, out, perp(out))
   }
 
   // The frame holds both triangles and every label, with the note under them.
@@ -270,5 +365,6 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
     crowded: labels.some((l, i) => labels.slice(0, i).some((m) => Math.abs(l.cx - m.cx) < (l.box.w + m.box.w) / 2 && Math.abs(l.cy - m.cy) < (l.box.asc + l.box.desc + m.box.asc + m.box.desc) / 2)),
     /** The figure's units per unit of length. */
     scale,
+    squeezed,
   }
 }
