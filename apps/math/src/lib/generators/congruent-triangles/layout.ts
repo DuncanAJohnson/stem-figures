@@ -58,17 +58,22 @@ export type PairLayout = ReturnType<typeof buildPairFigure>
 export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeometry }) {
   // A narrow pair can leave too little room between its sides for every label, so it's
   // drawn bigger (its labels the same size) until they all fit.
-  let figure = layoutPair(s, read, 1)
-  for (const grow of [1.3, 1.7, 2.2, 3]) {
+  let figure = layoutPair(s, read, 1, false)
+  for (const grow of [1.3, 1.7, 2.2, MAX_GROW]) {
     if (!figure.squeezed) break
-    figure = layoutPair(s, read, grow)
+    figure = layoutPair(s, read, grow, grow === MAX_GROW)
   }
   const { squeezed: _, ...out } = figure
   return out
 }
 
-/** The pair laid out `grow` times its usual size. */
-function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: number) {
+/** The most a pair is drawn bigger to fit its labels. */
+const MAX_GROW = 3
+/** An angle this thin (in degrees) whose label has no room inside it is labeled beside its corner rather than drawn bigger. */
+const THIN = 40
+
+/** The pair laid out `grow` times its usual size; `biggest` when it can't grow any more. */
+function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: number, biggest: boolean) {
   const { pair, sized } = read
   const FS = BASE_FS * LABEL_SCALE[s.labelSize]
   const NAME_FS = BASE_NAME_FS * LABEL_SCALE[s.labelSize]
@@ -128,11 +133,11 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
   const { labels, overlaps, place } = labelPlacer(s.moved)
   /** Whether a label found no clear spot. */
   let squeezed = false
-  /** Whether a label's box centered at `c` would sit on a drawn side. */
-  const onSide = (box: MathBox, c: Vec) =>
+  /** Whether a label's box centered at `c` would sit on a drawn side, or come within `pad` of one. */
+  const onSide = (box: MathBox, c: Vec, pad = 1) =>
     segments.some(([i, j]) => {
       const [a, b] = [pts[i], pts[j]]
-      const [hw, hh] = [box.w / 2 + 1, (box.asc + box.desc) / 2 + 1]
+      const [hw, hh] = [box.w / 2 + pad, (box.asc + box.desc) / 2 + pad]
       if (Math.max(a[0], b[0]) < c[0] - hw || Math.min(a[0], b[0]) > c[0] + hw) return false
       if (Math.max(a[1], b[1]) < c[1] - hh || Math.min(a[1], b[1]) > c[1] + hh) return false
       const n = perp(unit(sub(b, a)))
@@ -143,9 +148,11 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
    * arc, or when that spot is on another label or a side (two angles facing
    * each other across a narrow gap, like overlapping triangles' ∠D and ∠E),
    * the nearest spot inside the angle that's clear, turned toward either side
-   * or further out.
+   * or further out. A thin angle with no room inside, like ∠B when overlapping triangles share
+   * a wide angle and a side crosses ∠B's opening, is labeled just outside it, beside its
+   * corner; so is any angle still without room once the pair is drawn as big as it goes.
    */
-  function angleSpot(box: MathBox, v: Vec, u1: Vec, u2: Vec, outer: number, tris: number[][]): Vec {
+  function angleSpot(box: MathBox, v: Vec, u1: Vec, u2: Vec, size: number, outer: number, tris: number[][]): Vec {
     const spotAlong = (dir: Vec, extra: number) => {
       const [s1, s2] = [u1, u2].map((u) => Math.abs(cross(dir, u)))
       const d = Math.max(outer + 5 + reach(box, dir), (reach(box, perp(u1)) + 3) / s1, (reach(box, perp(u2)) + 3) / s2)
@@ -175,11 +182,37 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
     tries.sort((a, b) => len(sub(a, v)) - len(sub(b, v)))
     const found = tries.find((c) => !overlaps(roomy, c) && !onSide(box, c) && inSight(c) && own(c)) ?? tries.find((c) => clear(c) && inside(c) && own(c))
     if (found) return found
-    // Tight for room but clear of other labels: as it was.
-    if (!overlaps(box, first) && own(first)) return first
+    // No room inside a thin angle (drawing it bigger would take a lot), or none at all: just
+    // outside the angle, beside its corner, clear of every line and label.
+    const beside = size < THIN || biggest ? besideCorner(box, v, u1, u2, own) : undefined
+    if (beside) return beside
     // Drawn bigger, it'll find room (see buildPairFigure); as big as it goes, anywhere clear will do.
     squeezed = true
     return tries.find((c) => !overlaps(box, c) && inside(c)) ?? tries.find((c) => !overlaps(box, c)) ?? first
+  }
+  /**
+   * A spot just outside the angle between `u1` and `u2` at corner `v`, clear of every side and
+   * label and in sight of the corner: near the corner and hugging one of the angle's arms, so it
+   * reads as that angle's and leaves the corner's name its room.
+   */
+  function besideCorner(box: MathBox, v: Vec, u1: Vec, u2: Vec, own: (c: Vec) => boolean): Vec | undefined {
+    const [a1, a2] = [u1, u2].map((u) => Math.atan2(u[1], u[0]))
+    const inner = (a2 - a1 + 2 * Math.PI) % (2 * Math.PI) // from u1 to u2, one way round
+    // The way round outside the angle, from one arm to the other.
+    const [from, span] = inner <= Math.PI ? [a2, 2 * Math.PI - inner] : [a1, inner]
+    const tries: { at: Vec; score: number }[] = []
+    for (let f = 0.02; f < 0.99; f += 0.02) {
+      const turn = from + span * f
+      const dir: Vec = [Math.cos(turn), Math.sin(turn)]
+      const off = span * Math.min(f, 1 - f) // how far round from the nearer arm
+      for (let k = 0; k < 20; k++) {
+        const at = add(v, mul(dir, 5 + reach(box, dir) + k * 3))
+        tries.push({ at, score: len(sub(at, v)) + 30 * off })
+      }
+    }
+    tries.sort((a, b) => a.score - b.score)
+    const onSideLabel = (c: Vec) => sideLabels.some((l) => Math.abs(l.at[0] - c[0]) < (l.box!.w + box.w) / 2 + 3 && Math.abs(l.at[1] - c[1]) < (l.box!.asc + l.box!.desc + box.asc + box.desc) / 2 + 2)
+    return tries.find(({ at }) => !overlaps(box, at) && !onSideLabel(at) && !onSide(box, at, 3) && !segments.some(([i, j]) => crosses(v, at, pts[i], pts[j])) && own(at))?.at
   }
   const rounded = (v: number) => roundTo(v, s.round)
   const unitText = s.unit.trim() ? ` ${s.unit.trim()}` : ''
@@ -196,6 +229,24 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
     if (!sized) return null
     return layoutMath(typed || rounded(measureOf(pair.points, part)), FS, { suffix: unitText })
   }
+
+  /** A side's middle, its direction, which way is out from its triangle, and its label with where it goes, just outside, clear of any ticks or arrows. */
+  function sideSpot(p: Pair, k: number, part: Part & { kind: 'side' }) {
+    const [a, b] = part.ends.map((e) => pts[e])
+    const mid = mul(add(a, b), 0.5)
+    const t = unit(sub(b, a))
+    let nrm = perp(t)
+    if (part.tri === null) {
+      if (nrm[1] > 0) nrm = mul(nrm, -1) // a shared side's label goes above it
+    } else if (dot(nrm, sub(middles[part.tri], mid)) > 0) nrm = mul(nrm, -1)
+    const marked = s.marks && (marks[p.id] || (p.parallel && ARROW_PAIRS.includes(p.id as never) && s[`${p.id as 'S12'}Arrows`]))
+    const box = content(p, k, part)
+    return { mid, t, nrm, box, at: box ? add(mid, mul(nrm, (marked ? TICK + 6 : 6) + reach(box, nrm))) : mid }
+  }
+  /** Where the side labels will go, so an angle's label moved beside its corner leaves them room. */
+  const sideLabels = pair.pairs.flatMap((p) =>
+    p.kind === 'side' ? p.parts.flatMap((part, k) => (part.kind === 'side' && content(p, k, part) ? [sideSpot(p, k, part)] : [])) : [],
+  )
 
   // What the teacher can click on the figure (see PickLayer.svelte): every side and angle by its
   // part id, and every point by its slot ("v0").
@@ -250,7 +301,7 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
       ;(taken[v] ??= []).push([u1, u2])
       if (!box) return
       // Far enough in to clear the arc, and to fit between the angle's two sides.
-      place(partId(p, k), box, angleSpot(box, pts[v], u1, u2, outer, part.tri === null ? pair.tris : [pair.tris[part.tri]]), mid, perp(mid))
+      place(partId(p, k), box, angleSpot(box, pts[v], u1, u2, size, outer, part.tri === null ? pair.tris : [pair.tris[part.tri]]), mid, perp(mid))
     })
   }
 
@@ -264,12 +315,7 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
       if (part.kind !== 'side') return
       const [a, b] = part.ends.map((e) => pts[e])
       pickSegments.push({ id: partId(p, k), kind: 'side', from: a, to: b, name: `Side ${part.ends.map((e) => names[e] || 'ABCDEF'[e]).join('')}` })
-      const mid = mul(add(a, b), 0.5)
-      const t = unit(sub(b, a))
-      let nrm = perp(t)
-      if (part.tri === null) {
-        if (nrm[1] > 0) nrm = mul(nrm, -1) // a shared side's label goes above it
-      } else if (dot(nrm, sub(middles[part.tri], mid)) > 0) nrm = mul(nrm, -1)
+      const { mid, t, nrm, box, at } = sideSpot(p, k, part)
       // Every arrow points rightward on the page (or down, on an upright side), so arrows on
       // parallel sides point the same way; ticks sit before them, so both sides read alike.
       const way = t[0] > 1e-9 || (Math.abs(t[0]) <= 1e-9 && t[1] > 0) ? t : mul(t, -1)
@@ -286,8 +332,14 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
         const back = add(c, mul(way, -ARROW))
         arrows.push([add(back, mul(nrm, ARROW_W)), tip, add(back, mul(nrm, -ARROW_W))])
       }
-      const box = content(p, k, part)
-      if (box) place(partId(p, k), box, add(mid, mul(nrm, (count || arrowCount ? TICK + 6 : 6) + reach(box, nrm))), t, nrm, 0.3 * len(sub(b, a)))
+      if (!box) return
+      // Slid along the side to clear the labels already placed, or failing that a little further out.
+      const slide = 0.3 * len(sub(b, a))
+      const spots = [0, 4, 8, 12, 16, 20, 24, 28].flatMap((out) => {
+        const c = add(at, mul(nrm, out))
+        return [c, ...Array.from({ length: Math.floor(slide / 8) }, (_, j) => [add(c, mul(t, (j + 1) * 8)), add(c, mul(t, -(j + 1) * 8))]).flat()]
+      })
+      place(partId(p, k), box, spots.find((c) => !overlaps(box, c) && !onSide(box, c)) ?? spots.find((c) => !overlaps(box, c)) ?? at, t, nrm)
     })
   }
 
@@ -322,7 +374,14 @@ function layoutPair(s: Settings, read: PairRead & { pair: PairGeometry }, grow: 
           }),
       ),
     )
-    const spot = spots.find((sp) => !overlaps(box, sp.at))
+    // Anywhere else around the point, nearest first, when those are all taken.
+    for (let extra = 0; extra <= 24; extra += 4)
+      for (const g of ranked)
+        for (let f = 0.1; f < 0.95; f += 0.1) {
+          const out = g.toward(f)
+          spots.push({ out, at: add(pts[v], mul(out, 7 + extra + reach(box, out))) })
+        }
+    const spot = spots.find((sp) => !overlaps(box, sp.at) && !onSide(box, sp.at)) ?? spots.find((sp) => !overlaps(box, sp.at))
     if (!spot) squeezed = true // drawn bigger, it'll find room (see buildPairFigure)
     const { out, at } = spot ?? spots[0]
     place(`v${'abcdef'[v]}`, box, at, out, perp(out))
