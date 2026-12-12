@@ -171,7 +171,8 @@ and `docs/adr/` for decisions.
   twice for a loop; joined twice, the edges bow apart), and give each edge a
   weight, one direction (an arrowhead at its end), a dash or a highlight in the
   sidebar, which also lists degrees. Names and weights are placed in clear
-  space. It starts from one of four examples or a blank board, keeps the
+  space, a name kept clear of a busy vertex's loops and edges. It starts from
+  one of six examples (the seven bridges among them) or a blank board, keeps the
   network in the browser (none of it in the address) and has no example pages.
 - `/protractor` **Protractor Generator**: an angle in whole degrees with a 180°
   protractor over it (two scales or one, marked every 1°, 5° or 10°), its first

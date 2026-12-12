@@ -6,13 +6,16 @@
 // An edge is straight, unless two vertices are joined by several edges: then
 // they bow apart as gentle arcs, symmetric about the straight line (the middle
 // one straight when there's an odd number). A loop is a small round loop off
-// its vertex, pointing into the widest gap between the vertex's other edges.
+// its vertex, pointing into the widest gap between the vertex's other edges;
+// several loops at a vertex spread over its gaps, sharing a wide one evenly,
+// and a loop in a tight gap is drawn narrower so it keeps off its neighbors.
 //
 // Labels are placed one at a time, each trying a few spots and taking the
 // first that is clear of everything already drawn:
 //   - a vertex's name goes round the vertex, in the widest gap between its
-//     edges (above it when it has none), and a little further out when a
-//     busy vertex leaves no room beside its dot;
+//     edges and loops (above it when it has none), with a little room
+//     between it and any line, stepping further out when a busy vertex
+//     leaves no such room beside its dot;
 //   - an edge's weight goes beside the edge, just clear of the line, at its
 //     middle if that's clear, else a little along it, on the outside of an
 //     arc, or for a straight edge the side away from the middle of the
@@ -39,6 +42,9 @@ export const ARC_GAP = 40
 /** A loop's size: how far its control points reach, and how wide it opens. */
 const LOOP_REACH = 80
 const LOOP_OPEN = (50 * Math.PI) / 180
+/** How narrow a loop may get to fit between a busy vertex's edges, and the room it keeps from them. */
+const LOOP_OPEN_MIN = (25 * Math.PI) / 180
+const LOOP_MARGIN = (10 * Math.PI) / 180
 /** White space round the figure when it's copied or downloaded. */
 const EDGE = 8
 
@@ -99,8 +105,23 @@ export function segmentHitsRect(p: Vec, q: Vec, r: Rect): boolean {
 
 const rectsMeet = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
 const grow = (r: Rect, by: number): Rect => ({ x0: r.x0 - by, y0: r.y0 - by, x1: r.x1 + by, y1: r.y1 + by })
-const circleHitsRect = (c: Vec, radius: number, r: Rect) =>
-  Math.hypot(c[0] - Math.max(r.x0, Math.min(c[0], r.x1)), c[1] - Math.max(r.y0, Math.min(c[1], r.y1))) < radius
+
+/** How far a point is from a rectangle (0 inside it). */
+const pointToRect = (c: Vec, r: Rect) =>
+  Math.hypot(c[0] - Math.max(r.x0, Math.min(c[0], r.x1)), c[1] - Math.max(r.y0, Math.min(c[1], r.y1)))
+/** How far a point is from segment pq. */
+function segmentToPoint(p: Vec, q: Vec, c: Vec): number {
+  const d = sub(q, p)
+  const l2 = dot(d, d)
+  const t = l2 > 0 ? Math.max(0, Math.min(1, dot(sub(c, p), d) / l2)) : 0
+  return len(sub(c, add(p, mul(d, t))))
+}
+/** How far segment pq is from a rectangle (0 when it touches it). */
+export function segmentToRect(p: Vec, q: Vec, r: Rect): number {
+  if (segmentHitsRect(p, q, r)) return 0
+  const corners: Vec[] = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]
+  return Math.min(pointToRect(p, r), pointToRect(q, r), ...corners.map((c) => segmentToPoint(p, q, c)))
+}
 
 /** A label's box centered on c. */
 function rectAt(box: MathBox, c: Vec): Rect {
@@ -208,27 +229,53 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
   }
   /** Where each loop points, out from its vertex. */
   const loopDirs = new Map<string, Vec>()
-  const DIRS32: Vec[] = Array.from({ length: 32 }, (_, k) => turn([0, -1], (k * Math.PI) / 16))
-  for (const e of n.edges) {
-    if (e.a !== e.b) continue
-    const p = at.get(e.a)!
-    const out = leaving.get(e.a)!.filter((d) => len(d) > 0)
-    let best: { d: Vec; cost: number } | null = null
-    for (const [k, d] of DIRS32.entries()) {
-      const clear = out.length ? Math.min(...out.map((o) => angleBetween(d, o))) : Math.PI
-      const far = add(p, mul(d, LOOP_REACH * 0.8))
-      const offBoard = far[0] < 0 || far[1] < 0 || far[0] > BOARD.w || far[1] > BOARD.h
-      const cost = -clear * 20 + (offBoard ? 30 : 0) + k * 0.01
-      if (!best || cost < best.cost) best = { d, cost }
+  for (const v of n.vertices) {
+    const loops = n.edges.filter((e) => e.a === v.id && e.b === v.id)
+    if (!loops.length) continue
+    const p = at.get(v.id)!
+    // The gaps between its other edges, as a start angle and a width (clockwise on the page);
+    // with no other edges, one gap all the way round, starting straight up.
+    const angles = leaving.get(v.id)!.filter((d) => len(d) > 0).map((d) => Math.atan2(d[1], d[0])).sort((x, y) => x - y)
+    const gaps = angles.length
+      ? angles.map((t, i) => ({ start: t, width: i + 1 < angles.length ? angles[i + 1] - t : angles[0] + 2 * Math.PI - t, loops: 0 }))
+      : [{ start: -Math.PI / 2, width: 2 * Math.PI, loops: 0 }]
+    const around = !angles.length
+    /** Where the k-th of c loops in a gap points. */
+    const slot = (g: (typeof gaps)[number], k: number, c: number) =>
+      g.start + (around ? (k * g.width) / c : ((k + 0.5) * g.width) / c)
+    const dirAt = (t: number): Vec => [Math.cos(t), Math.sin(t)]
+    const offBoard = (t: number) => {
+      const far = add(p, mul(dirAt(t), LOOP_REACH * 0.8))
+      return far[0] < 0 || far[1] < 0 || far[0] > BOARD.w || far[1] > BOARD.h
     }
-    const d = best!.d
-    loopDirs.set(e.id, d)
-    // Out on the left of d and back on its right, so 'forward' runs clockwise on the page.
-    const [l, r] = [turn(d, -LOOP_OPEN), turn(d, LOOP_OPEN)]
-    curves.set(e.id, e.direction === 'back'
-      ? [p, add(p, mul(r, LOOP_REACH)), add(p, mul(l, LOOP_REACH)), p]
-      : [p, add(p, mul(l, LOOP_REACH)), add(p, mul(r, LOOP_REACH)), p])
-    leaving.get(e.a)!.push(l, r, d)
+    // Each loop in turn goes to the gap that leaves it the most room, sharing it evenly with any loops already there.
+    for (let k = 0; k < loops.length; k++) {
+      let best = gaps[0]
+      let bestScore = -Infinity
+      for (const g of gaps) {
+        const c = g.loops + 1
+        const off = Array.from({ length: c }, (_, i) => slot(g, i, c)).some(offBoard)
+        const score = g.width / c - (off ? 0.5 : 0)
+        if (score > bestScore + 1e-9) [best, bestScore] = [g, score]
+      }
+      best.loops++
+    }
+    let next = 0
+    for (const g of gaps) {
+      // Narrower when sharing a tight gap, so it keeps off the edges and loops beside it.
+      const open = Math.max(LOOP_OPEN_MIN, Math.min(LOOP_OPEN, g.width / g.loops / 2 - LOOP_MARGIN))
+      for (let i = 0; i < g.loops; i++) {
+        const e = loops[next++]
+        const d = dirAt(slot(g, i, g.loops))
+        loopDirs.set(e.id, d)
+        // Out on the left of d and back on its right, so 'forward' runs clockwise on the page.
+        const [l, r] = [turn(d, -open), turn(d, open)]
+        curves.set(e.id, e.direction === 'back'
+          ? [p, add(p, mul(r, LOOP_REACH)), add(p, mul(l, LOOP_REACH)), p]
+          : [p, add(p, mul(l, LOOP_REACH)), add(p, mul(r, LOOP_REACH)), p])
+        leaving.get(v.id)!.push(l, r, d)
+      }
+    }
   }
 
   const edges: DrawnEdge[] = []
@@ -268,12 +315,14 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     return odd
   }
   const placed: Rect[] = []
-  const hits = (r: Rect) => {
+  const everything = { lines, dots: n.vertices.map((v): Vec => [v.x, v.y]) }
+  /** How many things a label's box would cover; near lists only what's close, to save time. */
+  const hits = (r: Rect, near: typeof everything = everything) => {
     let k = 0
     const mid: Vec = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2]
     for (const poly of loopShapes) if (inside(mid, poly)) k++
-    for (const l of lines) if (segmentHitsRect(l.p, l.q, grow(r, l.half + 1))) k++
-    for (const v of n.vertices) if (circleHitsRect([v.x, v.y], DOT_R + 2, r)) k++
+    for (const l of near.lines) if (segmentHitsRect(l.p, l.q, grow(r, l.half + 1))) k++
+    for (const v of near.dots) if (pointToRect(v, r) < DOT_R + 2) k++
     for (const p of placed) if (rectsMeet(grow(r, 1), p)) k++
     return k
   }
@@ -285,26 +334,46 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     labels.push({ key, of, box, x: c[0] - box.w / 2, y: rect.y0 + box.asc, rect })
   }
 
-  // Names, round their vertices.
-  const DIRS: Vec[] = Array.from({ length: 16 }, (_, k) => {
-    const t = -Math.PI / 2 + (k * Math.PI) / 8
+  // Names, round their vertices: in clear space with a little room to spare,
+  // as close to the dot as that allows, in the widest gap between its edges.
+  const DIRS: Vec[] = Array.from({ length: 32 }, (_, k) => {
+    const t = -Math.PI / 2 + (k * Math.PI) / 16
     return [Math.cos(t), Math.sin(t)]
   })
+  /** How much room a name wants between it and any line or other dot. */
+  const want = fs * 0.4
   for (const v of n.vertices) {
     const box = layoutMath(v.name.trim(), fs, { upright: true })
     if (!box) continue
     const p: Vec = [v.x, v.y]
     const out = leaving.get(v.id)!.filter((d) => len(d) > 0)
-    let best: { c: Vec; cost: number } | null = null
-    // Right beside the dot if there's room anywhere; a little further out where a busy vertex leaves none.
-    for (const further of [0, 0.5, 1]) {
+    // Only what's near this vertex can crowd its name.
+    const near = LOOP_REACH + 3 * fs + box.w
+    const close = (q: Vec) => Math.abs(q[0] - p[0]) < near && Math.abs(q[1] - p[1]) < near
+    const nearLines = lines.filter((l) => close(l.p) || close(l.q) || segmentToPoint(l.p, l.q, p) < near)
+    const otherDots = n.vertices.filter((u) => u.id !== v.id && close([u.x, u.y])).map((u): Vec => [u.x, u.y])
+    const nearby = { lines: nearLines, dots: [p, ...otherDots] }
+    /** The gap between a spot for the name and the nearest line or other dot (0 when touching). */
+    const room = (r: Rect) => {
+      let m = want
+      for (const l of nearLines) m = Math.min(m, segmentToRect(l.p, l.q, r) - l.half)
+      for (const u of otherDots) m = Math.min(m, pointToRect(u, r) - DOT_R)
+      return Math.max(0, m)
+    }
+    let best: { c: Vec; cost: number; ok: boolean } | null = null
+    // Right beside the dot when there's room; further out, step by step, when a busy vertex leaves none.
+    for (const further of [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3]) {
       for (const [k, d] of DIRS.entries()) {
         const c = add(p, mul(d, DOT_R + gap + reach(box, d) + further * fs))
+        const r = rectAt(box, c)
         // The smallest angle to any of its edges: the bigger, the clearer.
         const clear = out.length ? Math.min(...out.map((e) => angleBetween(d, e))) : Math.PI
-        const cost = hits(rectAt(box, c)) * 1000 - clear * 20 + k * 0.05 + further * 100
-        if (!best || cost < best.cost) best = { c, cost }
+        const [covers, crowded] = [hits(r, nearby), (want - room(r)) / want]
+        const cost = covers * 1000 + crowded * 150 - clear * 20 + k * 0.02 + further * 40
+        if (!best || cost < best.cost) best = { c, cost, ok: covers === 0 && crowded === 0 }
       }
+      // A clear spot with room round it: no need to look further out.
+      if (best!.ok) break
     }
     keep(`v:${v.id}`, { kind: 'vertex', id: v.id }, box, best!.c)
   }

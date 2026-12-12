@@ -237,6 +237,24 @@ export const EXAMPLES: Example[] = [
       ['AB', 'BC', 'CD', 'DE', 'EA', 'AC'],
     ),
   },
+  {
+    id: 'bridges',
+    name: 'Seven bridges',
+    note: 'The Königsberg bridges: multiple edges, and no Euler trail',
+    network: written(
+      { A: [400, 90], B: [400, 300], C: [400, 510], D: [720, 300] },
+      ['AB', 'AB', 'BC', 'BC', 'AD', 'BD', 'CD'],
+    ),
+  },
+  {
+    id: 'loops',
+    name: 'Loops and multiple edges',
+    note: 'For counting degrees, where a loop counts 2',
+    network: written(
+      { A: [230, 300], B: [480, 130], C: [480, 470], D: [730, 300] },
+      ['AA', 'AB', 'AB', 'AC', 'BC', 'BD', 'CD', 'DD'],
+    ),
+  },
 ]
 
 /** A copy of an example to work on. */
