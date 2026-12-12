@@ -6,7 +6,7 @@
   // mirrored into the page address so a bookmark or shared link brings back
   // exactly this pair, and the server renders that same pair on first load.
   // When the measures stop making a pair, the last one that did stays on screen.
-  import { Copy, RotateCw, Tag, Triangle } from '@lucide/svelte'
+  import { RotateCw, Tag, Triangle } from '@lucide/svelte'
   import { tick } from 'svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
@@ -20,7 +20,7 @@
   import type { Part as PickPart } from '$lib/labeling/pick.js'
   import { ROUND_NAMES, UNITS, pretty, roundTo, type LabelMode } from '$lib/shapes/parts.js'
   import { MEASURE_OF, buildPairFigure, partId } from './layout.js'
-  import { FREE_NAMES, LAYOUTS, LAYOUT_NAMES, LAYOUT_NOTES, TRIANGLES, measureOf, slotsOf, type LayoutId, type Pair, type PairGeometry } from './pair.js'
+  import { FREE_NAMES, LAYOUTS, LAYOUT_NAMES, TRIANGLES, measureOf, slotsOf, type LayoutId, type Pair, type PairGeometry } from './pair.js'
   import PairFigure from './PairFigure.svelte'
   import {
     ARROW_PAIRS, DEFAULT_SETTINGS, MEASURES,
@@ -219,12 +219,15 @@
       return `${measureName(k)} = ${v}${k.startsWith('a') ? '°' : unitText}`
     })].join(' · '),
   )
-  const copySummary = $derived([clean.copyFlip ? 'flipped' : '', clean.copyTurn ? `turned ${clean.copyTurn}°` : ''].filter(Boolean).join(' · ') || 'slid')
+  const copySummary = $derived([clean.copyFlip ? 'flipped' : '', clean.copyTurn ? `turned ${clean.copyTurn}°` : ''].filter(Boolean).join(' and ') || 'slid')
   const labelsSummary = $derived(
     [clean.unit.trim() || 'no unit', `rounded to ${ROUND_NAMES[clean.round]}`, clean.note ? 'not drawn accurately' : '', clean.moved ? 'labels moved' : '']
       .filter(Boolean).join(' · '),
   )
-  const positionSummary = $derived([clean.flip ? 'flipped' : '', clean.rotate ? `turned ${clean.rotate}°` : ''].filter(Boolean).join(' · ') || 'as it stands')
+  const wholeSummary = $derived([clean.flip ? 'flipped' : '', clean.rotate ? `turned ${clean.rotate}°` : ''].filter(Boolean).join(' and '))
+  const positionSummary = $derived(
+    separate ? `second ${copySummary}${wholeSummary ? ` · whole figure ${wholeSummary}` : ''}` : wholeSummary ? `whole figure ${wholeSummary}` : 'as it stands',
+  )
 
   let svg = $state<SVGSVGElement>()
   const filename = 'congruent-triangles'
@@ -238,7 +241,7 @@
         <select value={clean.layout} onchange={chooseLayout}>
           {#each LAYOUTS as l}<option value={l}>{LAYOUT_NAMES[l]}</option>{/each}
         </select>
-        <span class="hint">{LAYOUT_NOTES[clean.layout]} <span class="statement">{statement}</span></span>
+        <span class="statement">{statement}</span>
       </label>
 
       <div class="field">
@@ -273,15 +276,13 @@
         <span>Show marks <span class="hint">Untick for a blank copy students mark themselves.</span></span>
       </label>
 
-      <p class="help on-figure">Click a side, an angle or a point on the figure to label it or change its marks. Marks on one side or angle go on its match too.</p>
+      <p class="help on-figure">Click a side, angle or point on the figure to label, mark or rename it.</p>
     </section>
   {/snippet}
 
   {#snippet settings()}
     <Section title="Triangle" icon={Triangle} summary={triangleSummary}>
-      <p class="hint note">
-        Give any three of {statement.split(' ≅ ')[0]}’s sides and angles; the second triangle is an exact copy. Type sqrt for √, / for a fraction.
-      </p>
+      <p class="hint note">Give any three of {statement.split(' ≅ ')[0]}’s sides and angles. The other triangle is an exact copy.</p>
       <h3 class="sub">Angles</h3>
       {#each MEASURES.slice(0, 3) as k}
         <div class="row" data-measure={k} {...lightUp(k)}>
@@ -310,31 +311,7 @@
       {/each}
       {#if fieldProblem}<p class="help problem">{fieldProblem}</p>
       {:else if read.problem}<p class="help problem">{read.problem}</p>{/if}
-
-      <h3 class="sub">Letters</h3>
-      <div class="letters">
-        {#each slotsOf(clean.layout) as i}
-          <input type="text" maxlength="4" aria-label="Letter at point {'ABCDEF'[i]}" placeholder={'ABCDEF'[i]} bind:value={s[`name${i + 1}` as 'name1']} />
-        {/each}
-      </div>
-      <p class="hint">Leave one blank for no letter there.</p>
     </Section>
-
-    {#if separate}
-      <Section title="Second triangle" icon={Copy} summary={copySummary}>
-        <label class="check">
-          <input type="checkbox" bind:checked={s.copyFlip} />
-          <span>Flip it <span class="hint">a mirror image, so matching parts swap sides</span></span>
-        </label>
-        <div class="field">
-          <label for="copy-turn">Turn it <span class="hint">{clean.copyTurn}°</span></label>
-          <div class="turn">
-            <input id="copy-turn" type="range" min="-180" max="180" step="1" bind:value={s.copyTurn} />
-            <button class="btn-ghost small" disabled={!clean.copyTurn} onclick={() => (s.copyTurn = 0)}>Straighten</button>
-          </div>
-        </div>
-      </Section>
-    {/if}
 
     <Section title="Labels" icon={Tag} summary={labelsSummary}>
       <div class="two">
@@ -361,21 +338,38 @@
           <input type="text" maxlength="12" placeholder="km" bind:value={s.unit} />
         </label>
       {/if}
-      <label class="check">
-        <input type="checkbox" bind:checked={s.square} />
-        <span>Right-angle squares <span class="hint">at 90° angles</span></span>
-      </label>
+      {#if right !== null && clean.marks}
+        <label class="check">
+          <input type="checkbox" bind:checked={s.square} />
+          <span>Right-angle squares <span class="hint">at 90° angles</span></span>
+        </label>
+      {/if}
       <label class="check">
         <input type="checkbox" bind:checked={s.note} />
         <span>“Not drawn accurately” <span class="hint">written under the figure</span></span>
       </label>
       <div class="reset-row">
-        <p class="hint">Drag any label on the figure to move it, or click it to change it.</p>
-        <button class="btn-ghost small" disabled={!clean.moved} onclick={() => (s.moved = '')}>Reset label positions</button>
+        <p class="hint">Drag a label on the figure to move it.</p>
+        {#if clean.moved}<button class="btn-ghost small" onclick={() => (s.moved = '')}>Reset label positions</button>{/if}
       </div>
     </Section>
 
-    <Section title="Position" icon={RotateCw} summary={positionSummary}>
+    <Section title="Flip and turn" icon={RotateCw} summary={positionSummary}>
+      {#if separate}
+        <h3 class="sub">Second triangle</h3>
+        <label class="check">
+          <input type="checkbox" bind:checked={s.copyFlip} />
+          <span>Flip it <span class="hint">a mirror image, so matching parts swap sides</span></span>
+        </label>
+        <div class="field">
+          <label for="copy-turn">Turn it <span class="hint">{clean.copyTurn}°</span></label>
+          <div class="turn">
+            <input id="copy-turn" type="range" min="-180" max="180" step="1" bind:value={s.copyTurn} />
+            <button class="btn-ghost small" disabled={!clean.copyTurn} onclick={() => (s.copyTurn = 0)}>Straighten</button>
+          </div>
+        </div>
+        <h3 class="sub">Whole figure</h3>
+      {/if}
       <label class="check">
         <input type="checkbox" bind:checked={s.flip} />
         <span>Flip <span class="hint">mirror the whole figure left to right</span></span>
@@ -496,8 +490,6 @@
   .fixed { flex: 1; font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; padding-left: 0.6rem; color: var(--muted); }
   .suffix { width: 1.6rem; flex: none; font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; color: var(--muted); }
   .suffix.unit { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .letters { display: flex; gap: 0.35rem; margin-bottom: 0.3rem; }
-  .letters input { width: 2.6rem; text-align: center; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.05rem; padding-left: 0.2rem; padding-right: 0.2rem; }
 
   .help { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
   .help.problem { color: var(--red); font-weight: 600; }

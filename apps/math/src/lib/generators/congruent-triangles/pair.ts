@@ -29,17 +29,6 @@ export const LAYOUT_NAMES: Record<LayoutId, string> = {
   right: 'Right triangles, for HL',
 }
 
-/** What each layout looks like, for the settings panel. */
-export const LAYOUT_NOTES: Record<LayoutId, string> = {
-  separate: 'Two triangles side by side, the second a slid, flipped or turned copy of the first.',
-  shared: 'A kite: two triangles on either side of a side they share.',
-  vertical: 'Two triangles meeting at a point where two segments cross.',
-  parallel: 'Two triangles between parallel segments, joined where the segments between them cross.',
-  parallelogram: 'A parallelogram cut into two triangles by a diagonal.',
-  overlap: 'Two triangles with the same corner, each lying across the other.',
-  right: 'Two right triangles side by side, the second turned.',
-}
-
 /** The pairs of matching parts: three sides and three angles, and for overlapping triangles the outer pieces of the long sides. */
 export const SIDE_PAIRS = ['S12', 'S23', 'S31'] as const
 export const ANGLE_PAIRS = ['A1', 'A2', 'A3'] as const
