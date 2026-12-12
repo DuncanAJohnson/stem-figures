@@ -357,6 +357,61 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('congruent-triangles', [
+    {
+      slug: 'sas-congruent-triangles-one-flipped',
+      title: 'SAS congruent triangles, one a mirror image',
+      alt: 'Two separate triangles, ABC and DEF, the second a mirror image of the first, with one tick on AB and DE, two ticks on CA and FD, and one arc at angles A and D',
+      caption:
+        'Two separate congruent triangles, ABC and DEF, where DEF is a mirror image of ABC. Sides AB and DE have one tick, sides CA and FD have two ticks, and the angles between them, ∠A and ∠D, have one arc each. Students name the shortcut (SAS) and write the congruence statement, matching parts by their marks rather than by where they sit.',
+      settings: {},
+    },
+    {
+      slug: 'kite-with-a-shared-side-sss',
+      title: 'Kite split by a shared side, for SSS and the reflexive property',
+      alt: 'A kite ABCD with diagonal AC drawn, making triangles ABC and ADC; AB and AD have one tick, CB and CD have two ticks, and AC is unmarked',
+      caption:
+        'A kite ABCD cut by its diagonal AC into triangles ABC and ADC. AB and AD are marked with one tick, BC and DC with two ticks, and the shared side AC is left unmarked so students give it by the reflexive property and prove the triangles congruent by SSS.',
+      settings: { layout: 'shared', a1: '', s12: '5', s23: '6', s31: '9', shortcut: 'SSS', copyFlip: false },
+    },
+    {
+      slug: 'vertical-angles-bowtie-sas',
+      title: 'Bowtie triangles at vertical angles, for SAS',
+      alt: 'Triangles ABC and EDC meeting at C, where segments AE and BD cross; AC and EC have two ticks, BC and DC one tick, and the vertical angles at C one arc each',
+      caption:
+        'Two triangles, ABC and EDC, meeting at C where segments AE and BD cross, so C is the midpoint of both: AC and EC have two ticks and BC and DC one tick. The vertical angles at C are marked with one arc each. Students prove the triangles congruent by SAS.',
+      settings: { layout: 'vertical', a1: '', s12: '', a3: '55', s23: '5', s31: '6', copyFlip: false, free: true },
+    },
+    {
+      slug: 'overlapping-triangles-sharing-an-angle',
+      title: 'Overlapping triangles sharing an angle',
+      alt: 'Triangles ABD and ACE overlapping, with E on AB and D on AC; AE and AD have two ticks, EB and DC one tick, and the shared angle A one arc',
+      caption:
+        'Two overlapping triangles, ABD and ACE, sharing the angle at A, with E on AB and D on AC, and BD and CE crossing. AE and AD have two ticks and EB and DC one tick, so AB and AC are equal too, and the shared angle A has an arc. Students prove the triangles congruent by SAS.',
+      settings: { layout: 'overlap', a1: '40', s12: '9', s31: '5', copyFlip: false, free: true },
+    },
+    {
+      slug: 'hl-right-triangles-one-turned',
+      title: 'Right triangles for HL (hypotenuse-leg), one turned',
+      alt: 'Right triangles ABC and DEF with right-angle squares at C and F, the second turned a quarter turn; legs BC and EF have one tick and hypotenuses AB and DE two ticks',
+      caption:
+        'Two right triangles, ABC and DEF, with right-angle squares at C and F, the second turned a quarter turn so the right angles sit in different corners. The legs BC and EF have one tick and the hypotenuses AB and DE two ticks. Students prove the triangles congruent by HL.',
+      settings: { layout: 'right', a1: '', a3: '90', s12: '10', s31: '6', shortcut: 'HL', copyFlip: false, copyTurn: 90 },
+    },
+    {
+      slug: 'cpctc-solve-for-x-with-matching-sides',
+      title: 'CPCTC: solve for x from matching sides',
+      alt: 'Triangles ABC and DEF, the second turned upside down, marked for SAS, with AB labeled 2x + 4, DE labeled 3x − 1, CA and FD labeled 10 and angles A and D labeled 50°',
+      caption:
+        'Two congruent triangles, ABC and DEF, the second turned upside down, marked for SAS. The matching sides AB and DE are labeled 2x + 4 and 3x − 1; CA and FD are both 10 and ∠A and ∠D are both 50°. Students set the matching sides equal to find x.',
+      settings: {
+        s12: '14', s31: '10', copyFlip: false, copyTurn: 180,
+        S12Label1: 'text', S12Text1: '2x+4', S12Label2: 'text', S12Text2: '3x-1',
+        S31Label1: 'measure', S31Label2: 'measure', A1Label1: 'measure', A1Label2: 'measure',
+      },
+    },
+  ]),
+
   ...examplesOf('rectangle', [
     {
       slug: 'rectangle-12-cm-by-5-cm-area-and-perimeter',

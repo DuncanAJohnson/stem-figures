@@ -15,6 +15,8 @@ import * as dotPlot from '$lib/generators/dot-plot/settings'
 import * as doubleLine from '$lib/generators/double-number-line/settings'
 import { circleAnswer } from '$lib/generators/circle/answer'
 import * as circle from '$lib/generators/circle/settings'
+import { pairAnswer } from '$lib/generators/congruent-triangles/answer'
+import * as congruent from '$lib/generators/congruent-triangles/settings'
 import { buildCumulative } from '$lib/generators/cumulative-frequency/layout'
 import * as cumulative from '$lib/generators/cumulative-frequency/settings'
 import { parseEquation, readEquations } from '$lib/generators/coordinate-grid/equations'
@@ -554,6 +556,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'number-line': { definition: definitionOf(numberLine), answer: numberLineAnswer },
   'double-number-line': { definition: definitionOf(doubleLine), answer: doubleLineAnswer },
   'triangle': { definition: definitionOf(triangle), answer: triangleAnswer },
+  'congruent-triangles': { definition: definitionOf(congruent), answer: (s) => ({ heading: 'Answer key', lines: pairAnswer(s) }) },
   'rectangle': { definition: definitionOf(rectangleFamily), answer: quadrilateralAnswer },
   'parallelogram': { definition: definitionOf(parallelogramFamily), answer: quadrilateralAnswer },
   'trapezoid': { definition: definitionOf(trapezoidFamily), answer: quadrilateralAnswer },

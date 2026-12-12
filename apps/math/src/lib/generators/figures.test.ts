@@ -59,6 +59,8 @@ import * as polygon from './regular-polygon/settings.js'
 import { family as trapezoid } from './trapezoid/family.js'
 import { buildTriangle } from './triangle/layout.js'
 import * as triangle from './triangle/settings.js'
+import { buildPairFigure } from './congruent-triangles/layout.js'
+import * as congruent from './congruent-triangles/settings.js'
 import { buildStemAndLeaf } from './stem-and-leaf/layout.js'
 import * as stem from './stem-and-leaf/settings.js'
 import { buildTree } from './tree-diagram/layout.js'
@@ -152,6 +154,21 @@ const TRIANGLE = [
   'AB=1&BC=1&CA=5',
   'A=abc',
   'A=20',
+]
+
+const CONGRUENT = [
+  '',
+  'copyFlip=0&copyTurn=180&S12Label1=text&S12Text1=2x%2B4&S12Label2=text&S12Text2=3x-1&S31Label1=measure&A1Label2=measure&note=1',
+  'layout=shared&a1=&s12=5&s23=6&s31=9&shortcut=SSS&copyFlip=0&free=1',
+  'layout=vertical&a1=&s12=&a3=55&s23=5&s31=6&copyFlip=0&free=1&A3Label1=measure',
+  'layout=parallel&a1=30&a2=100&s12=6&s31=&shortcut=ASA&S12Arrows=1&copyFlip=0&rotate=20',
+  'layout=parallelogram&a1=65&s12=8&s31=5&S12Arrows=1&S31Arrows=2&copyFlip=0&free=1&S23Label1=text&S23Text1=d',
+  'layout=overlap&a1=40&s12=9&s31=5&copyFlip=0&free=1&PLabel1=measure&PLabel2=measure&unit=cm',
+  'layout=right&a1=&a3=90&s12=10&s31=6&shortcut=HL&copyFlip=0&copyTurn=90&name4=P&name5=Q&name6=R',
+  'shortcut=custom&S23Marks=3&A2Marks=2&A3Marks=1&marks=0&labelSize=large&flip=1',
+  'a1=50&a2=60&a3=70&s12=&s31=&S12Label1=measure',
+  'layout=overlap&s12=4',
+  'a1=abc',
 ]
 
 const QUADRILATERALS = {
@@ -639,6 +656,15 @@ describe('triangle', () => {
     const read = triangle.readTriangle(s)
     const figure = read.triangle ? buildTriangle(s, read.triangle, read.given) : null
     expect({ query: triangle.settingsToQuery(s), read, figure }).toMatchSnapshot()
+  })
+})
+
+describe('congruent triangles', () => {
+  test.each(CONGRUENT)('%s', (q) => {
+    const s = congruent.settingsFromParams(params(q))
+    const read = congruent.readPair(s)
+    const figure = read.pair ? buildPairFigure(s, read as typeof read & { pair: NonNullable<typeof read.pair> }) : null
+    expect({ query: congruent.settingsToQuery(s), read, figure }).toMatchSnapshot()
   })
 })
 

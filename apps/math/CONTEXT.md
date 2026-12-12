@@ -314,6 +314,32 @@ _Avoid_: Shape (alone), polygon
 The second triangle two sides and a non-included angle can make (the ambiguous case). The generator draws the one whose unknown angle is acute unless the teacher switches to the other.
 _Avoid_: Second solution, alternate
 
+### Congruent triangles
+
+**Congruent pair**:
+A figure of two congruent triangles for congruence proofs and CPCTC, the second always an exact copy of the first, moved by a slide, flip or turn. Its generator is the Congruent Triangles Generator. Similar triangles, with a scale factor, are a different figure.
+_Avoid_: Triangle pair, two triangles, congruence diagram (fine as search words)
+
+**Layout** (of a congruent pair):
+How the two triangles sit together: separate (side by side, the copy slid, flipped or turned), sharing a side (a kite), meeting at vertical angles (a bowtie), between parallel segments (a Z), a parallelogram cut by a diagonal, overlapping with a shared angle, or two right triangles for HL. Each layout names its own points, A to F in order, and the congruence statement follows from them, such as △ABC ≅ △EDC for a bowtie.
+_Avoid_: Arrangement, configuration, type
+
+**Matching parts**:
+A side or angle of one triangle and the side or angle of the other that the congruence pairs it with: corresponding parts. Their congruence marks are set once and drawn on both, so they can't disagree; each part keeps its own label. One part can match itself when both triangles share it, like a kite's diagonal (the reflexive property) or overlapping triangles' shared angle. Overlapping triangles' long sides run through the other triangle's corner, so they're marked by their outer pieces instead.
+_Avoid_: Corresponding parts (fine in teaching), pair (alone)
+
+**Shortcut**:
+SSS, SAS, ASA, AAS or HL: the way of proving the triangles congruent that the marks show. Picking one puts ticks on the matching sides it uses and arcs on the matching angles, numbered one, two, three so each reads as its own; HL needs a right angle. Setting a mark by hand makes it Custom. SSA and AAA, which don't prove congruence, aren't offered.
+_Avoid_: Postulate, theorem, criterion, case (all fine in teaching)
+
+**Free part**:
+A part the figure gives without being told: a shared side or angle, vertical angles, or alternate interior angles between parallel segments. A shortcut uses free parts where it can, but they're left unmarked, for students to spot, unless the teacher asks to mark them.
+_Avoid_: Given (that's what the marks show), reflexive part
+
+**Blank copy**:
+The same pair with every congruence mark, square and arrow hidden, for students to mark the given information themselves. Letters and labels stay.
+_Avoid_: Unmarked version, student version
+
 ### Quadrilaterals
 
 **Quadrilateral**:

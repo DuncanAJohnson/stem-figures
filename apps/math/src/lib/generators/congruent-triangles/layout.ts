@@ -1,0 +1,249 @@
+// Lays out a congruent pair as plain pieces for PairFigure.svelte to draw:
+// the two triangles, their angle arcs and right-angle squares, congruence
+// ticks, parallel arrows, every label with the spot it sits at, and the "Not
+// drawn accurately" note. Marks and labels are sized and placed the way the
+// shapes' own layout does ($lib/shapes/layout.ts), so a pair looks like the
+// Triangle Generator's triangles.
+//
+// Labels the teacher drags keep their offset by part: "sax" is the first
+// triangle's side in pair S12 (a, b, c for S12, S23, S31 and p for the outer
+// pieces), "aay" the second triangle's angle in pair A1, "va" the name at
+// slot 0. A part both triangles share ends in x.
+
+import { LABEL_SCALE } from '$shared/labelSize'
+import { SHAPE_SIZES } from '$lib/shapes/layout.js'
+import { labelPlacer } from '$lib/shapes/placeLabels.js'
+import { roundTo } from '$lib/shapes/parts.js'
+import { add, cross, dot, len, mul, perp, r1, reach, sub, unit, type Vec } from '$lib/shapes/vec.js'
+import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
+import { measureOf, type Pair, type PairGeometry, type PairId, type Part } from './pair.js'
+import { ARROW_PAIRS, SLOTS, marksOf, type Measure, type PairRead, type Settings } from './settings.js'
+
+const { BASE_FS, BASE_NAME_FS, PAD, ARC, ARC_GAP, SQUARE, TICK, TICK_GAP, ARROW, ARROW_W, ARROW_GAP } = SHAPE_SIZES
+const FIT_W = 540 // two triangles side by side need more room across than one
+const FIT_H = 320
+const RIGHT = 1e-6
+const RAD = Math.PI / 180
+
+export const NOTE = 'Not drawn accurately'
+
+/** Each pair's letter in a label's part id. */
+const LETTER: Record<PairId, string> = { S12: 'a', S23: 'b', S31: 'c', P: 'p', A1: 'a', A2: 'b', A3: 'c' }
+/** The part id of a pair's part `k` (0 or 1), as dragged labels are kept. */
+export const partId = (pair: Pair, k: number) => `${pair.kind === 'side' ? 's' : 'a'}${LETTER[pair.id]}${pair.parts.length === 1 || k === 0 ? 'x' : 'y'}`
+
+/** The measure each pair stands for in the first triangle, when it's one of its three sides or angles. */
+export const MEASURE_OF: Partial<Record<PairId, Measure>> = { A1: 'a1', A2: 'a2', A3: 'a3', S12: 's12', S23: 's23', S31: 's31' }
+
+/** A congruent pair laid out for PairFigure.svelte to draw. */
+export type PairLayout = ReturnType<typeof buildPairFigure>
+
+/**
+ * @param s    clean settings
+ * @param read the settings read, with a pair (the last good one, while the measures make none)
+ */
+export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeometry }) {
+  const { pair, sized } = read
+  const FS = BASE_FS * LABEL_SCALE[s.labelSize]
+  const NAME_FS = BASE_NAME_FS * LABEL_SCALE[s.labelSize]
+  const names = SLOTS.map((i) => s[`name${i}` as const].trim()) // a blank name shows no letter
+  const marks = marksOf(s, read.shape)
+  const slots = [...new Set(pair.tris.flat())]
+
+  // Flipped and turned, then in SVG's y-down coordinates, scaled to fit.
+  const turn = s.rotate * RAD
+  const turned = ([x, y]: Vec): Vec => {
+    if (s.flip) x = -x
+    return [x * Math.cos(turn) - y * Math.sin(turn), -(x * Math.sin(turn) + y * Math.cos(turn))]
+  }
+  const raw: Vec[] = pair.points.map((p) => (p ? turned(p) : [0, 0]))
+  const xs = slots.map((i) => raw[i][0])
+  const ys = slots.map((i) => raw[i][1])
+  const scale = Math.min(FIT_W / (Math.max(...xs) - Math.min(...xs) || 1), FIT_H / (Math.max(...ys) - Math.min(...ys) || 1))
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)]
+  const pts: Vec[] = raw.map(([x, y]) => [(x - x0) * scale, (y - y0) * scale])
+  const middles = pair.tris.map((t) => mul(t.reduce<Vec>((m, i) => add(m, pts[i]), [0, 0]), 1 / 3))
+
+  // Every drawn side, for the rays at each point.
+  const segments = pair.tris.flatMap((t) => t.map((i, k) => [i, t[(k + 1) % 3]] as [number, number]))
+  /** The directions out of a point along the drawn sides, with how far each runs to the next point. */
+  function raysAt(p: number) {
+    const out: { dir: Vec; reach: number }[] = []
+    const addRay = (to: Vec) => {
+      const v = sub(to, pts[p])
+      const dir = unit(v)
+      const ray = out.find((r) => len(sub(r.dir, dir)) < 1e-6)
+      if (ray) ray.reach = Math.min(ray.reach, len(v))
+      else out.push({ dir, reach: len(v) })
+    }
+    for (const [a, b] of segments) {
+      if (a === p || b === p) addRay(pts[a === p ? b : a])
+      else {
+        // A side running through the point, like a long side of overlapping triangles.
+        const [pa, pb] = [pts[a], pts[b]]
+        const d = sub(pb, pa)
+        const t = dot(sub(pts[p], pa), d) / dot(d, d)
+        if (t > 1e-6 && t < 1 - 1e-6 && Math.abs(cross(unit(d), sub(pts[p], pa))) < 1e-6) {
+          addRay(pa)
+          addRay(pb)
+        }
+      }
+    }
+    // Other points on a ray end it sooner.
+    for (const q of slots) {
+      if (q === p) continue
+      const v = sub(pts[q], pts[p])
+      const ray = out.find((r) => len(sub(r.dir, unit(v))) < 1e-6)
+      if (ray) ray.reach = Math.min(ray.reach, len(v))
+    }
+    return out
+  }
+
+  const { labels, place } = labelPlacer(s.moved)
+  const rounded = (v: number) => roundTo(v, s.round)
+  const unitText = s.unit.trim() ? ` ${s.unit.trim()}` : ''
+  /** What's written at a part, as math, or null for nothing. */
+  function content(p: Pair, k: number, part: Part) {
+    const t = (k + 1) as 1 | 2
+    const measure = MEASURE_OF[p.id]
+    const typed = measure ? s[measure].trim() : ''
+    let mode = s[`${p.id}Label${t}`]
+    if (mode === 'auto') mode = typed ? 'measure' : 'none'
+    if (mode === 'text') return layoutMath(s[`${p.id}Text${t}`], FS)
+    if (mode !== 'measure') return null
+    if (part.kind === 'angle') return layoutMath(typed || rounded(measureOf(pair.points, part)), FS, { suffix: '°' })
+    if (!sized) return null
+    return layoutMath(typed || rounded(measureOf(pair.points, part)), FS, { suffix: unitText })
+  }
+
+  // Angles: an arc (or congruence arcs) when labeled or marked, a square at a right angle.
+  const arcs: string[] = []
+  const squares: [Vec, Vec, Vec][] = []
+  /** The angles with an arc, square or label, by point, as their two rays: a vertex name stays out of them. */
+  const taken: Record<number, [Vec, Vec][]> = {}
+  for (const p of pair.pairs.filter((q) => q.kind === 'angle')) {
+    p.parts.forEach((part, k) => {
+      if (part.kind !== 'angle') return
+      const v = part.at
+      const rays = raysAt(v)
+      const [u1, u2] = part.rays.map((r) => unit(sub(pts[r], pts[v])))
+      const room = 0.4 * Math.min(...[u1, u2].map((u) => rays.find((r) => len(sub(r.dir, u)) < 1e-6)?.reach ?? Infinity))
+      const box = content(p, k, part)
+      const count = s.marks ? marks[p.id] : 0
+      const size = measureOf(pair.points, part)
+      let outer = 0
+      if (s.marks && s.square && Math.abs(size - 90) < RIGHT) {
+        const q = Math.min(SQUARE, room)
+        squares.push([add(pts[v], mul(u1, q)), add(pts[v], add(mul(u1, q), mul(u2, q))), add(pts[v], mul(u2, q))])
+        outer = q * Math.SQRT2
+      } else if (box || count) {
+        const r0 = Math.min(ARC, room)
+        const sweep = cross(u1, u2) > 0 ? 1 : 0
+        for (let i = 0; i < Math.max(1, count); i++) {
+          const r = r0 + i * ARC_GAP
+          const [a, b] = [add(pts[v], mul(u1, r)), add(pts[v], mul(u2, r))]
+          arcs.push(`M${r1(a[0])},${r1(a[1])} A${r1(r)},${r1(r)} 0 0 ${sweep} ${r1(b[0])},${r1(b[1])}`)
+        }
+        outer = r0 + (Math.max(1, count) - 1) * ARC_GAP
+      } else return
+      ;(taken[v] ??= []).push([u1, u2])
+      if (!box) return
+      const mid = unit(add(u1, u2))
+      // Far enough in to clear the arc, and to fit between the angle's two sides.
+      const half = Math.sin((size * RAD) / 2)
+      const toSide = Math.max(...[u1, u2].map((u) => (reach(box, perp(u)) + 3) / half))
+      const d = Math.max(outer + 5 + reach(box, mid), toSide)
+      place(partId(p, k), box, add(pts[v], mul(mid, d)), mid, perp(mid))
+    })
+  }
+
+  // Sides: congruence ticks and parallel arrows across the middle, the label just outside its triangle.
+  const ticks: [Vec, Vec][] = []
+  const arrows: [Vec, Vec, Vec][] = []
+  for (const p of pair.pairs.filter((q) => q.kind === 'side')) {
+    const count = s.marks ? marks[p.id] : 0
+    const arrowCount = s.marks && p.parallel && ARROW_PAIRS.includes(p.id as never) ? s[`${p.id as 'S12'}Arrows`] : 0
+    p.parts.forEach((part, k) => {
+      if (part.kind !== 'side') return
+      const [a, b] = part.ends.map((e) => pts[e])
+      const mid = mul(add(a, b), 0.5)
+      const t = unit(sub(b, a))
+      let nrm = perp(t)
+      if (part.tri === null) {
+        if (nrm[1] > 0) nrm = mul(nrm, -1) // a shared side's label goes above it
+      } else if (dot(nrm, sub(middles[part.tri], mid)) > 0) nrm = mul(nrm, -1)
+      // Every arrow points rightward on the page (or down, on an upright side), so arrows on
+      // parallel sides point the same way; ticks sit before them, so both sides read alike.
+      const way = t[0] > 1e-9 || (Math.abs(t[0]) <= 1e-9 && t[1] > 0) ? t : mul(t, -1)
+      const both = count && arrowCount
+      const tickMid = both ? add(mid, mul(way, -(count * TICK_GAP) / 2 - 4)) : mid
+      const arrowMid = both ? add(mid, mul(way, (arrowCount * ARROW_GAP) / 2 + 4)) : mid
+      for (let i = 0; i < count; i++) {
+        const c = add(tickMid, mul(t, (i - (count - 1) / 2) * TICK_GAP))
+        ticks.push([add(c, mul(nrm, TICK)), add(c, mul(nrm, -TICK))])
+      }
+      for (let i = 0; i < arrowCount; i++) {
+        const c = add(arrowMid, mul(way, (i - (arrowCount - 1) / 2) * ARROW_GAP))
+        const tip = add(c, mul(way, ARROW))
+        const back = add(c, mul(way, -ARROW))
+        arrows.push([add(back, mul(nrm, ARROW_W)), tip, add(back, mul(nrm, -ARROW_W))])
+      }
+      const box = content(p, k, part)
+      if (box) place(partId(p, k), box, add(mid, mul(nrm, (count || arrowCount ? TICK + 6 : 6) + reach(box, nrm))), t, nrm, 0.3 * len(sub(b, a)))
+    })
+  }
+
+  // Vertex names: in the widest gap between the sides at each point, keeping
+  // out of angles with an arc or a label when there's room elsewhere.
+  for (const v of slots) {
+    const name = names[v]
+    const box: MathBox | null = name ? layoutMath(name, NAME_FS, { upright: false }) : null
+    if (!box) continue
+    const angleOf = (u: Vec) => Math.atan2(u[1], u[0])
+    const dirs = raysAt(v).map((r) => r.dir).sort((u, w) => angleOf(u) - angleOf(w))
+    const gaps = dirs.map((u, i) => {
+      const w = dirs[(i + 1) % dirs.length]
+      const gap = (angleOf(w) - angleOf(u) + 2 * Math.PI) % (2 * Math.PI) || 2 * Math.PI
+      const at = angleOf(u) + gap / 2
+      const middle: Vec = [Math.cos(at), Math.sin(at)]
+      const near = (a: Vec, b: Vec) => len(sub(a, b)) < 1e-6
+      const busy = (taken[v] ?? []).some(([a, b]) => (near(a, u) && near(b, w)) || (near(a, w) && near(b, u)))
+      return { gap, middle, busy }
+    })
+    const free = gaps.filter((g) => !g.busy)
+    const best = (free.length ? free : gaps).reduce((a, b) => (b.gap > a.gap + 1e-9 ? b : a))
+    const out = best.middle
+    place(`v${'abcdef'[v]}`, box, add(pts[v], mul(out, 7 + reach(box, out))), out, perp(out))
+  }
+
+  // The frame holds both triangles and every label, with the note under them.
+  const points: Vec[] = slots.map((i) => pts[i])
+  for (const l of labels) points.push([l.cx - l.box.w / 2, l.y - l.box.asc], [l.cx + l.box.w / 2, l.y + l.box.desc])
+  let minX = Math.min(...points.map((p) => p[0])) - PAD
+  const minY = Math.min(...points.map((p) => p[1])) - PAD
+  const maxX = Math.max(...points.map((p) => p[0])) + PAD
+  let maxY = Math.max(...points.map((p) => p[1])) + PAD
+  let note: { x: number; y: number; size: number; text: string } | null = null
+  if (s.note) {
+    const size = FS * 0.8
+    const width = NOTE.length * size * 0.44 // Times, roughly
+    note = { x: r1(maxX - PAD), y: r1(maxY + size * 0.4), size: r1(size), text: NOTE }
+    minX = Math.min(minX, maxX - PAD - width - PAD)
+    maxY += size * 1.1
+  }
+
+  return {
+    frame: { x: r1(minX), y: r1(minY), w: r1(maxX - minX), h: r1(maxY - minY) },
+    triangles: pair.tris.map((t) => t.map((i) => pts[i])),
+    arcs,
+    squares,
+    ticks,
+    arrows,
+    labels,
+    note,
+    /** Whether any label sits on another, for tests. */
+    crowded: labels.some((l, i) => labels.slice(0, i).some((m) => Math.abs(l.cx - m.cx) < (l.box.w + m.box.w) / 2 && Math.abs(l.cy - m.cy) < (l.box.asc + l.box.desc + m.box.asc + m.box.desc) / 2)),
+    /** The figure's units per unit of length. */
+    scale,
+  }
+}

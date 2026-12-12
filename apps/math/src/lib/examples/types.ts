@@ -7,6 +7,7 @@ import type { Settings as BarGraphSettings } from '$lib/generators/bar-graph/set
 import type { Settings as BoxPlotSettings } from '$lib/generators/box-plot/settings'
 import type { Settings as CircleSettings } from '$lib/generators/circle/settings'
 import type { Settings as GridSettings } from '$lib/generators/coordinate-grid/settings'
+import type { Settings as CongruentSettings } from '$lib/generators/congruent-triangles/settings'
 import type { Settings as DotPlotSettings } from '$lib/generators/dot-plot/settings'
 import type { Settings as DoubleNumberLineSettings } from '$lib/generators/double-number-line/settings'
 import type { Settings as CumulativeSettings } from '$lib/generators/cumulative-frequency/settings'
@@ -39,6 +40,7 @@ export interface SettingsById {
   'number-line': NumberLineSettings
   'double-number-line': DoubleNumberLineSettings
   'triangle': TriangleSettings
+  'congruent-triangles': CongruentSettings
   'rectangle': QuadrilateralSettings
   'parallelogram': QuadrilateralSettings
   'trapezoid': QuadrilateralSettings
