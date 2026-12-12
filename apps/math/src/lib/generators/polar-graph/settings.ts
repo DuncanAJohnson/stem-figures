@@ -105,6 +105,15 @@ export function ringStepOf(s: Pick<Settings, 'ringStep'>) {
   return { step: problem ? 1 : v!, numbering: problem ? ('decimal' as const) : numberingOf(s.ringStep), problem }
 }
 
+/** The axes the ring numbers can be written along on this shape, named the way its angles are written: "0", "π/2", or "90°". */
+export function ringSideOptions(s: Pick<Settings, 'sector' | 'unit'>): [RingSide, string][] {
+  const fits = (k: string) => s.sector === 'full' || (k !== 'down' && (s.sector === 'half' || k !== 'left'))
+  const DEGREES: Record<RingSide, string> = { right: '0°', up: '90°', left: '180°', down: '270°' }
+  return (Object.entries(RING_SIDES) as [RingSide, string][])
+    .filter(([k]) => fits(k))
+    .map(([k, name]) => [k, s.unit === 'degrees' ? DEGREES[k] : name.replace('Along ', '')])
+}
+
 const keyIn = <T extends string>(names: Record<T, string>, v: unknown, fallback: T): T => (typeof v === 'string' && v in names ? (v as T) : fallback)
 const text = (v: unknown, fallback: string) => (v === undefined || v === null ? fallback : String(v))
 

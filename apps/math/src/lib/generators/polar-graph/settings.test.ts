@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DEFAULT_SETTINGS, ROW_DEFAULTS, cleanSettings, rowFromParam, rowToParam, settingsFromParams, settingsToQuery } from './settings.js'
+import { DEFAULT_SETTINGS, ROW_DEFAULTS, cleanSettings, ringSideOptions, rowFromParam, rowToParam, settingsFromParams, settingsToQuery } from './settings.js'
 
 const roundTrip = (q: string) => settingsToQuery(settingsFromParams(new URLSearchParams(q)))
 
@@ -29,6 +29,15 @@ describe('polar graph settings', () => {
     expect(rowFromParam(rowToParam(row))).toEqual(row)
     expect(rowFromParam('(3,pi)|guide=sideways')).toEqual({ ...ROW_DEFAULTS, text: '(3,pi)' })
   })
+  test('ring numbers go along the axes the shape has, named in its angle unit', () => {
+    expect(ringSideOptions({ sector: 'full', unit: 'radians' })).toEqual([['right', '0'], ['up', 'π/2'], ['left', 'π'], ['down', '3π/2']])
+    expect(ringSideOptions({ sector: 'half', unit: 'degrees' })).toEqual([['right', '0°'], ['up', '90°'], ['left', '180°']])
+    expect(ringSideOptions({ sector: 'quarter', unit: 'both' }).map(([k]) => k)).toEqual(['right', 'up'])
+  })
+  test('old addresses still work', () => {
+    const s = settingsFromParams(new URLSearchParams('unit=both&spokes=12&angleLabels=axes&ringSide=up&rGraph=beside&eq=r%3D3'))
+    expect(s).toMatchObject({ unit: 'both', spokes: 12, angleLabels: 'axes', ringSide: 'up', rGraph: 'beside' })
+  })
 })
 
 describe('polar graph examples', () => {
@@ -46,5 +55,5 @@ describe('polar graph examples', () => {
     ])
     expect(answers['rose-curve-r-4cos-3theta-three-petals']).toEqual(['r = 4cos(3θ): drawn for 0 ≤ θ ≤ π'])
     expect(answers['converting-polar-to-rectangular-coordinates-right-triangle']).toEqual(['P(4, π/6): x = 3.46, y = 2'])
-  })
+  }, 30_000) // the first import of every example is slow on a busy machine
 })

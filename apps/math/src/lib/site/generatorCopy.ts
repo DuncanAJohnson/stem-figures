@@ -143,7 +143,7 @@ export const COPY: Record<string, GeneratorCopy> = {
     faqs: [
       {
         q: 'How do I make blank polar graph paper?',
-        a: 'Leave the rows empty, then pick the rings, the spokes and how the angles are written under Polar grid and Angles. Spokes every π/12 with the angles on every second spoke is the usual polar paper; spokes every 30° with every angle written suits a degree lesson.',
+        a: 'Leave the rows empty, then pick the angles and rings under Grid, and the spokes and which angles are written under More grid settings. Spokes every π/12 with the angles on every second spoke is the usual polar paper; spokes every 30° with every angle written suits a degree lesson.',
       },
       {
         q: 'What curves can I graph?',
