@@ -23,6 +23,7 @@ import type { Settings as ScatterPlotSettings } from '$lib/generators/scatter-pl
 import type { Settings as SegmentAdditionSettings } from '$lib/generators/segment-addition/settings'
 import type { Settings as StemAndLeafSettings } from '$lib/generators/stem-and-leaf/settings'
 import type { Settings as TableOfValuesSettings } from '$lib/generators/table-of-values/settings'
+import type { Settings as TapeDiagramSettings } from '$lib/generators/tape-diagram/settings'
 import type { Settings as TreeDiagramSettings } from '$lib/generators/tree-diagram/settings'
 import type { Settings as TriangleSettings } from '$lib/generators/triangle/settings'
 import type { Settings as TwoWayTableSettings } from '$lib/generators/two-way-table/settings'
@@ -63,6 +64,7 @@ export interface SettingsById {
   'pie-chart': PieChartSettings
   'mapping-diagram': MappingSettings
   'table-of-values': TableOfValuesSettings
+  'tape-diagram': TapeDiagramSettings
   'length-reading': LengthSettings
   'protractor': ProtractorSettings
   'circle': CircleSettings

@@ -1288,6 +1288,46 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Middle school', 'High school', 'Pre-algebra', 'Algebra 1'],
   },
 
+  'tape-diagram': {
+    heading: 'Tape diagrams and bar models for word problems, ratios and equations',
+    intro: [
+      'The Tape Diagram Generator draws one or more tapes split into parts, each part labeled with a number, typed math like x or 3/4, a question mark, a blank line or nothing. Add a brace over or under any run of parts for a total, or down the right side across several tapes, and shade parts in a light color or with hatching that still shows on a black-and-white copy.',
+      'It covers the tape diagrams from first grade word problems to seventh grade equations: part-part-whole with the total on a brace, a whole strip above its parts, comparison tapes with the difference dashed, ratio tapes of equal units, fractions and percents of an amount, fraction division in groups, and two tapes for an equation like 3x + 4 = x + 12. Type an equation and it builds the tapes for you.',
+    ],
+    settings: [
+      'One to five tapes, each with a name on its left and 1 to 24 parts',
+      'Each part’s label: a number, a fraction, a letter, ?, a blank line or nothing; a light gray, blue or yellow shade, hatching, dots or cross-hatching; and a dashed outline for a difference',
+      'A thick line every few parts, for wholes split into fourths or groups like x + 9',
+      'Up to eight braces, over or under any parts of a tape or down the right side across tapes, each labeled, blank or unlabeled',
+      'Parts drawn to scale from their numbers or all the same width; every tape on the same unit, or stretched to the same length',
+      'How long a letter, ? or empty part is drawn, an equation or a blank line under the tapes, and small, medium or large labels',
+    ],
+    faqs: [
+      {
+        q: 'Does drawing to scale give away the answer?',
+        a: 'Not for parts with a letter or ? in them. Those are drawn as long as the average numbered part, whatever the answer is, and every part with the same letter is the same length. Type a length for x under Drawn lengths when you want it drawn to its real size, as in an answer key.',
+      },
+      {
+        q: 'Can it make a tape diagram from an equation?',
+        a: 'Yes, for sums. Type an equation like 3x + 5 = 26, 45 + ? = 120 or 4(x + 9) = 76 and choose Build: you get one tape with a brace for the total. With letters on both sides, like 3x + 4 = x + 12, you get two tapes of the same length, one for each side. Subtraction isn’t built for you, but you can set up any tape by hand.',
+      },
+      {
+        q: 'How do I show fraction division like 3 1/2 ÷ 3/4?',
+        a: 'Make a tape of 16 parts with a thick line every 4 parts, so each whole is split into fourths. Shade the first 14 parts and put a brace over them for 3 1/2, then add braces under each group of 3 fourths, labeled 1, 2, 3 and 4, and one under the last 2 fourths labeled 2/3, so students see the partial group.',
+      },
+      {
+        q: 'How do I make a comparison tape with the difference marked?',
+        a: 'Add a second tape and name both tapes. On the shorter one, add a part for the difference, tick Dashed and label it ?. Under Drawn lengths, give ? the size of the difference so both tapes end where they should.',
+      },
+      {
+        q: 'Can I make blank tapes for students?',
+        a: 'Yes. Leave the parts empty, or set any label to Blank line for a write-in line, and do the same with braces. One part with nothing in it is a plain tape for students to split up themselves.',
+      },
+    ],
+    imageAlt: 'A printable tape diagram: a tape split into a part labeled 45 and a shaded part labeled ?, with a brace over the whole tape labeled 120, made with the Tape Diagram Generator',
+    educationalLevel: ['Elementary school', 'Middle school', 'Pre-algebra'],
+  },
+
   'circle': {
     heading: 'Circle diagrams for circle theorems, arcs and sectors',
     intro: [

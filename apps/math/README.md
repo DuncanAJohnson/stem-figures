@@ -142,6 +142,14 @@ and `docs/adr/` for decisions.
   ray on the right-hand 0, the left-hand 0 or any reading, a second angle
   beside it, a turn, rays to or past the edge, lettered points, arcs with a
   letter or the measure, and an answer key; or, to draw, just the first ray.
+- `/tape-diagram` **Tape Diagram Generator**: one to five tapes lined up on
+  the left, each a row of parts labeled with a number, typed math like x or ?,
+  a blank line or nothing, shaded in a light color or hatched for copying, or
+  dashed for a difference, with a thick line every few parts for groups.
+  Braces over or under any parts, or across tapes on the right; parts to
+  scale or equal, one unit for every tape or each the same length, with
+  letters never drawn to their solved size unless typed. Builds the tapes
+  from a sum like 3x + 5 = 26 or 3x + 4 = x + 12.
 - `/<generator>/examples/<slug>` **Example figures** (see below), and
   `/reuse`, how teachers may reuse them.
 - `/about`, `/privacy`, `/sitemap.xml`, `/robots.txt`

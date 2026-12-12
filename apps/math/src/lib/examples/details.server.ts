@@ -42,6 +42,7 @@ import { show as showLength, solve as solveSegments } from '$lib/generators/segm
 import { describeCorrelation, leastSquares } from '$lib/stats/regression'
 import * as stemAndLeaf from '$lib/generators/stem-and-leaf/settings'
 import * as tableOfValues from '$lib/generators/table-of-values/settings'
+import * as tapeDiagram from '$lib/generators/tape-diagram/settings'
 import { family as trapezoidFamily } from '$lib/generators/trapezoid/family'
 import * as tree from '$lib/generators/tree-diagram/settings'
 import * as triangle from '$lib/generators/triangle/settings'
@@ -552,6 +553,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'pie-chart': { definition: definitionOf(pieChart), answer: pieChartAnswer },
   'mapping-diagram': { definition: definitionOf(mapping), answer: mappingAnswer },
   'table-of-values': { definition: definitionOf(tableOfValues), answer: tableOfValuesAnswer },
+  'tape-diagram': { definition: definitionOf(tapeDiagram), answer: () => null },
   'length-reading': { definition: lengthSettings, answer: (s) => ({ heading: 'Answer key', lines: lengthAnswer(s).split(' · ') }) },
   'protractor': { definition: protractorSettings, answer: (s) => ({ heading: 'Answer key', lines: protractorAnswer(s).split(' · ') }) },
   'circle': { definition: definitionOf(circle), answer: circleAnswer },
