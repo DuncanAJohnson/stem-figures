@@ -12,7 +12,7 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import Section from '$shared/Section.svelte'
-  import MathInput from '$lib/shared/SelectableMathInput.svelte'
+  import MathInput from '$lib/shared/MathInput.svelte'
   import PickLayer from '$lib/labeling/PickLayer.svelte'
   import Popover from '$lib/labeling/Popover.svelte'
   import type { Part as Picked } from '$lib/labeling/pick.js'

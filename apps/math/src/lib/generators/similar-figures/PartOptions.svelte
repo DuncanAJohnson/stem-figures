@@ -5,7 +5,7 @@
   // arrows on a side, congruence arcs in an angle. Changes go straight into
   // `s`, under the part's own keys (`ABLabel`, `ABText`, `ABTicks`…).
   import CountPicker from '$lib/labeling/CountPicker.svelte'
-  import MathInput from '$lib/shared/SelectableMathInput.svelte'
+  import MathInput from '$lib/shared/MathInput.svelte'
   import type { Settings } from './settings.js'
 
   let {

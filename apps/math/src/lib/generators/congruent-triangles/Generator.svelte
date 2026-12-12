@@ -11,7 +11,7 @@
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
-  import MathInput from '$lib/shared/SelectableMathInput.svelte'
+  import MathInput from '$lib/shared/MathInput.svelte'
   import Section from '$shared/Section.svelte'
   import CountPicker from '$lib/labeling/CountPicker.svelte'
   import LabelPicker from '$lib/labeling/LabelPicker.svelte'

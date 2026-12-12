@@ -102193,6 +102193,311 @@ exports[`tape diagram > tape=%7Cgroup%3D4&part=%7Cshade%3Dgray&part=%7Cshade%3Dg
 }
 `;
 
+exports[`tape diagram > tape=&part=1%25201%252F2%7Cshade%3Dblue&part=%253F&brace=0-1%7Clabel%3D3%25203%252F4%7Cstyle%3Dbox%7Cshade%3Dblue&brace=0-1%7Cside%3Dbelow%7Clabel%3Dtotal&brace=0-0%7Cside%3Dright%7Clabel%3Dall%7Cstyle%3Dbox&size= 1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "boxes": [
+      {
+        "brace": 0,
+        "h": 44,
+        "shade": "blue",
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "brace": 2,
+        "h": 44,
+        "shade": "none",
+        "w": 44,
+        "x": 480,
+        "y": 44,
+      },
+    ],
+    "braces": [
+      "M0,94 Q0,99.5 5.5,99.5 L234.5,99.5 Q240,99.5 240,105 Q240,99.5 245.5,99.5 L474.5,99.5 Q480,99.5 480,94",
+    ],
+    "description": "A tape diagram with one tape. Tape 1: 1 1/2 (shaded blue), ?. A box above parts 1 to 2 of tape 1, shaded blue, labeled 3 3/4. A brace below parts 1 to 2 of tape 1 labeled total. A box across tapes 1 to 1 labeled all.",
+    "edges": [
+      [
+        0,
+        192,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 152.5,
+      "w": 548,
+      "x": -12,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 23.184000000000005,
+          "desc": 12.264000000000003,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "1",
+              "x": 0,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 16.8,
+              "text": "1",
+              "x": 15.96,
+              "y": -11.760000000000002,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 16.8,
+              "text": "2",
+              "x": 15.96,
+              "y": 8.904000000000002,
+            },
+            {
+              "kind": "line",
+              "width": 1.26,
+              "x1": 13.86,
+              "x2": 26.46,
+              "y1": -5.46,
+              "y2": -5.46,
+            },
+          ],
+          "w": 27.72,
+        },
+        "cx": 96,
+        "cy": 66,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:0",
+        "x": 82.14,
+        "y": 71.46000000000001,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "?",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 336,
+        "cy": 66,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:1",
+        "x": 331.338,
+        "y": 71.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 23.184000000000005,
+          "desc": 12.264000000000003,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "3",
+              "x": 0,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 16.8,
+              "text": "3",
+              "x": 15.96,
+              "y": -11.760000000000002,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 16.8,
+              "text": "4",
+              "x": 15.96,
+              "y": 8.904000000000002,
+            },
+            {
+              "kind": "line",
+              "width": 1.26,
+              "x1": 13.86,
+              "x2": 26.46,
+              "y1": -5.46,
+              "y2": -5.46,
+            },
+          ],
+          "w": 27.72,
+        },
+        "cx": 240,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:0",
+        "x": 226.14,
+        "y": 27.46,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "total",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 38.514,
+        },
+        "cx": 240,
+        "cy": 119.24000000000001,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:1",
+        "x": 220.743,
+        "y": 124.28000000000002,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "all",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 22.176000000000002,
+        },
+        "cx": 502,
+        "cy": 66,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:2",
+        "x": 490.912,
+        "y": 71.04,
+      },
+    ],
+    "lines": [
+      {
+        "width": 1.8,
+        "x1": 192,
+        "x2": 192,
+        "y1": 44,
+        "y2": 88,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 44,
+      },
+    ],
+    "parts": [
+      {
+        "h": 44,
+        "part": 0,
+        "shade": "blue",
+        "tape": 0,
+        "w": 192,
+        "x": 0,
+        "y": 44,
+      },
+      {
+        "h": 44,
+        "part": 1,
+        "shade": "none",
+        "tape": 0,
+        "w": 288,
+        "x": 192,
+        "y": 44,
+      },
+    ],
+    "tops": [
+      44,
+    ],
+  },
+  "query": "tape=&part=1%25201%252F2%7Cshade%3Dblue&part=%253F&brace=0-1%7Clabel%3D3%25203%252F4%7Cstyle%3Dbox%7Cshade%3Dblue&brace=0-1%7Cside%3Dbelow%7Clabel%3Dtotal&brace=0-0%7Cside%3Dright%7Clabel%3Dall%7Cstyle%3Dbox&size=",
+}
+`;
+
 exports[`tape diagram > tape=A&part=x%7Ctape%3D7&brace=5-9&scale=wide&size=x%7Cbig 1`] = `
 {
   "figure": {
@@ -102532,311 +102837,6 @@ exports[`tape diagram > tape=Ava&part=75&tape=Ben&part=45%7Ctape%3D1&part=%253F%
     ],
   },
   "query": "tape=Ava&part=75&tape=Ben&part=45%7Ctape%3D1&part=%253F%7Ctape%3D1&brace=&size=%253F%7C30",
-}
-`;
-
-exports[`tape diagram > tape=&part=1%25201%252F2%7Cshade%3Dblue&part=%253F&brace=0-1%7Clabel%3D3%25203%252F4%7Cstyle%3Dbox%7Cshade%3Dblue&brace=0-1%7Cside%3Dbelow%7Clabel%3Dtotal&brace=0-0%7Cside%3Dright%7Clabel%3Dall%7Cstyle%3Dbox&size= 1`] = `
-{
-  "figure": {
-    "blanks": [],
-    "boxes": [
-      {
-        "brace": 0,
-        "h": 44,
-        "shade": "blue",
-        "w": 480,
-        "x": 0,
-        "y": 0,
-      },
-      {
-        "brace": 2,
-        "h": 44,
-        "shade": "none",
-        "w": 44,
-        "x": 480,
-        "y": 44,
-      },
-    ],
-    "braces": [
-      "M0,94 Q0,99.5 5.5,99.5 L234.5,99.5 Q240,99.5 240,105 Q240,99.5 245.5,99.5 L474.5,99.5 Q480,99.5 480,94",
-    ],
-    "description": "A tape diagram with one tape. Tape 1: 1 1/2 (shaded blue), ?. A box above parts 1 to 2 of tape 1, shaded blue, labeled 3 3/4. A brace below parts 1 to 2 of tape 1 labeled total. A box across tapes 1 to 1 labeled all.",
-    "edges": [
-      [
-        0,
-        192,
-        480,
-      ],
-    ],
-    "frame": {
-      "h": 152.5,
-      "w": 548,
-      "x": -12,
-      "y": -12,
-    },
-    "height": 44,
-    "labels": [
-      {
-        "across": [
-          0,
-          1,
-        ],
-        "along": [
-          1,
-          0,
-        ],
-        "box": {
-          "asc": 23.184000000000005,
-          "desc": 12.264000000000003,
-          "items": [
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 21,
-              "text": "1",
-              "x": 0,
-              "y": 0,
-            },
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 16.8,
-              "text": "1",
-              "x": 15.96,
-              "y": -11.760000000000002,
-            },
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 16.8,
-              "text": "2",
-              "x": 15.96,
-              "y": 8.904000000000002,
-            },
-            {
-              "kind": "line",
-              "width": 1.26,
-              "x1": 13.86,
-              "x2": 26.46,
-              "y1": -5.46,
-              "y2": -5.46,
-            },
-          ],
-          "w": 27.72,
-        },
-        "cx": 96,
-        "cy": 66,
-        "offset": [
-          0,
-          0,
-        ],
-        "part": "part:0:0",
-        "x": 82.14,
-        "y": 71.46000000000001,
-      },
-      {
-        "across": [
-          0,
-          1,
-        ],
-        "along": [
-          1,
-          0,
-        ],
-        "box": {
-          "asc": 14.280000000000001,
-          "desc": 4.2,
-          "items": [
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 21,
-              "text": "?",
-              "x": 0,
-              "y": 0,
-            },
-          ],
-          "w": 9.324,
-        },
-        "cx": 336,
-        "cy": 66,
-        "offset": [
-          0,
-          0,
-        ],
-        "part": "part:0:1",
-        "x": 331.338,
-        "y": 71.04,
-      },
-      {
-        "across": [
-          0,
-          1,
-        ],
-        "along": [
-          1,
-          0,
-        ],
-        "box": {
-          "asc": 23.184000000000005,
-          "desc": 12.264000000000003,
-          "items": [
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 21,
-              "text": "3",
-              "x": 0,
-              "y": 0,
-            },
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 16.8,
-              "text": "3",
-              "x": 15.96,
-              "y": -11.760000000000002,
-            },
-            {
-              "italic": false,
-              "kind": "text",
-              "size": 16.8,
-              "text": "4",
-              "x": 15.96,
-              "y": 8.904000000000002,
-            },
-            {
-              "kind": "line",
-              "width": 1.26,
-              "x1": 13.86,
-              "x2": 26.46,
-              "y1": -5.46,
-              "y2": -5.46,
-            },
-          ],
-          "w": 27.72,
-        },
-        "cx": 240,
-        "cy": 22,
-        "offset": [
-          0,
-          0,
-        ],
-        "part": "brace:0",
-        "x": 226.14,
-        "y": 27.46,
-      },
-      {
-        "across": [
-          0,
-          1,
-        ],
-        "along": [
-          1,
-          0,
-        ],
-        "box": {
-          "asc": 14.280000000000001,
-          "desc": 4.2,
-          "items": [
-            {
-              "italic": true,
-              "kind": "text",
-              "size": 21,
-              "text": "total",
-              "x": 0,
-              "y": 0,
-            },
-          ],
-          "w": 38.514,
-        },
-        "cx": 240,
-        "cy": 119.24000000000001,
-        "offset": [
-          0,
-          0,
-        ],
-        "part": "brace:1",
-        "x": 220.743,
-        "y": 124.28000000000002,
-      },
-      {
-        "across": [
-          0,
-          1,
-        ],
-        "along": [
-          1,
-          0,
-        ],
-        "box": {
-          "asc": 14.280000000000001,
-          "desc": 4.2,
-          "items": [
-            {
-              "italic": true,
-              "kind": "text",
-              "size": 21,
-              "text": "all",
-              "x": 0,
-              "y": 0,
-            },
-          ],
-          "w": 22.176000000000002,
-        },
-        "cx": 502,
-        "cy": 66,
-        "offset": [
-          0,
-          0,
-        ],
-        "part": "brace:2",
-        "x": 490.912,
-        "y": 71.04,
-      },
-    ],
-    "lines": [
-      {
-        "width": 1.8,
-        "x1": 192,
-        "x2": 192,
-        "y1": 44,
-        "y2": 88,
-      },
-    ],
-    "outlines": [
-      {
-        "h": 44,
-        "w": 480,
-        "x": 0,
-        "y": 44,
-      },
-    ],
-    "parts": [
-      {
-        "h": 44,
-        "part": 0,
-        "shade": "blue",
-        "tape": 0,
-        "w": 192,
-        "x": 0,
-        "y": 44,
-      },
-      {
-        "h": 44,
-        "part": 1,
-        "shade": "none",
-        "tape": 0,
-        "w": 288,
-        "x": 192,
-        "y": 44,
-      },
-    ],
-    "tops": [
-      44,
-    ],
-  },
-  "query": "tape=&part=1%25201%252F2%7Cshade%3Dblue&part=%253F&brace=0-1%7Clabel%3D3%25203%252F4%7Cstyle%3Dbox%7Cshade%3Dblue&brace=0-1%7Cside%3Dbelow%7Clabel%3Dtotal&brace=0-0%7Cside%3Dright%7Clabel%3Dall%7Cstyle%3Dbox&size=",
 }
 `;
 
