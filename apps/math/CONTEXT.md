@@ -144,6 +144,28 @@ _Avoid_: Edge, border, endpoint (that's a circle where a line stops)
 The letter written at a point, typed before it in textbook notation: A(1, 2) on a coordinate grid, P(0.35) on a number line. It's one letter, with primes or a subscript allowed (A′, A₁), and it belongs to its point, so it stays when the point's numbers change and goes when the point is deleted. A points row's style shows just the labels or the labels with their coordinates or values, A or A(0.35). On a number line a labeled point's value is never written, since it would give the answer away; endpoints and sequence terms aren't labeled.
 _Avoid_: Point name, vertex name (that's a triangle's), letter, tag
 
+### Double number lines
+
+**Double Number Line**:
+A figure of two or three horizontal number lines one above the other, split into the same number of equal parts so their ticks line up, for ratios, rates and percents: the numbers lined up at any tick make an equivalent ratio. Each line has a label on its left (a unit, like cups, miles, cost ($) or percent), its own start and count-by, and its numbers written plain, as percents or as money. Its generator is the Double Number Line Generator.
+_Avoid_: Ratio line, number line diagram (fine as search words); ratio table, tape diagram, percent bar (other figures)
+
+**Equal parts** (on a double number line):
+How many equal intervals every line is split into, 1 to 20; each line has one more tick than that. Each line's numbers are its start plus a count-by for every part, so a line can't be drawn out of step with the others.
+_Avoid_: Intervals (in the code), divisions, segments
+
+**Tick show** (on a double number line):
+What one tick shows on one line: its number, a blank box, a ? or nothing. The teacher clicks a number on the figure to move it on to the next. A blank box and a ? are both blanks with an answer; a tick left with nothing is just bare.
+_Avoid_: Hidden value, label mode
+
+**Answer key** (on a double number line):
+The same figure with every blank box and ? filled in with its number, in red. The panel lists each blank's answer whichever copy is shown.
+_Avoid_: Solutions, teacher copy
+
+**Marked pair**:
+The numbers at one tick on every line, linked by a dashed line between the lines or a ring around the column, to point out the unit rate or the pair a question asks for. A figure can mark any number of ticks, all in the same style.
+_Avoid_: Highlight, guide line, column
+
 ### Transformations
 
 **Transformations** (the figure):

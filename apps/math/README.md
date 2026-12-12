@@ -14,6 +14,14 @@ and `docs/adr/` for decisions.
   chart and axis titles (text or a blank line for students), axis labels, and
   a Figma-style end cap for each end of each axis. Presets, undo/redo, copy
   image, PNG/SVG download and copy link.
+- `/double-number-line` **Double Number Line Generator**: two or three lines
+  one above the other, split into the same number of equal parts (1 to 20)
+  so their ticks line up, each with a label on the left, its own start and
+  count-by (whole numbers, decimals or fractions) and its numbers written
+  plain, as percents or as money. Each tick on each line shows its number, a
+  blank box, a ? or nothing, set by clicking it on the figure; an answer key
+  fills the blanks in, and a dashed line or ring links the pairs at chosen
+  ticks.
 - `/triangle` **Triangle Generator**: a triangle drawn to scale from any three
   of its sides and angles (typed with fractions or √), solved for the rest.
   Each side and angle is labeled with its measure, typed math like x, or

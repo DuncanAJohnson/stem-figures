@@ -167,6 +167,48 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Elementary school', 'Middle school', 'High school', 'Algebra 1'],
   },
 
+  'double-number-line': {
+    heading: 'Double number lines for ratios, rates and percents',
+    intro: [
+      'The Double Number Line Generator draws two number lines, or three, one above the other and split into the same number of equal parts, so their ticks line up. Each line has its own label on the left, like cups, miles or cost ($), and its own start and count-by, so the numbers above and below each other always make the same ratio.',
+      'Teachers use it for equivalent ratios in recipes and mixtures, unit rates and unit prices, percent of a number and finding the whole, and for lining up fractions, decimals and percents. Click any number on the figure to turn it into a blank box, a ? or nothing, then switch to the answer key to print the same figure with the blanks filled in.',
+    ],
+    settings: [
+      'Two or three lines, each with a label, the number it starts at and what it counts by, typed as whole numbers, decimals or fractions',
+      'How each line’s numbers are written: plain, as percents (20%) or as money ($7.50)',
+      'How many equal parts the lines are split into, from 1 to 20',
+      'What each tick shows on each line: its number, a blank box, a ? or nothing, set by clicking the number on the figure',
+      'A student copy or an answer key with every blank and ? filled in',
+      'A dashed line or a ring linking the numbers at any ticks, such as the unit rate',
+      'How each end of the lines finishes: an arrow, a circle or nothing',
+      'Small, medium or large labels',
+    ],
+    faqs: [
+      {
+        q: 'How do I make a double number line for a ratio?',
+        a: 'Give the first line the first quantity and the second line the other, each starting at 0 and counting by its part of the ratio. For 2 cups of flour to 3 cups of milk, count the flour line by 2 and the milk line by 3. Every pair of numbers lined up on the figure is then an equivalent ratio.',
+      },
+      {
+        q: 'How do I leave numbers blank for students?',
+        a: 'Click a number on the figure. The first click turns it into a blank box, the next into a ?, the next leaves the tick bare, and one more brings the number back. To blank a whole line, use the Boxes button under it.',
+      },
+      {
+        q: 'Can I make an answer key?',
+        a: 'Yes. Choose Answer key and every blank box and ? is filled in with its number in red. The panel also lists each blank’s answer and the numbers it lines up with.',
+      },
+      {
+        q: 'How do I make a percent double number line?',
+        a: 'Set a line to write its numbers as percents and count it by 10, 20 or 25 so that 100% falls on a tick. It can run past 100%: count by 10 over 14 parts to reach 140%. Then show only the numbers the problem gives and leave the rest bare.',
+      },
+      {
+        q: 'Can it show fractions, decimals and percents together?',
+        a: 'Yes. Add a third line and count the lines by 1/4, 0.25 and 25 (written as percents), so 3/4, 0.75 and 75% line up on one tick.',
+      },
+    ],
+    imageAlt: 'A printable double number line with flour (cups) counting 0, 2, 4, 6, 8 over milk (cups) counting 0, 3, 6, 9, 12, made with the Double Number Line Generator',
+    educationalLevel: ['Middle school'],
+  },
+
   'triangle': {
     heading: 'Triangles drawn to scale, labeled for students',
     intro: [

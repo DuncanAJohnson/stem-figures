@@ -12,6 +12,7 @@ import { partName, radiusOf, readShape } from '$lib/generators/3d-shape/solve'
 import * as barGraph from '$lib/generators/bar-graph/settings'
 import * as boxPlot from '$lib/generators/box-plot/settings'
 import * as dotPlot from '$lib/generators/dot-plot/settings'
+import * as doubleLine from '$lib/generators/double-number-line/settings'
 import { circleAnswer } from '$lib/generators/circle/answer'
 import * as circle from '$lib/generators/circle/settings'
 import { buildCumulative } from '$lib/generators/cumulative-frequency/layout'
@@ -372,6 +373,13 @@ function segmentAnswer(s: SettingsById['segment-addition']): ExampleDetails['ans
   return lines.length ? { heading: 'Answer key', lines } : null
 }
 
+function doubleLineAnswer(s: SettingsById['double-number-line']): ExampleDetails['answer'] {
+  const problem = doubleLine.readLines(s).lines.flatMap((l) => Object.values(l.problems)).find(Boolean)
+  if (problem) throw new Error(`The double number line example can’t be drawn as written: ${problem}`)
+  const lines = doubleLine.answerLines(s)
+  return lines.length ? { heading: 'Answer key', lines } : null
+}
+
 function barGraphAnswer(s: SettingsById['bar-graph']): ExampleDetails['answer'] {
   const read = barGraph.readGraph(s)
   const problem = read.problems.table ?? read.problems.from ?? read.problems.to ?? read.problems.step
@@ -514,6 +522,7 @@ function tableOfValuesAnswer(s: SettingsById['table-of-values']): ExampleDetails
 const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<SettingsById[G]>; answer: Answer<SettingsById[G]> } } = {
   'coordinate-grid': { definition: definitionOf(grid), answer: gridAnswer },
   'number-line': { definition: definitionOf(numberLine), answer: numberLineAnswer },
+  'double-number-line': { definition: definitionOf(doubleLine), answer: doubleLineAnswer },
   'triangle': { definition: definitionOf(triangle), answer: triangleAnswer },
   'rectangle': { definition: definitionOf(rectangleFamily), answer: quadrilateralAnswer },
   'parallelogram': { definition: definitionOf(parallelogramFamily), answer: quadrilateralAnswer },
