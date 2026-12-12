@@ -207,6 +207,46 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Middle school', 'High school', 'Geometry'],
   },
 
+  'congruent-triangles': {
+    heading: 'Congruent triangle pairs for proofs, marked for students',
+    intro: [
+      'The Congruent Triangles Generator draws two congruent triangles in one figure: side by side, sharing a side like a kite, meeting at vertical angles in a bowtie, between parallel segments in a Z, as a parallelogram cut by a diagonal, overlapping with a shared angle, or as two right triangles for HL. The second triangle is always an exact copy of the first, slid, flipped or turned, so matching parts really are equal.',
+      'Pick SSS, SAS, ASA, AAS or HL and the matching sides get ticks and the matching angles get arcs on both triangles. Teachers use it for congruence statements, two-column and flowchart proofs, naming the shortcut, and CPCTC questions where matching sides are labeled 2x + 4 and 3x − 1. Turn the marks off for a blank copy students mark themselves.',
+    ],
+    settings: [
+      'The layout: separate triangles, a shared side, vertical angles, parallel segments, a parallelogram and its diagonal, overlapping triangles or right triangles',
+      'A shortcut, SSS, SAS, ASA, AAS or HL, that marks both triangles, or your own marks: one to three ticks on each pair of sides and arcs on each pair of angles, kept the same on both',
+      'Whether to also mark what the figure gives for free, like a shared side or vertical angles, and right-angle squares and parallel arrows',
+      'A label on each side and angle of each triangle: its measure, math like 2x + 4, or nothing',
+      'The first triangle’s shape from any three sides and angles, and the letters at each point',
+      'For separate triangles, whether the copy is flipped and how far it’s turned; a unit, rounding, and a “Not drawn accurately” note',
+    ],
+    faqs: [
+      {
+        q: 'How do I make a blank copy for students to mark?',
+        a: 'Untick Show marks. The congruence ticks and arcs, right-angle squares and parallel arrows go, and the letters and labels stay (a labeled angle keeps one plain arc, to show which angle it is), so students can mark the given information themselves. Tick it again for the answer key.',
+      },
+      {
+        q: 'Does it mark the shared side or the vertical angles?',
+        a: 'Not unless you ask. Spotting the reflexive side, the vertical angles or the alternate interior angles is often the point of the proof, so they’re left unmarked. Tick Also mark to put marks on them too.',
+      },
+      {
+        q: 'Can I put an expression on a side to solve for x?',
+        a: 'Yes. Each part of each triangle has its own label, so a side can say 2x + 4 on one triangle and 3x − 1 on the matching side of the other. Click the label button beside the part under Matching parts and choose Text.',
+      },
+      {
+        q: 'Can I mark only some sides myself?',
+        a: 'Yes. Click any part’s label button and choose its ticks or arcs. The matching part on the other triangle changes with it, and the shortcut becomes Custom.',
+      },
+      {
+        q: 'Why are the long sides of overlapping triangles marked in two pieces?',
+        a: 'A tick in the middle of a long side would sit next to the point that splits it, so it wouldn’t be clear which segment is meant. The pieces are marked instead, the usual way: the short pieces match and the outer pieces match, so the long sides do too.',
+      },
+    ],
+    imageAlt: 'A printable pair of congruent triangles ABC and DEF, the second a mirror image, marked with ticks and arcs for SAS, made with the Congruent Triangles Generator',
+    educationalLevel: ['High school', 'Geometry'],
+  },
+
   'rectangle': {
     heading: 'Rectangle and square figures drawn to scale',
     intro: [

@@ -19,6 +19,14 @@ and `docs/adr/` for decisions.
   Each side and angle is labeled with its measure, typed math like x, or
   nothing, with congruence marks; heights, right-angle squares, a unit,
   rounding, base side, flip and turn. Labels can be dragged on the figure.
+- `/congruent-triangles` **Congruent Triangles Generator**: two congruent
+  triangles in one figure, separate (the copy slid, flipped or turned),
+  sharing a side, at vertical angles, between parallel segments, as a
+  parallelogram and its diagonal, overlapping with a shared angle, or right
+  triangles for HL. A shortcut (SSS, SAS, ASA, AAS, HL) marks both triangles,
+  or marks are set by hand on matching parts and kept the same on both; each
+  part labeled with its measure, typed math or nothing; marks off for a blank
+  copy, and a "Not drawn accurately" note.
 - `/rectangle`, `/parallelogram`, `/trapezoid`, `/kite` **Rectangle,
   Parallelogram, Trapezoid and Kite Generators**: one page each, drawing its
   own kinds (rectangles and squares; parallelograms and rhombi; trapezoids,

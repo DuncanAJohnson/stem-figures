@@ -93,6 +93,22 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'congruent-triangles',
+    site: 'math',
+    name: 'Congruent Triangles Generator',
+    path: '/congruent-triangles',
+    blurb: 'Pairs of congruent triangles marked for SSS, SAS, ASA, AAS or HL proofs.',
+    description:
+      'Make a printable pair of congruent triangles for your class: separate, sharing a side, meeting at vertical angles, between parallel segments, in a parallelogram or overlapping. Pick a shortcut to mark both triangles, label parts with measures or x, or print a blank copy for students to mark.',
+    keywords: [
+      'congruent triangles', 'congruence', 'triangle congruence', 'sss', 'sas', 'asa', 'aas', 'hl', 'hypotenuse leg', 'rhs',
+      'cpctc', 'congruence statement', 'two column proof', 'flowchart proof', 'proof', 'proofs', 'reflexive property',
+      'shared side', 'common side', 'vertical angles', 'bowtie', 'alternate interior angles', 'parallel lines', 'overlapping triangles',
+      'parallelogram diagonal', 'kite', 'tick marks', 'congruence marks', 'arc marks', 'corresponding parts', 'solve for x',
+      'geometry', 'printable',
+    ],
+  },
+  {
     id: 'rectangle',
     site: 'math',
     name: 'Rectangle Generator',

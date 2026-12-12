@@ -35,6 +35,8 @@ const ARROW = 4.5 // half a parallel arrow's length, and
 const ARROW_W = 5 // half its width
 const ARROW_GAP = 6
 const RIGHT = 1e-6 // how close to 90° counts as a right angle
+/** The sizes above, for a figure that lays out its own shapes (the Congruent Triangles Generator's pair), so its marks and labels match. */
+export const SHAPE_SIZES = { BASE_FS, BASE_NAME_FS, PAD, ARC, ARC_GAP, SQUARE, TICK, TICK_GAP, ARROW, ARROW_W, ARROW_GAP } as const
 
 const RAD = Math.PI / 180
 /** A point or a direction, in the figure's own units (SVG's, y down). */

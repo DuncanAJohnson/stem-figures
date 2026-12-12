@@ -15,6 +15,7 @@ import CumulativeFrequencyPreview from './cumulative-frequency/Preview.svelte'
 import CompositeShapePreview from '$lib/editors/composite-shape/Preview.svelte'
 import TransformationsPreview from '$lib/editors/transformations/Preview.svelte'
 import ConePreview from './cone/Preview.svelte'
+import CongruentTrianglesPreview from './congruent-triangles/Preview.svelte'
 import CoordinateGridPreview from './coordinate-grid/Preview.svelte'
 import CylinderPreview from './cylinder/Preview.svelte'
 import DotPlotPreview from './dot-plot/Preview.svelte'
@@ -47,6 +48,7 @@ export const PREVIEWS: Record<string, Component> = {
   'coordinate-grid': CoordinateGridPreview,
   'number-line': NumberLinePreview,
   'triangle': TrianglePreview,
+  'congruent-triangles': CongruentTrianglesPreview,
   'rectangle': RectanglePreview,
   'parallelogram': ParallelogramPreview,
   'trapezoid': TrapezoidPreview,
