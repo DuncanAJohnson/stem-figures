@@ -13,6 +13,8 @@
 import { LABEL_SCALE } from '$shared/labelSize'
 import { SHAPE_SIZES } from '$lib/shapes/layout.js'
 import { labelPlacer } from '$lib/shapes/placeLabels.js'
+import { sectorPath } from '$lib/labeling/marks.js'
+import type { Pickable } from '$lib/labeling/pick.js'
 import { roundTo } from '$lib/shapes/parts.js'
 import { add, cross, dot, len, mul, perp, r1, reach, sub, unit, type Vec } from '$lib/shapes/vec.js'
 import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
@@ -116,6 +118,11 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
     return layoutMath(typed || rounded(measureOf(pair.points, part)), FS, { suffix: unitText })
   }
 
+  // What the teacher can click on the figure (see PickLayer.svelte): every side and angle by its
+  // part id, and every point by its slot ("v0").
+  const pickSegments: Pickable['segments'] = []
+  const pickAngles: Pickable['angles'] = []
+
   // Angles: an arc (or congruence arcs) when labeled or marked, a square at a right angle.
   const arcs: string[] = []
   const squares: [Vec, Vec, Vec][] = []
@@ -131,6 +138,19 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
       const box = content(p, k, part)
       const count = s.marks ? marks[p.id] : 0
       const size = measureOf(pair.points, part)
+      const mid = unit(add(u1, u2))
+      const half = Math.sin((size * RAD) / 2)
+      /** How far out a label goes: clear of an arc reaching `outer`, and between the angle's two sides. */
+      const distance = (b: MathBox, outer: number) => Math.max(outer + 5 + reach(b, mid), ...[u1, u2].map((u) => (reach(b, perp(u)) + 3) / half))
+      const wedge = Math.max(14, Math.min(36, room))
+      const ghostBox = layoutMath(rounded(size), FS, { suffix: '°' })!
+      pickAngles.push({
+        key: partId(p, k),
+        wedge: cross(u1, u2) > 0 ? sectorPath(pts[v], u1, u2, wedge, true, false) : sectorPath(pts[v], u2, u1, wedge, true, false),
+        anchor: add(pts[v], mul(mid, wedge * 0.7)),
+        measure: size,
+        ghost: { at: add(pts[v], mul(mid, distance(ghostBox, Math.min(ARC, room)))), text: `${rounded(size)}°` },
+      })
       let outer = 0
       if (s.marks && s.square && Math.abs(size - 90) < RIGHT) {
         const q = Math.min(SQUARE, room)
@@ -148,12 +168,8 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
       } else return
       ;(taken[v] ??= []).push([u1, u2])
       if (!box) return
-      const mid = unit(add(u1, u2))
       // Far enough in to clear the arc, and to fit between the angle's two sides.
-      const half = Math.sin((size * RAD) / 2)
-      const toSide = Math.max(...[u1, u2].map((u) => (reach(box, perp(u)) + 3) / half))
-      const d = Math.max(outer + 5 + reach(box, mid), toSide)
-      place(partId(p, k), box, add(pts[v], mul(mid, d)), mid, perp(mid))
+      place(partId(p, k), box, add(pts[v], mul(mid, distance(box, outer))), mid, perp(mid))
     })
   }
 
@@ -166,6 +182,7 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
     p.parts.forEach((part, k) => {
       if (part.kind !== 'side') return
       const [a, b] = part.ends.map((e) => pts[e])
+      pickSegments.push({ id: partId(p, k), kind: 'side', from: a, to: b, name: `Side ${part.ends.map((e) => names[e] || 'ABCDEF'[e]).join('')}` })
       const mid = mul(add(a, b), 0.5)
       const t = unit(sub(b, a))
       let nrm = perp(t)
@@ -241,6 +258,14 @@ export function buildPairFigure(s: Settings, read: PairRead & { pair: PairGeomet
     arrows,
     labels,
     note,
+    /** What the teacher can click on, for PickLayer.svelte. */
+    pick: {
+      segments: pickSegments,
+      angles: pickAngles,
+      spots: slots.map((i) => ({ key: `v${i}`, at: pts[i], line: null, name: `Point ${names[i] || 'ABCDEF'[i]}` })),
+      // An angle's label is named as PickLayer names it, so its ghost measure isn't written over it.
+      labels: labels.map((l) => ({ part: l.part.startsWith('a') ? `angle:${l.part}` : l.part })),
+    },
     /** Whether any label sits on another, for tests. */
     crowded: labels.some((l, i) => labels.slice(0, i).some((m) => Math.abs(l.cx - m.cx) < (l.box.w + m.box.w) / 2 && Math.abs(l.cy - m.cy) < (l.box.asc + l.box.desc + m.box.asc + m.box.desc) / 2)),
     /** The figure's units per unit of length. */

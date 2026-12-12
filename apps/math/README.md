@@ -40,8 +40,8 @@ and `docs/adr/` for decisions.
   parallelogram and its diagonal, overlapping with a shared angle, or right
   triangles for HL. A shortcut (SSS, SAS, ASA, AAS, HL) marks both triangles,
   or marks are set by hand on matching parts and kept the same on both; each
-  part labeled with its measure, typed math or nothing; marks off for a blank
-  copy, and a "Not drawn accurately" note.
+  part labeled with its measure, typed math or nothing by clicking it on the
+  figure; marks off for a blank copy, and a "Not drawn accurately" note.
 - `/triangle-centers` **Triangle Centers Generator**: a triangle set the
   Triangle Generator's way with one construction on it: perpendicular
   bisectors to the circumcenter, angle bisectors to the incenter, medians to

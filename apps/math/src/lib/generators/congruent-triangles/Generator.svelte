@@ -1,23 +1,29 @@
 <script lang="ts">
   // The Congruent Triangles Generator: presets, the layout, shortcut and
   // matching parts on the left with collapsed settings under them, the figure
-  // card on the right. Settings are mirrored into the page address so a
-  // bookmark or shared link brings back exactly this pair, and the server
-  // renders that same pair on first load. When the measures stop making a
-  // pair, the last one that did stays on screen.
+  // card on the right, where every side, angle and point can be clicked to
+  // label or mark it, as in the Parallel Lines Generator. Settings are
+  // mirrored into the page address so a bookmark or shared link brings back
+  // exactly this pair, and the server renders that same pair on first load.
+  // When the measures stop making a pair, the last one that did stays on screen.
   import { Copy, RotateCw, Tag, Triangle } from '@lucide/svelte'
+  import { tick } from 'svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
-  import MathInput from '$lib/shared/MathInput.svelte'
+  import MathInput from '$lib/shared/SelectableMathInput.svelte'
   import Section from '$shared/Section.svelte'
-  import PartLabel from '$lib/shapes/PartLabel.svelte'
-  import { ROUND_NAMES, UNITS, pretty, roundTo } from '$lib/shapes/parts.js'
-  import { MEASURE_OF, buildPairFigure } from './layout.js'
+  import CountPicker from '$lib/labeling/CountPicker.svelte'
+  import LabelPicker from '$lib/labeling/LabelPicker.svelte'
+  import PickLayer from '$lib/labeling/PickLayer.svelte'
+  import Popover from '$lib/labeling/Popover.svelte'
+  import type { Part as PickPart } from '$lib/labeling/pick.js'
+  import { ROUND_NAMES, UNITS, pretty, roundTo, type LabelMode } from '$lib/shapes/parts.js'
+  import { MEASURE_OF, buildPairFigure, partId } from './layout.js'
   import { FREE_NAMES, LAYOUTS, LAYOUT_NAMES, LAYOUT_NOTES, TRIANGLES, measureOf, slotsOf, type LayoutId, type Pair, type PairGeometry } from './pair.js'
   import PairFigure from './PairFigure.svelte'
   import {
-    DEFAULT_SETTINGS, MEASURES,
+    ARROW_PAIRS, DEFAULT_SETTINGS, MEASURES,
     cleanSettings, marksOf, namesOf, readMoved, readPair, rightRole, setMarks, settingsFromParams, settingsToQuery, switchLayout, writeMoved,
     type Measure, type Offset, type PairRead, type RawSettings, type Settings,
   } from './settings.js'
@@ -107,6 +113,95 @@
     s.moved = writeMoved(moved)
   }
 
+  // The popup open for one part of the figure, and where: a side or an angle by its part id (see
+  // layout.ts), or a point as "v" and its slot.
+  let popup = $state<{ part: PickPart; at: { x: number; y: number } } | null>(null)
+  const close = () => (popup = null)
+  const open = (part: PickPart, at: { x: number; y: number }) => (popup = { part, at })
+  /** The pair a side or an angle on the figure belongs to, and which of its parts it is. */
+  function partOf(key: string) {
+    for (const p of good.pair.pairs) {
+      const k = p.parts.findIndex((_, i) => partId(p, i) === key)
+      if (k >= 0) return { p, k, part: p.parts[k] }
+    }
+    return null
+  }
+  const popupPart = $derived(popup && popup.part.kind !== 'point' ? partOf(popup.part.key) : null)
+  const popupSlot = $derived(popup?.part.kind === 'point' ? Number(popup.part.key.slice(1)) : null)
+  // A part that's gone (another layout) closes its popup.
+  $effect(() => {
+    if (popup && !popupPart && (popupSlot === null || !slotsOf(good.kept.layout).includes(popupSlot))) close()
+  })
+  async function pickLabel(p: Pair, t: 1 | 2, mode: LabelMode) {
+    s[`${p.id}Label${t}`] = mode
+    await tick()
+    if (mode === 'text') document.getElementById('pop-text')?.focus()
+  }
+  /** How a part is labeled, as the popup offers it: "auto" reads as its measure when it's typed. */
+  const shownMode = (p: Pair, k: number) => {
+    const mode = clean[`${p.id}Label${(k + 1) as 1 | 2}`]
+    if (mode !== 'auto') return mode
+    const m = MEASURE_OF[p.id]
+    return m && clean[m].trim() ? 'measure' : 'none'
+  }
+
+  // The frame held still while a label is dragged, so the figure doesn't rescale under the pointer.
+  let frozen = $state<{ x: number; y: number; w: number; h: number } | null>(null)
+  const pickable = $derived({ ...drawing.pick, frame: frozen ?? drawing.frame })
+  // Dragging a label by its handle over the figure; a press that doesn't move opens its part's popup.
+  let drag: { id: number; x: number; y: number; part: string; start: Offset; moved: boolean; svg: SVGSVGElement } | null = null
+  function labelDown(event: PointerEvent & { currentTarget: SVGElement }, part: string) {
+    if (event.button !== 0) return
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const start = drawing.labels.find((l) => l.part === part)?.offset ?? [0, 0]
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, part, start, moved: false, svg: event.currentTarget.ownerSVGElement! }
+    frozen = drawing.frame
+  }
+  function labelMove(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.id) return
+    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 3) return
+    drag.moved = true
+    const l = drawing.labels.find((x) => x.part === drag!.part)
+    if (!l) return
+    const k = drag.svg.getScreenCTM()?.a || 1
+    const d = [(event.clientX - drag.x) / k, (event.clientY - drag.y) / k]
+    const { start } = drag
+    moveLabel(drag.part, [start[0] + d[0] * l.along[0] + d[1] * l.along[1], start[1] + d[0] * l.across[0] + d[1] * l.across[1]])
+  }
+  function labelUp(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.id) return
+    const { part, moved } = drag
+    drag = null
+    frozen = null
+    if (moved) return
+    const slot = part.length === 2 && part.startsWith('v') ? 'abcdef'.indexOf(part[1]) : -1
+    open(slot >= 0 ? { kind: 'point', key: `v${slot}` } : { kind: part.startsWith('s') ? 'line' : 'angle', key: part }, { x: event.clientX, y: event.clientY })
+  }
+
+  // The part a measure sets, lit on the figure while its field is pointed at or typed in.
+  let measureLit = $state<Measure | null>(null)
+  const measurePart = $derived.by(() => {
+    if (!measureLit) return null
+    const id = measureLit.startsWith('a') ? `A${measureLit[1]}` : `S${measureLit.slice(1)}`
+    const p = good.pair.pairs.find((q) => q.id === id)
+    return p ? partId(p, 0) : null
+  })
+  const ghost = $derived(measureLit?.startsWith('a') ? measurePart : null)
+  const lit = $derived<PickPart | null>(popup?.part ?? (measurePart && !ghost ? { kind: 'line', key: measurePart } : null))
+  /** The other part of the open popup's pair, lit faintly so the teacher sees what it matches. */
+  const partner = $derived.by(() => {
+    if (!popupPart || popupPart.p.parts.length < 2) return null
+    const key = partId(popupPart.p, 1 - popupPart.k)
+    return { side: drawing.pick.segments.find((g) => g.id === key), angle: drawing.pick.angles.find((a) => a.key === key) }
+  })
+  const lightUp = (k: Measure) => ({
+    onfocusin: () => (measureLit = k),
+    onfocusout: () => measureLit === k && (measureLit = null),
+    onpointerenter: (e: PointerEvent) => e.pointerType === 'mouse' && (measureLit = k),
+    onpointerleave: () => measureLit === k && !document.activeElement?.closest(`.row[data-measure="${k}"]`) && (measureLit = null),
+  })
+
   // "Other…" stays picked while its box is still empty.
   let pickedOther = $state(false)
   const otherUnit = $derived(pickedOther || !UNITS.includes(clean.unit))
@@ -135,28 +230,6 @@
   const filename = 'congruent-triangles'
 </script>
 
-{#snippet partLabel(p: Pair, k: number)}
-  {@const part = p.parts[k]}
-  {@const t = (k + 1) as 1 | 2}
-  {@const name = partName(part)}
-  {@const k1 = MEASURE_OF[p.id]}
-  {#if p.kind === 'side' && p.parallel}
-    <PartLabel
-      {name} id="l-{p.id}-{t}" given={!!(k1 && clean[k1].trim())} measure={measureText(p, part)} note={measureNote(p)} unavailable={NO_LENGTHS} markKind="ticks"
-      bind:mode={s[`${p.id}Label${t}` as const]} bind:text={s[`${p.id}Text${t}` as const]}
-      bind:marks={() => marks[p.id], (n) => setPairMarks(p, n ?? 0)}
-      bind:arrows={() => clean[`${p.id as 'S12'}Arrows`], (n) => (s[`${p.id as 'S12'}Arrows`] = n ?? 0)}
-    />
-  {:else}
-    <PartLabel
-      {name} id="l-{p.id}-{t}" given={!!(k1 && clean[k1].trim())} measure={measureText(p, part)} note={measureNote(p)} unavailable={NO_LENGTHS}
-      markKind={p.kind === 'side' ? 'ticks' : 'arcs'}
-      bind:mode={s[`${p.id}Label${t}` as const]} bind:text={s[`${p.id}Text${t}` as const]}
-      bind:marks={() => marks[p.id], (n) => setPairMarks(p, n ?? 0)}
-    />
-  {/if}
-{/snippet}
-
 <GeneratorPage name="Congruent Triangles Generator" {filename} gen={page} {svg} bind:labelSize={s.labelSize} printWidth={6.5}>
   {#snippet inputs()}
     <section class="main">
@@ -173,7 +246,7 @@
           <span class="card-head" id="shortcut-head">Shortcut</span>
           <HelpTip id="shortcut-tip" label="How the shortcut marks the triangles">
             A shortcut puts its marks on both triangles: ticks on the matching sides it uses and arcs on the matching angles,
-            one, two or three of each so every pair reads as its own. Change any mark below and the shortcut becomes Custom.
+            one, two or three of each so every pair reads as its own. Change any mark on the figure and the shortcut becomes Custom.
           </HelpTip>
         </div>
         <div class="segmented shortcuts" role="radiogroup" aria-labelledby="shortcut-head">
@@ -200,25 +273,7 @@
         <span>Show marks <span class="hint">Untick for a blank copy students mark themselves.</span></span>
       </label>
 
-      <div class="head-row">
-        <h3 class="sub">Matching parts</h3>
-        <HelpTip id="parts-tip" label="Labels and marks on matching parts">
-          Each row is a pair of matching parts. Marks set on one are drawn on both. Each part has its own label: its
-          measure, math like 2x + 4, or nothing. Parallel arrows are offered where the two sides are parallel.
-        </HelpTip>
-      </div>
-      {#each good.pair.pairs as p (p.id)}
-        <div class="pair-row">
-          <span class="pname">{partName(p.parts[0])}</span>
-          {@render partLabel(p, 0)}
-          {#if p.parts.length > 1}
-            <span class="pname">{partName(p.parts[1])}</span>
-            {@render partLabel(p, 1)}
-          {:else}
-            <span class="shared">shared</span>
-          {/if}
-        </div>
-      {/each}
+      <p class="help on-figure">Click a side, an angle or a point on the figure to label it or change its marks. Marks on one side or angle go on its match too.</p>
     </section>
   {/snippet}
 
@@ -229,7 +284,7 @@
       </p>
       <h3 class="sub">Angles</h3>
       {#each MEASURES.slice(0, 3) as k}
-        <div class="row">
+        <div class="row" data-measure={k} {...lightUp(k)}>
           <span class="mname">{measureName(k)}</span>
           {#if clean.layout === 'right' && k === 'a3'}
             <span class="fixed">90</span>
@@ -244,7 +299,7 @@
       {/each}
       <h3 class="sub">Sides</h3>
       {#each MEASURES.slice(3) as k}
-        <div class="row">
+        <div class="row" data-measure={k} {...lightUp(k)}>
           <span class="mname">{measureName(k)}</span>
           <MathInput
             id="m-{k}" aria-label="Length of {measureName(k)}" placeholder={clean[k].trim() ? '' : read.sized ? solvedText(k) : ''}
@@ -315,7 +370,7 @@
         <span>“Not drawn accurately” <span class="hint">written under the figure</span></span>
       </label>
       <div class="reset-row">
-        <p class="hint">Drag any label on the figure to move it.</p>
+        <p class="hint">Drag any label on the figure to move it, or click it to change it.</p>
         <button class="btn-ghost small" disabled={!clean.moved} onclick={() => (s.moved = '')}>Reset label positions</button>
       </div>
     </Section>
@@ -336,9 +391,90 @@
   {/snippet}
 
   {#snippet figure()}
-    <PairFigure figure={drawing} label="Congruent triangles {statement}" bind:svg onmove={moveLabel} />
+    <div class="stage">
+      <PairFigure figure={drawing} frame={frozen} label="Congruent triangles {statement}" bind:svg />
+      <PickLayer figure={pickable} {ghost} selected={lit} onpick={open}>
+        {#if partner?.side}
+          {@const g = partner.side}
+          <line x1={g.from[0]} y1={g.from[1]} x2={g.to[0]} y2={g.to[1]} stroke="#2563eb" stroke-opacity="0.15" stroke-width="9" stroke-linecap="round" pointer-events="none" />
+        {:else if partner?.angle}
+          <path d={partner.angle.wedge} fill="#2563eb" fill-opacity="0.09" pointer-events="none" />
+        {/if}
+        {#each drawing.labels as l (l.part)}
+          <rect
+            x={l.x - 3} y={l.y - l.box.asc - 3} width={l.box.w + 6} height={l.box.asc + l.box.desc + 6} fill="transparent" class="label-handle"
+            role="button" tabindex="-1" aria-label="Drag to move this label, or click to change it"
+            onpointerdown={(e) => labelDown(e, l.part)} onpointermove={labelMove} onpointerup={labelUp} onpointercancel={labelUp}
+          />
+        {/each}
+      </PickLayer>
+    </div>
   {/snippet}
 </GeneratorPage>
+
+{#if popup}
+  <Popover at={popup.at} onclose={close} label="Settings for this part of the figure">
+    {#if popupPart}
+      {@const { p, k, part } = popupPart}
+      {@const t = (k + 1) as 1 | 2}
+      {@const measure = measureText(p, part)}
+      {@const mode = shownMode(p, k)}
+      {@const other = p.parts.length > 1 ? partName(p.parts[1 - k]) : null}
+      <div class="pop-head">
+        <span>{p.kind === 'side' ? 'Side' : 'Angle'} {partName(part)}</span>
+        {#if measure}<span class="measure">{measure}</span>{/if}
+      </div>
+      <p class="hint">{other ? `It matches ${other}.` : 'Both triangles share it.'}</p>
+      <div class="group">
+        <span class="name" id="pop-label">Label</span>
+        <LabelPicker id="pop-label" value={mode} onpick={(v) => pickLabel(p, t, v)} />
+        {#if mode === 'text'}
+          <MathInput id="pop-text" aria-label="Label text for {partName(part)}" placeholder="2x + 4" bind:value={s[`${p.id}Text${t}`]} />
+        {:else if mode === 'measure'}
+          <p class="hint">{measure ? measureNote(p) : NO_LENGTHS}</p>
+        {/if}
+      </div>
+      {#if clean.marks}
+        <div class="group">
+          <span class="name" id="pop-marks">{p.kind === 'side' ? 'Congruence ticks' : 'Congruence arcs'}{other ? `, on ${other} too` : ''}</span>
+          {#if p.kind === 'side'}
+            <CountPicker id="pop-marks" value={marks[p.id]} glyph="|" onpick={(n) => setPairMarks(p, n)} />
+          {:else}
+            <div class="segmented" role="radiogroup" aria-labelledby="pop-marks">
+              {#each [0, 1, 2, 3] as n}
+                <button type="button" role="radio" aria-checked={marks[p.id] === n} class:on={marks[p.id] === n} aria-label={n ? `${n} arc${n > 1 ? 's' : ''}` : 'None'} onclick={() => setPairMarks(p, n)}>
+                  {#if n}
+                    <svg viewBox="0 0 26 18" width="26" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <path d="M3,16 L25,16 M3,16 L20,2" stroke-width="1.3" />
+                      {#each Array(n) as _, i}{@const r = 8 + i * 3.4}<path d="M{3 + r},16 A{r},{r} 0 0 0 {3 + r * 0.772},{16 - r * 0.636}" />{/each}
+                    </svg>
+                  {:else}None{/if}
+                </button>
+              {/each}
+            </div>
+          {/if}
+          {#if clean.shortcut !== 'custom'}<p class="hint">Changing them makes the shortcut Custom.</p>{/if}
+        </div>
+        {#if p.kind === 'side' && p.parallel && ARROW_PAIRS.includes(p.id as never)}
+          {@const key = `${p.id as 'S12'}Arrows` as const}
+          <div class="group">
+            <span class="name" id="pop-arrows">Parallel arrows{other ? `, on ${other} too` : ''}</span>
+            <CountPicker id="pop-arrows" value={clean[key]} glyph="›" onpick={(n) => (s[key] = n)} />
+          </div>
+        {/if}
+      {:else}
+        <p class="hint">Marks are hidden. Tick Show marks to draw them.</p>
+      {/if}
+    {:else if popupSlot !== null}
+      <div class="pop-head"><span>Point {names[popupSlot]}</span></div>
+      <label class="group">
+        <span class="name">Letter</span>
+        <input type="text" maxlength="4" placeholder={'ABCDEF'[popupSlot]} bind:value={s[`name${popupSlot + 1}` as 'name1']} />
+      </label>
+      <p class="hint">Leave it blank for no letter there.</p>
+    {/if}
+  </Popover>
+{/if}
 
 <style>
   .card-head { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -350,13 +486,12 @@
   .shortcuts button { font-weight: 700; font-size: 0.82rem; }
   .shortcuts button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .pair-row { display: grid; grid-template-columns: 3.6rem auto 3.6rem auto; align-items: center; gap: 0.3rem; }
-  .pname { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.02rem; text-align: right; padding-right: 0.15rem; white-space: nowrap; }
-  .shared { grid-column: span 2; font-size: 0.8rem; color: var(--muted); padding-left: 0.3rem; }
-  .pair-row :global(.part-label) { height: 2.2rem; }
+  .on-figure { margin-top: 0.2rem; }
+  .stage { position: relative; }
+  .label-handle { cursor: move; touch-action: none; }
 
   .row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
-  .row > :global(.caret-field) { flex: 1; min-width: 0; }
+  .row :global(.caret-field) { flex: 1; min-width: 0; }
   .mname { width: 4rem; flex: none; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.05rem; }
   .fixed { flex: 1; font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; padding-left: 0.6rem; color: var(--muted); }
   .suffix { width: 1.6rem; flex: none; font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; color: var(--muted); }

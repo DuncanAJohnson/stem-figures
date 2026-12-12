@@ -325,7 +325,7 @@ How the two triangles sit together: separate (side by side, the copy slid, flipp
 _Avoid_: Arrangement, configuration, type
 
 **Matching parts**:
-A side or angle of one triangle and the side or angle of the other that the congruence pairs it with: corresponding parts. Their congruence marks are set once and drawn on both, so they can't disagree; each part keeps its own label. One part can match itself when both triangles share it, like a kite's diagonal (the reflexive property) or overlapping triangles' shared angle. Overlapping triangles' long sides run through the other triangle's corner, so they're marked by their outer pieces instead.
+A side or angle of one triangle and the side or angle of the other that the congruence pairs it with: corresponding parts. Their congruence marks are set once and drawn on both, so they can't disagree; each part keeps its own label. One part can match itself when both triangles share it, like a kite's diagonal (the reflexive property) or overlapping triangles' shared angle. Overlapping triangles' long sides run through the other triangle's corner, so they're marked by their outer pieces instead. Each part is labeled and marked by clicking it on the figure, which also lights up the part it matches.
 _Avoid_: Corresponding parts (fine in teaching), pair (alone)
 
 **Shortcut**:
