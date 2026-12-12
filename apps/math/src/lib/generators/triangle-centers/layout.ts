@@ -15,7 +15,7 @@
 import { LABEL_SCALE } from '$shared/labelSize'
 import {
   ARC, ARC_GAP, ARROW, ARROW_GAP, ARROW_W, BASE_FS, BASE_NAME_FS, PAD, TICK, TICK_GAP,
-  layoutShape, type HeightSpec, type LabelSpec, type ShapeLayout,
+  layoutShape, type HeightSpec, type LabelSpec, type PlacedLabel, type ShapeLayout,
 } from '$lib/shapes/layout.js'
 import { roundTo, type LabelMode, type LineLabelMode, type LineStyle } from '$lib/shapes/parts.js'
 import { labelPlacer } from '$lib/shapes/placeLabels.js'
@@ -24,7 +24,7 @@ import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
 import { cornersOf } from '../triangle/layout.js'
 import { OPPOSITE, type Part, type Side, type Solved, type Vertex } from '../triangle/solve.js'
 import { bisectorFoot, centroid, circumcenter, exitAlong, footOn, incenter, midpoint, orthocenter } from './geometry.js'
-import { ANGLES, SIDES, centerName, midsegmentsOf, sidesWithPoints, type Segment, type Settings } from './settings.js'
+import { ANGLES, SIDES, centerName, midsegmentsOf, sidesInParts, sidesWithPoints, type Segment, type Settings } from './settings.js'
 
 const RIGHT = 1e-6 // how close to 90° counts as a right angle
 const SQUARE = 12 // a right-angle square where a line meets a side
@@ -38,6 +38,12 @@ export type CentersLayout = ShapeLayout & {
   center: Vec | null
   /** Each labelable segment's length, in the triangle's units, for the settings panel to show. */
   lengths: Partial<Record<Segment, number>>
+  /** Each labelable segment's ends, for clicking it on the figure. */
+  ends: Partial<Record<Segment, [Vec, Vec]>>
+  /** The ticks on each segment, as drawn. */
+  segmentTicks: Partial<Record<Segment, number>>
+  /** The points on the sides, where they're drawn. */
+  points: Partial<Record<Side, Vec>>
 }
 
 /** The center of a construction that has one, for any three corners. */
@@ -103,6 +109,7 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
           }
         })
   const mids = midsegmentsOf(s)
+  const parts = sidesInParts(s)
   const label = (side: Side): LabelSpec => ({ mode: s[`${side}Label`], text: s[`${side}Text`], given: given[side] != null, typed: given[side] != null ? s[side] : '' })
 
   const shape = layoutShape({
@@ -112,7 +119,8 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     sized: triangle.sized,
     labels: Object.fromEntries(SIDES.map((side) => [side, label(side)])),
     arcs: {},
-    ticks: {},
+    // A side split into labeled parts has its ticks on the parts.
+    ticks: Object.fromEntries(SIDES.filter((side) => !parts.includes(side)).map((side) => [side, s[`${side}Ticks`]])),
     // A side with a midsegment parallel to it gets its arrows in the middle, unless its own midpoint is there (see below).
     arrows: s.marks && mids.length === 1 ? { [mids[0]]: 1 } : {},
     heights,
@@ -145,6 +153,10 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
   const unitText = s.unit.trim() ? ` ${s.unit.trim()}` : ''
   /** What's written on a segment of length `length` (figure units), or null. */
   const lengths: Partial<Record<Segment, number>> = {}
+  const segEnds: Partial<Record<Segment, [Vec, Vec]>> = {}
+  /** The ticks a segment has: the teacher's, else `auto` (the construction's own) when marks are on. */
+  const segTicks: Partial<Record<Segment, number>> = {}
+  const ticksOf = (id: Segment, auto = 0) => (segTicks[id] = s[`${id}Ticks`] >= 0 ? s[`${id}Ticks`] : s.marks ? auto : 0)
   const segmentBox = (id: Segment, length: number): MathBox | null => {
     lengths[id] = length / shape.scale
     const mode = lineMode(s[`${id}Label`])
@@ -215,12 +227,15 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
    * A segment's label beside its middle: on the `prefer` side when given, else
    * on the side with more room, unless that side is taken.
    */
-  const labelSegment = (id: Segment, p: Vec, q: Vec, prefer?: Vec): Vec | null => {
+  const labelSegment = (id: Segment, p: Vec, q: Vec, prefer?: Vec, tickShift = 0): Vec | null => {
+    segEnds[id] = [p, q]
+    const count = ticksOf(id)
+    if (count && len(sub(q, p)) > 1e-6) tickAt(add(midpoint(p, q), mul(unit(sub(q, p)), tickShift)), unit(sub(q, p)), count)
     const box = segmentBox(id, len(sub(q, p)))
     if (!box || len(sub(q, p)) < 1e-6) return null
     const t = unit(sub(q, p))
     let across = perp(t)
-    const spot = (d: Vec) => add(midpoint(p, q), mul(d, 6 + reach(box, d)))
+    const spot = (d: Vec) => add(midpoint(p, q), mul(d, (count ? TICK + 6 : 6) + reach(box, d)))
     if (prefer) {
       if (dot(across, prefer) < 0) across = mul(across, -1)
     } else {
@@ -271,9 +286,10 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
   const marked = sidesWithPoints(s)
   const halves = (side: Side, point: Vec, equal: boolean) => {
     const { p, q, t, out } = frame(side)
-    const count = s.marks && equal ? marked.indexOf(side) + 1 : 0
     for (const [id, a, b] of [[`${side}a`, p, point], [`${side}b`, point, q]] as [Segment, Vec, Vec][]) {
       const c = midpoint(a, b)
+      segEnds[id] = [a, b]
+      const count = ticksOf(id, equal ? marked.indexOf(side) + 1 : 0)
       if (count) tickAt(c, t, count)
       const box = segmentBox(id, len(sub(b, a)))
       if (box) place(id, box, add(c, mul(out, (count ? TICK + 6 : 6) + reach(box, out))), t, out, 0.3 * len(sub(b, a)))
@@ -367,6 +383,17 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
       const d = sub(F, P[v])
       lengths[`h${v}`] = len(d) / shape.scale
       if (len(d) < 1e-6) continue
+      segEnds[`h${v}`] = [P[v], F]
+      const count = ticksOf(`h${v}`)
+      if (count) {
+        tickAt(midpoint(P[v], F), unit(d), count)
+        // Its label (placed by the shape layout) moves out past the ticks.
+        const l = labels.find((l) => l.part === `h${v}`)
+        if (l) {
+          ;[l.cx, l.cy] = add([l.cx, l.cy], mul(l.across, TICK))
+          ;[l.x, l.y] = [l.cx - l.box.w / 2, l.cy + (l.box.asc - l.box.desc) / 2]
+        }
+      }
       const tH = dot(sub(O, P[v]), d) / dot(d, d)
       if (tH > 1 + 1e-6) {
         extensions.push([F, O])
@@ -398,7 +425,10 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
       const p = midpoint(P[a], P[third])
       const q = midpoint(P[b], P[third])
       lines.push({ part: `m${m}`, from: p, to: q, style: s.style })
-      if (s.marks) arrowsAt(midpoint(p, q), unit(sub(q, p)), i + 1)
+      // Ticks the teacher put on it sit apart from its arrows, the arrows toward its far end.
+      const t = unit(sub(q, p))
+      const both = s.marks && ticksOf(`m${m}`) ? 1 : 0
+      if (s.marks) arrowsAt(add(midpoint(p, q), mul(t, both * ((i + 1) * ARROW_GAP) / 2 + both * 4)), t, i + 1)
       // With all three drawn, each side's middle is a corner of the midsegments, so its arrows go between that and its ticks.
       if (s.marks && mids.length > 1) arrowsAt(add(P[a], mul(sub(P[b], P[a]), 5 / 8)), unit(sub(P[b], P[a])), i + 1)
     })
@@ -406,8 +436,51 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     for (const m of mids) {
       const third = ANGLES.find((v) => !m.includes(v))!
       const [p, q] = ends(m).map((v) => midpoint(P[v], P[third]))
-      labelSegment(`m${m}`, p, q, unit(sub(P[third], midpoint(p, q))))
+      const ticks = ticksOf(`m${m}`)
+      labelSegment(`m${m}`, p, q, unit(sub(P[third], midpoint(p, q))), s.marks && ticks ? -(ticks * TICK_GAP) / 2 - 4 : 0)
     }
+  }
+
+  // The triangle's own angles: arcs and a label where the teacher asked for
+  // them. The label sits in the widest part of the angle left by the lines
+  // drawn from its corner, so none runs through it. At a right angle the
+  // square marks it; the incenter's bisected angles already have their arcs.
+  const bisected = kind === 'incenter' && s.marks
+  for (const v of ANGLES) {
+    const [a, b] = ANGLES.filter((w) => w !== v)
+    const [u1, u2] = [unit(sub(P[a], P[v])), unit(sub(P[b], P[v]))]
+    const spread = Math.acos(Math.max(-1, Math.min(1, dot(u1, u2))))
+    const right = v === rightAt
+    const room = 0.4 * Math.min(len(sub(P[a], P[v])), len(sub(P[b], P[v])))
+    const mode = s[`${v}Label`] === 'auto' ? (given[v] != null ? 'measure' : 'none') : s[`${v}Label`]
+    const box =
+      mode === 'text' ? layoutMath(s[`${v}Text`], FS) : mode === 'measure' ? layoutMath(given[v] != null ? s[v] : roundTo(triangle.angles[v], s.round), FS, { suffix: '°' }) : null
+    const count = right && s.marks ? 0 : bisected ? 0 : box ? Math.max(1, s[`${v}Arcs`]) : s[`${v}Arcs`]
+    const r0 = Math.min(ARC, room)
+    if (count) arcAt(P[v], u1, u2, r0, count, () => 0)
+    if (!box) continue
+    const outer = right && s.marks ? Math.min(14, room) * Math.SQRT2 : bisected ? Math.min(ARC, room) + 2 * ARC_GAP : count ? r0 + (count - 1) * ARC_GAP : 0
+    // The lines out from this corner that run inside its angle.
+    const between = (p: Vec, q: Vec) => Math.acos(Math.max(-1, Math.min(1, dot(p, q))))
+    const rays = [...lines.map((l) => [l.from, l.to] as [Vec, Vec]), ...extensions]
+      .flatMap(([p, q]) => (len(sub(p, P[v])) < ON ? [q] : len(sub(q, P[v])) < ON ? [p] : []))
+      .map((e) => unit(sub(e, P[v])))
+      .filter((r) => {
+        const [w1, w2] = [between(u1, r), between(u2, r)]
+        return Math.abs(w1 + w2 - spread) < 1e-6 && Math.min(w1, w2) > 1e-3
+      })
+      .sort((p, q) => between(u1, p) - between(u1, q))
+    const edges = [u1, ...rays, u2]
+    let [e1, e2, gap] = [u1, u2, -1]
+    for (let k = 0; k < edges.length - 1; k++) {
+      const g = between(edges[k], edges[k + 1])
+      if (g > gap + 1e-9) [e1, e2, gap] = [edges[k], edges[k + 1], g]
+    }
+    const mid = unit(add(e1, e2))
+    const half = Math.sin(gap / 2) || 1
+    const toSide = Math.max(...[e1, e2].map((u) => (reach(box, perp(u)) + 3) / half))
+    const d = Math.max(outer + 5 + reach(box, mid), toSide)
+    place(v, box, add(P[v], mul(mid, d)), mid, perp(mid))
   }
 
   // The center: a dot and its name in the widest gap between the lines
@@ -419,6 +492,18 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     nameAt('o', name, O, [dir, turn(dir, 25), turn(dir, -25)])
   }
   pointNames()
+
+  // A whole side's label moves out past the name of the point on it, which sits at the same spot.
+  const apart = (l: PlacedLabel, m: PlacedLabel) =>
+    Math.abs(l.cx - m.cx) >= (l.box.w + m.box.w) / 2 + 3 || Math.abs(l.cy - m.cy) >= (l.box.asc + l.box.desc + m.box.asc + m.box.desc) / 2 + 2
+  for (const side of SIDES) {
+    const l = labels.find((x) => x.part === side)
+    const names = labels.filter((x) => x.part === `p${side}` || (x.part[0] === 'f' && OPPOSITE[x.part[1] as Vertex] === side))
+    for (let k = 0; l && k < 30 && names.some((m) => !apart(l, m)); k++) {
+      ;[l.cx, l.cy] = add([l.cx, l.cy], mul(l.across, 3))
+      ;[l.x, l.y] = [l.cx - l.box.w / 2, l.cy + (l.box.asc - l.box.desc) / 2]
+    }
+  }
 
   // The frame holds the triangle, every line, circle and label.
   const points: Vec[] = [...corners, ...extensions.flat(), ...lines.flatMap((l) => [l.from, l.to]), ...dots]
@@ -443,5 +528,8 @@ export function buildCenters(s: Settings, triangle: Pick<Solved, 'angles' | 'sid
     circles,
     center: O,
     lengths,
+    ends: segEnds,
+    segmentTicks: segTicks,
+    points: pointsOn,
   }
 }

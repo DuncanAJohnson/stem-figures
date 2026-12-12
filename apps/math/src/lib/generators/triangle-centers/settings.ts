@@ -13,10 +13,16 @@
 //   oAB        from the center to the point on AB
 //   hA         the altitude from A (orthocenter)
 //   mAB        the midsegment parallel to AB
+//
+// Each segment's ticks (`cATicks`) are -1 to mark it the construction's way
+// (ticks on the halves of a side split at its midpoint, none elsewhere), or
+// 0–3 as the teacher set them on the figure. The triangle's own angles can be
+// labeled and given arcs (`ALabel`, `AArcs`), and a side without a point on
+// it can have ticks (`ABTicks`), all set by clicking them on the figure.
 
 import { cleanLabelSize, type LabelSize } from '$shared/labelSize'
 import {
-  LABEL_MODES, LINE_STYLES, ROUNDING,
+  LABEL_MODES, LINE_STYLES, MARKS, ROUNDING,
   cleanAgainst, oneOf, queryAgainst, readMoved, writeMoved,
   type LabelMode, type LineStyle, type RawSettings,
 } from '$lib/shapes/parts.js'
@@ -59,9 +65,12 @@ export const SEGMENTS = [
 ] as const
 export type Segment = (typeof SEGMENTS)[number]
 
-export type Settings = { [K in `name${Vertex}` | Part | `point${Side}`]: string } & { [K in `${Side}Label` | `${Segment}Label`]: LabelMode } & {
-  [K in `${Side}Text` | `${Segment}Text`]: string
-} & { [K in (typeof CENTER_NAME)[Meeting]]: string } & {
+/** A segment's ticks: -1 for the construction's own, or 0–3 set by the teacher. */
+export const SEGMENT_TICKS = [-1, 0, 1, 2, 3]
+
+export type Settings = { [K in `name${Vertex}` | Part | `point${Side}`]: string } & { [K in `${Part}Label` | `${Segment}Label`]: LabelMode } & {
+  [K in `${Part}Text` | `${Segment}Text`]: string
+} & { [K in `${Vertex}Arcs` | `${Side}Ticks` | `${Segment}Ticks`]: number } & { [K in (typeof CENTER_NAME)[Meeting]]: string } & {
   center: Center
   reach: Reach
   midsegment: Midsegments
@@ -92,8 +101,9 @@ export const DEFAULT_SETTINGS = {
   AB: '10',
   BC: '',
   CA: '',
-  ...parts(SIDES, (k) => [[`${k}Label`, 'none'], [`${k}Text`, '']]),
-  ...parts(SEGMENTS, (k) => [[`${k}Label`, 'none'], [`${k}Text`, '']]),
+  ...parts(SIDES, (k) => [[`${k}Label`, 'none'], [`${k}Text`, ''], [`${k}Ticks`, 0]]),
+  ...parts(ANGLES, (k) => [[`${k}Label`, 'none'], [`${k}Text`, ''], [`${k}Arcs`, 0]]),
+  ...parts(SEGMENTS, (k) => [[`${k}Label`, 'none'], [`${k}Text`, ''], [`${k}Ticks`, -1]]),
   pointBC: 'D', // the points on the sides: midpoints, feet or where the circle touches
   pointCA: 'E',
   pointAB: 'F',
@@ -126,7 +136,10 @@ export const FIGURE_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]
 export function cleanSettings(s: RawSettings): Settings {
   const d = DEFAULT_SETTINGS
   const out = cleanAgainst(d, s)
-  for (const k of [...SIDES, ...SEGMENTS]) out[`${k}Label`] = oneOf(LABEL_MODES, out[`${k}Label`], 'none')
+  for (const k of [...ANGLES, ...SIDES, ...SEGMENTS]) out[`${k}Label`] = oneOf(LABEL_MODES, out[`${k}Label`], 'none')
+  for (const v of ANGLES) out[`${v}Arcs`] = oneOf(MARKS, out[`${v}Arcs`], 0)
+  for (const side of SIDES) out[`${side}Ticks`] = oneOf(MARKS, out[`${side}Ticks`], 0)
+  for (const k of SEGMENTS) out[`${k}Ticks`] = oneOf(SEGMENT_TICKS, out[`${k}Ticks`], -1)
   for (const v of ANGLES) out[`name${v}`] = out[`name${v}`].slice(0, 4)
   for (const side of SIDES) out[`point${side}`] = out[`point${side}`].slice(0, 4)
   for (const key of Object.values(CENTER_NAME)) out[key] = out[key].slice(0, 4)
@@ -191,3 +204,6 @@ export function segmentsOf(s: Settings): Segment[] {
       return [...midsegmentsOf(s).map((m) => `m${m}` as Segment), ...halves(sidesWithPoints(s))]
   }
 }
+
+/** The sides split into two labeled parts in this construction (AF and FB, say), which are clicked instead of the whole side. */
+export const sidesInParts = (s: Settings): Side[] => SIDES.filter((side) => segmentsOf(s).includes(`${side}a` as Segment))

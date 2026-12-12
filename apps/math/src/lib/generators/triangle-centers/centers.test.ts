@@ -147,3 +147,39 @@ describe('the figure', () => {
     }
   })
 })
+
+describe('marks and labels set on the figure', () => {
+  test('a segment’s ticks replace the construction’s, and any segment can have them', () => {
+    const { figure } = build({ ABaTicks: '0', spokes: '1', cATicks: '2', cBTicks: '2' })
+    expect(figure.segmentTicks).toMatchObject({ ABa: 0, ABb: 1, BCa: 2, cA: 2, cB: 2, cC: 0 })
+    expect(figure.ticks).toHaveLength(1 + 2 * 2 + 2 * 3 + 2 + 2)
+    // Set by the teacher, they stay with marks off; the construction's go.
+    expect(build({ marks: '0', spokes: '1', cATicks: '2' }).figure.ticks).toHaveLength(2)
+  })
+
+  test('a side not split into parts can have ticks; a split one has them on its parts', () => {
+    expect(build({ center: 'incenter', ABTicks: '2' }).figure.ticks).toHaveLength(2)
+    expect(build({ ABTicks: '2' }).figure.ticks).toHaveLength(2 * (1 + 2 + 3))
+  })
+
+  test('an angle can be labeled and given arcs, its label clear of the lines from its corner', () => {
+    const { figure } = build({ center: 'centroid', ALabel: 'measure', BLabel: 'text', BText: 'x', CArcs: '2' })
+    expect(figure.labels.filter((l) => ['A', 'B', 'C'].includes(l.part)).map((l) => [l.part, l.box.items.map((i) => ('text' in i ? i.text : '')).join('')])).toEqual([
+      ['A', '50°'],
+      ['B', 'x'],
+    ])
+    expect(figure.arcs).toHaveLength(1 + 1 + 2)
+    // The label at A sits off the median from A.
+    const A = figure.corners[0]
+    const median = figure.lines.find((l) => l.part === 'mA')!
+    const label = figure.labels.find((l) => l.part === 'A')!
+    expect(off([label.cx, label.cy], A, median.to)).toBeGreaterThan(8)
+  })
+
+  test('the incenter’s bisected angles keep their own arcs, and a right angle its square', () => {
+    expect(build({ center: 'incenter', AArcs: '3' }).figure.arcs).toHaveLength(2 * (1 + 2 + 3))
+    const right = build({ A: '', B: '90', AB: '6', BC: '8', BLabel: 'measure', BArcs: '2' }).figure
+    expect(right.arcs).toHaveLength(0)
+    expect(right.labels.some((l) => l.part === 'B')).toBe(true)
+  })
+})
