@@ -68,21 +68,28 @@ describe('the drawing', () => {
     expect(tinted.length).toBeLessThan(faces.length)
   })
 
-  test('labels: counts, lengths, a blank line, or nothing', () => {
-    const f = buildCubes(box({ lengthLabel: 'count', widthLabel: 'blank', heightLabel: 'none' }))
-    expect(f.labels.map((l) => l.part)).toEqual(['length'])
+  test('labels: counts, lengths or nothing on every edge, and any edge left blank', () => {
+    const f = buildCubes(box({ blank: 'width' }))
+    expect(f.labels.map((l) => l.part)).toEqual(['length', 'height'])
     expect(f.blanks.length).toBe(1)
     const one = buildCubes(box({ length: 1 }))
     expect(one.labels.find((l) => l.part === 'length')!.box.w).toBeLessThan(f.labels[0].box.w)
+    expect(buildCubes(box({ labels: 'none' })).labels).toEqual([])
+    const asked = buildCubes(box({ labels: 'none', blank: 'height', missing: 'question' }))
+    expect(asked.labels.map((l) => l.part)).toEqual(['height'])
+    expect(asked.blanks).toEqual([])
   })
 })
 
 describe('in words', () => {
   test('the answer key', () => {
     expect(answerLines(box({ length: 5, height: 4 }))).toEqual(['Volume: 5 × 3 × 4 = 60 cubic units'])
-    expect(answerLines(box({ length: 4, width: 2, lengthLabel: 'length' }))).toEqual(['Volume: 4 × 2 × 3 = 24 cm³'])
-    expect(answerLines(box({ length: 5, width: 4, fill: 'layers', layers: 2, column: false, heightLabel: 'blank' }))).toEqual([
+    expect(answerLines(box({ length: 4, width: 2, labels: 'length' }))).toEqual(['Volume: 4 × 2 × 3 = 24 cm³'])
+    expect(answerLines(box({ length: 5, width: 4, fill: 'layers', layers: 2, column: false, blank: 'height' }))).toEqual([
       'Height: 3 cubes', 'Volume: 5 × 4 × 3 = 60 cubic units', 'Cubes shown: 40', 'Cubes still needed to fill the box: 20',
+    ])
+    expect(answerLines(box({ length: 4, labels: 'length', unit: 'in', blank: 'length,width', missing: 'question' }))).toEqual([
+      'Length: 4 in', 'Width: 3 in', 'Volume: 4 × 3 × 3 = 36 in³',
     ])
   })
 

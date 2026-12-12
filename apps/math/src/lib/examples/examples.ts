@@ -750,7 +750,7 @@ export const EXAMPLES: Example[] = [
       alt: 'A rectangular prism built of 1 cm cubes, labeled 4 cm, 2 cm and 3 cm',
       caption:
         'A box built of unit cubes with its edges labeled as lengths instead of counts: 4 cm along the front, 2 cm going back and 3 cm high. Use it to connect counting cubes to multiplying length, width and height, with the volume in cubic centimeters.',
-      settings: { width: 2, lengthLabel: 'length', widthLabel: 'length', heightLabel: 'length' },
+      settings: { width: 2, labels: 'length' },
     },
     {
       slug: 'box-with-two-layers-of-cubes-and-a-missing-height',
@@ -758,7 +758,7 @@ export const EXAMPLES: Example[] = [
       alt: 'An open box 5 cubes long and 4 wide with two layers of cubes filled, its height labeled with a blank line',
       caption:
         'The outline of a box, 5 cubes long and 4 wide, with its bottom two layers of unit cubes filled and no column, and a blank line for its height. Tell students how many cubes fill the box and ask for the height.',
-      settings: { length: 5, width: 4, fill: 'layers', layers: 2, column: false, heightLabel: 'blank' },
+      settings: { length: 5, width: 4, fill: 'layers', layers: 2, column: false, blank: 'height' },
     },
   ]),
 

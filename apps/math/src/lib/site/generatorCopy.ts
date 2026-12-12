@@ -655,13 +655,14 @@ export const COPY: Record<string, GeneratorCopy> = {
     heading: 'Boxes built of unit cubes, for counting volume',
     intro: [
       'The Unit Cubes Generator draws a rectangular prism built of unit cubes, from 1 to 10 cubes long, wide and high. Every cube can be drawn, or just the outline of the box with its bottom layer filled and a column up one corner, or with a single row of cubes along its length, width and height. The edges round the back of the box are dashed.',
-      'Teachers use it when students first meet volume: counting the cubes in a layer and the layers in a box, finding how many more cubes fill a box, and moving from counting to multiplying length × width × height. Each edge can be labeled with its number of cubes, a length like 4 cm, a blank line, or nothing.',
+      'Teachers use it when students first meet volume: counting the cubes in a layer and the layers in a box, finding how many more cubes fill a box, and moving from counting to multiplying length × width × height. The edges can be labeled with their number of cubes, a length like 4 cm, or nothing, and any edge can be left as a blank line or a question mark for students to work out.',
     ],
     settings: [
       'The length, width and height, each 1 to 10 cubes',
       'Which cubes are drawn: every one, the bottom layers with a column showing the height, or one row along each edge',
       'How many layers are filled from the bottom, and whether the column shows',
-      'Each edge labeled with its cube count, its length with a unit (cm, m, mm, in, ft, yd or units), a blank line, or nothing',
+      'The edges labeled with their cube counts, their lengths with a unit (cm, m, mm, in, ft, yd or units), or nothing',
+      'Any edges left for students to find, shown as a blank line or a question mark',
       'The rows of cubes along the labeled edges tinted blue, so students see what was counted',
       'Small, medium or large labels',
     ],
@@ -672,7 +673,11 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'Can I label the edges in centimeters instead of cubes?',
-        a: 'Yes. Pick Length in the label box beside an edge, and choose the unit under Labels. Each cube is then one unit long, so a 4-cube edge reads 4 cm.',
+        a: 'Yes. Under Labels, choose Length and pick the unit. Each cube is then one unit long, so a 4-cube edge reads 4 cm. All three edges change together.',
+      },
+      {
+        q: 'How do I leave the height for students to find?',
+        a: 'Under Labels, pick Height under Left for students to find. It gets a blank line, or a question mark if you choose that, while the other edges keep their labels. Pick more than one edge if you like; the answer key gives each one.',
       },
       {
         q: 'Why are some cubes blue?',

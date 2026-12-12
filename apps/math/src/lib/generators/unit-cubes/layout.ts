@@ -15,7 +15,7 @@ import { LABEL_SCALE } from '$shared/labelSize'
 import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
 import { labelPlacer } from '$lib/shapes/placeLabels.js'
 import { add, dot, len, mul, perp, r1, reach, sub, unit, type Vec } from '$lib/shapes/vec.js'
-import { EDGES, layersOf, type Edge, type Settings } from './settings.js'
+import { blankEdges, layersOf, type Edge, type Settings } from './settings.js'
 
 export type { Vec } from '$lib/shapes/vec.js'
 
@@ -130,12 +130,13 @@ export function buildCubes(s: Settings) {
   // width beside the bottom edge running back on the right, the height left of the front.
   const { labels, place } = labelPlacer('')
   const blankBox = (): MathBox => ({ w: FS * 2.6, asc: FS * 0.75, desc: FS * 0.1, items: [] })
+  const blank = blankEdges(s)
   const content = (k: Edge): MathBox | null => {
     const n = String(s[k])
-    const mode = s[`${k}Label`]
-    if (mode === 'count') return layoutMath(n, FS, { suffix: s[k] === 1 ? ' cube' : ' cubes' })
-    if (mode === 'length') return layoutMath(n, FS, { suffix: ` ${s.unit}` })
-    return mode === 'blank' ? blankBox() : null
+    if (blank.includes(k)) return s.missing === 'question' ? layoutMath('?', FS, { upright: true }) : blankBox()
+    if (s.labels === 'count') return layoutMath(n, FS, { suffix: s[k] === 1 ? ' cube' : ' cubes' })
+    if (s.labels === 'length') return layoutMath(n, FS, { suffix: ` ${s.unit}` })
+    return null
   }
   const middle = at([L / 2, H / 2, W / 2])
   const labelOn = (k: Edge, a: Vec, b: Vec, side?: Vec) => {
@@ -175,9 +176,9 @@ export function buildCubes(s: Settings) {
 /** The answer key: any edge left blank, the box’s volume, and, partly filled, how many more cubes would fill it. */
 export function answerLines(s: Settings): string[] {
   const { total, shown } = countCubes(s)
-  const lengths = EDGES.some((k) => s[`${k}Label`] === 'length')
+  const lengths = s.labels === 'length'
   const volume = lengths ? (s.unit === 'units' ? `${total} cubic units` : `${total} ${s.unit}³`) : `${total} cubic units`
-  const lines = EDGES.filter((k) => s[`${k}Label`] === 'blank').map((k) => {
+  const lines = blankEdges(s).map((k) => {
     const n = s[k]
     return `${k[0].toUpperCase()}${k.slice(1)}: ${lengths ? `${n} ${s.unit}` : `${n} ${n === 1 ? 'cube' : 'cubes'}`}`
   })
