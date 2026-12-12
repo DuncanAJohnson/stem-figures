@@ -24,6 +24,7 @@
   import { buildSimilar, typedFor } from './layout.js'
   import { LAYOUT_ABOUT, LAYOUT_NAMES, LAYOUTS, partsOf, triangleFirst, type AnglePart, type LayoutId, type LengthPart, type ShapeId } from './parts.js'
   import PartOptions from './PartOptions.svelte'
+  import { namerOf } from './names.js'
   import { partOfLabel, pickableOf } from './pick.js'
   import SimilarFigure from './SimilarFigure.svelte'
   import {
@@ -60,24 +61,18 @@
   type Part = LengthPart | AnglePart
   const isAngle = (p: Part) => 'at' in p
 
-  // Names as the teacher has them; a part with unnamed ends is named by what it is.
-  const named = (p: string) => clean[`name${p}`]?.trim() ?? ''
-  function partName(p: Part): string {
-    if (isAngle(p)) {
-      const { at, from, to } = p as AnglePart
-      if (clean.layout === 'side') return `∠${named(at) || at}`
-      if ([from, at, to].every(named)) return `∠${named(from)}${named(at)}${named(to)}`
-      return p.about ?? `∠${named(at) || at}`
-    }
-    const { from, to } = p as LengthPart
-    if (named(from) && named(to)) return `${named(from)}${named(to)}`
-    return p.about ?? `${from}${to}`
-  }
+  // What each part is called: by its points' names, or by what or where it is when they have none.
+  const names = $derived(namerOf(clean.layout, clean.shape, parts, (p) => clean[`name${p}`] ?? ''))
   const measureName = (key: MeasureKey) => {
     if (key === 'h') return 'Height'
-    if (key.length === 1) return `∠${named(key) || key}`
-    const part = parts.lengths.find((l) => l.id === key)
-    return part ? partName(part) : key
+    const part = partOfMeasure(key)
+    const p = part && (part.kind === 'line' ? lengthOf(part.key) : angleOf(part.key))
+    return p ? names.short(p) : key
+  }
+  const measureNamed = (key: MeasureKey) => {
+    const part = partOfMeasure(key)
+    const p = part && (part.kind === 'line' ? lengthOf(part.key) : angleOf(part.key))
+    return key === 'h' || !p || names.named(p)
   }
   const measureAbout: Partial<Record<LayoutId, Partial<Record<MeasureKey, string>>>> = {
     altitude: { AD: 'one part of the hypotenuse', BD: 'the other part' },
@@ -160,26 +155,14 @@
 
   /** What a part is called, in its popup and to a screen reader. */
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1)
-  // "its shadow" says whose: on the ground, the copy's parts are the second object's.
-  const whose = (about: string, copy?: boolean) => (ground ? about.replace(/\bits /, `the ${copy ? 'second' : 'first'} object’s `) : about)
   function pickedName(part: Picked) {
     if (part.kind === 'point') {
       const p = pointOf(part.key)
-      const about = p?.about ? whose(p.about, p.copy) : ''
-      if (!named(part.key)) return about ? cap(about) : 'Unnamed point'
-      return `Point ${named(part.key)}${about ? `, ${about}` : ''}`
+      return p ? names.point(p) : ''
     }
     const p = part.kind === 'line' ? lengthOf(part.key) : angleOf(part.key)
-    return p ? describe(p) : ''
+    return p ? names.full(p) : ''
   }
-  function describe(p: Part) {
-    const name = partName(p)
-    const about = p.about ? whose(p.about, p.copy) : ''
-    if (name === p.about) return cap(about)
-    return `${isAngle(p) || ground ? name : `Side ${name}`}${about ? `, ${about}` : ''}`
-  }
-  /** A part's name inside a sentence: "the first object", "side AB". */
-  const inSentence = (name: string) => (/^(The|Side) /.test(name) ? name[0].toLowerCase() + name.slice(1) : name)
   /** The matching part on the other figure, by name, for the popup to say. */
   function matchOf(p: Part): Part | null {
     const all: Part[] = [...parts.lengths, ...parts.angles]
@@ -263,7 +246,7 @@
       {#each own as key}
         {@const name = measureName(key)}
         {@const about = measureAbout[clean.layout]?.[key]}
-        {@const unnamed = name === lengthOf(key)?.about}
+        {@const unnamed = !measureNamed(key)}
         <div
           class="row" role="group" data-measure={key} onpointerenter={() => (hinted = key)}
           onpointerleave={() => hinted === key && !document.activeElement?.closest(`.row[data-measure="${key}"]`) && (hinted = null)}
@@ -297,7 +280,7 @@
     <Section title="Drawing" icon={Scaling} summary={drawingSummary}>
       <label class="check">
         <input type="checkbox" bind:checked={s.toScale} />
-        <span>Drawn to scale <span class="hint">Untick to draw the copy only a little bigger or smaller, with a note, when the labels don't fit the drawing.</span></span>
+        <span>Drawn to scale <span class="hint">Untick when the labels don't fit: the copy is drawn only a little bigger or smaller, with a note.</span></span>
       </label>
       {#if !clean.toScale}
         <label class="field">
@@ -429,7 +412,7 @@
         {#if value}<span class="measure">{value}</span>{/if}
       </div>
       {#if match}
-        <p class="hint">Matches {inSentence(describe(match))}{ground ? '' : ` on the ${match.copy ? 'copy' : 'first figure'}`}.</p>
+        <p class="hint">Matches {names.matching(match)}.</p>
       {/if}
       <PartOptions
         {s} id={p.id} angle={!!angle} arrows={!!length?.arrows} measure={!!angle || m.sized}
@@ -441,6 +424,8 @@
         <span class="name">Name</span>
         <input type="text" maxlength="4" placeholder={point.id} bind:value={s[`name${point.id}` as `name${string}`]} />
       </label>
+      {@const match = point.copy ? pointOf(point.match ?? '') : parts.points.find((q) => q.match === point.id)}
+      {#if match}<p class="hint">Matches {names.matching(match)}.</p>{/if}
       <p class="hint">Leave it empty for an unnamed point.</p>
     {/if}
   </Popover>
