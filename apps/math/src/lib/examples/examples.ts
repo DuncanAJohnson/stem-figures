@@ -2120,6 +2120,100 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('tape-diagram', [
+    {
+      slug: 'ratio-tape-diagram-boys-to-girls-2-to-3',
+      title: 'Ratio tape diagram: boys to girls 2 : 3 with a total of 40',
+      alt: 'Two tapes lined up on the left, Boys split into 2 equal units and Girls into 3 of the same units, with a brace down the right side across both tapes labeled 40',
+      caption:
+        'A ratio tape diagram for boys to girls in the ratio 2 : 3. The Boys tape has 2 units and the Girls tape has 3, every unit the same length, and a brace across both tapes gives the total, 40 students. Students find one unit, then how many boys and girls there are.',
+      settings: {
+        tapes: [
+          { name: 'Boys', parts: [{ label: '' }, { label: '' }] },
+          { name: 'Girls', parts: [{ label: '' }, { label: '' }, { label: '' }] },
+        ],
+        braces: [{ side: 'right', from: 0, to: 1, label: '40' }],
+        scale: 'equal',
+      },
+    },
+    {
+      slug: 'fraction-division-tape-diagram-3-1-2-divided-by-3-4',
+      title: 'Fraction division tape diagram: 3 1/2 ÷ 3/4',
+      alt: 'A tape of 4 wholes, each split into fourths by thin lines with thick lines between wholes; the first 14 fourths are shaded with a brace over them labeled 3 1/2, and braces under groups of 3 fourths are labeled 1, 2, 3 and 4, with a last brace under 2 fourths labeled 2/3',
+      caption:
+        'How many 3/4 are in 3 1/2? The tape is 4 wholes split into fourths, thick lines between the wholes and thin lines between the fourths, with 3 1/2 shaded and braced above. Braces below count the groups of 3/4: four whole groups, and 2/3 of a group left over.',
+      settings: {
+        tapes: [{ parts: Array.from({ length: 16 }, (_, i) => (i < 14 ? { shade: 'gray' as const } : {})), group: 4 }],
+        braces: [
+          { side: 'above', from: 0, to: 13, label: '3 1/2' },
+          { side: 'below', from: 0, to: 2, label: '1' },
+          { side: 'below', from: 3, to: 5, label: '2' },
+          { side: 'below', from: 6, to: 8, label: '3' },
+          { side: 'below', from: 9, to: 11, label: '4' },
+          { side: 'below', from: 12, to: 13, label: '2/3' },
+        ],
+      },
+    },
+    {
+      slug: 'comparison-tape-diagram-how-many-more',
+      title: 'Comparison tape diagram: how many more?',
+      alt: 'Two tapes lined up on the left, Ava labeled 75 and Ben labeled 45, with a dashed part labeled ? on the end of Ben’s tape reaching to the end of Ava’s',
+      caption:
+        'A comparison model for a “how many more” problem: Ava has 75 and Ben has 45, drawn to scale on the same unit. The dashed part on the end of Ben’s tape is the difference, marked ?, so students can write 45 + ? = 75 or 75 − 45 = ?.',
+      settings: {
+        tapes: [
+          { name: 'Ava', parts: [{ label: '75' }] },
+          { name: 'Ben', parts: [{ label: '45' }, { label: '?', dashed: true }] },
+        ],
+        sizes: [{ label: '?', size: '30' }],
+      },
+    },
+    {
+      slug: 'strip-diagram-whole-above-parts-36-8-4w',
+      title: 'Strip diagram with the whole above the parts: 36 = 8 + 4w',
+      alt: 'Two strips of the same length: the top strip labeled 36, and the bottom strip split into a part labeled 8 and four equal parts labeled w, with the equation 36 = 8 + 4w underneath',
+      caption:
+        'A two-row strip diagram, with the whole as its own strip above the parts rather than a brace. The bottom strip is a known part, 8, and four equal parts w, and the equation 36 = 8 + 4w is written underneath for students to solve.',
+      settings: {
+        tapes: [
+          { parts: [{ label: '36' }] },
+          { parts: [{ label: '8' }, { label: 'w' }, { label: 'w' }, { label: 'w' }, { label: 'w' }] },
+        ],
+        align: 'width',
+        caption: '36=8+4w',
+      },
+    },
+    {
+      slug: 'double-tape-diagram-3x-plus-4-equals-x-plus-12',
+      title: 'Double tape diagram: 3x + 4 = x + 12',
+      alt: 'Two tapes of the same length, the top split into x, x, x and 4, the bottom into x and 12, with the equation 3x + 4 = x + 12 underneath',
+      caption:
+        'An equation with the variable on both sides, as two tapes of the same length: 3x + 4 on top and x + 12 below. Taking one x off each tape leaves 2x + 4 the same length as 12, which students can see before they solve.',
+      settings: {
+        tapes: [
+          { parts: [{ label: 'x' }, { label: 'x' }, { label: 'x' }, { label: '4' }] },
+          { parts: [{ label: 'x' }, { label: '12' }] },
+        ],
+        sizes: [{ label: 'x', size: '4' }],
+        caption: '3x+4=x+12',
+      },
+    },
+    {
+      slug: 'percent-tape-diagram-30-percent-of-50',
+      title: 'Percent tape diagram: 30% of 50',
+      alt: 'A tape split into 10 equal parts each labeled 10%, the first 3 hatched, with a brace over the whole tape labeled 100% = 50 and a brace under the hatched parts labeled 30% = ?',
+      caption:
+        'A percent tape in tenths for finding 30% of 50. Each of the 10 equal parts is 10%, the brace over the tape says the whole is 100% = 50, and the 3 hatched parts are braced below as 30% = ?. The hatching still shows on a black-and-white copy.',
+      settings: {
+        tapes: [{ parts: Array.from({ length: 10 }, (_, i) => ({ label: '10%', ...(i < 3 ? { shade: 'hatch' as const } : {}) })) }],
+        braces: [
+          { side: 'above', from: 0, to: 9, label: '100%=50' },
+          { side: 'below', from: 0, to: 2, label: '30%=?' },
+        ],
+      },
+    },
+  ]),
+
   ...examplesOf('circle', [
     {
       slug: 'central-angle-and-inscribed-angle-on-the-same-arc',

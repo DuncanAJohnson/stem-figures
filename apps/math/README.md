@@ -117,6 +117,14 @@ and `docs/adr/` for decisions.
   own label can be a blank line or a letter), with a key and color or
   black-and-white fills. A value left empty leaves its share as one empty
   sector; a table with no values draws a blank circle.
+- `/tape-diagram` **Tape Diagram Generator**: one to five tapes lined up on
+  the left, each a row of parts labeled with a number, typed math like x or ?,
+  a blank line or nothing, shaded in a light color or hatched for copying, or
+  dashed for a difference, with a thick line every few parts for groups.
+  Braces over or under any parts, or across tapes on the right; parts to
+  scale or equal, one unit for every tape or each the same length, with
+  letters never drawn to their solved size unless typed. Builds the tapes
+  from a sum like 3x + 5 = 26 or 3x + 4 = x + 12.
 - `/<generator>/examples/<slug>` **Example figures** (see below), and
   `/reuse`, how teachers may reuse them.
 - `/about`, `/privacy`, `/sitemap.xml`, `/robots.txt`

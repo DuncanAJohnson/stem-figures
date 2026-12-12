@@ -19,6 +19,8 @@ import { buildScatter } from './scatter-plot/scatter.js'
 import { buildSegments } from './segment-addition/layout.js'
 import * as segment from './segment-addition/settings.js'
 import * as scatter from './scatter-plot/settings.js'
+import { buildTapes } from './tape-diagram/layout.js'
+import * as tape from './tape-diagram/settings.js'
 import { buildCumulative } from './cumulative-frequency/layout.js'
 import * as cumulative from './cumulative-frequency/settings.js'
 import { buildGraph } from './coordinate-grid/graph.js'
@@ -422,6 +424,23 @@ describe('scatter plot', () => {
     const s = scatter.settingsFromParams(params(q))
     const { points, problems, line, r } = scatter.readScatter(s)
     expect({ query: scatter.settingsToQuery(s), points, problems, line, r, plot: buildScatter(s) }).toMatchSnapshot()
+  })
+})
+
+const TAPE = [
+  '',
+  'tape=Ava&part=75&tape=Ben&part=45%7Ctape%3D1&part=%253F%7Ctape%3D1%7Cdashed%3D1&brace=&size=%253F%7C30',
+  'scale=equal&tape=Boys&part=&part=&tape=Girls&part=%7Ctape%3D1&part=%7Ctape%3D1&part=%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3D40&size=',
+  'tape=%7Cgroup%3D4&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=&part=&brace=0-5%7Clabel%3D1%25201%252F2&brace=0-2%7Cside%3Dbelow%7Clabel%3D1&brace=3-5%7Cside%3Dbelow%7Clabel%3D2&size=',
+  'caption=3x%2B4%3Dx%2B12&tape=&part=x&part=x&part=x&part=4&tape=&part=x%7Ctape%3D1&part=12%7Ctape%3D1&brace=&size=x%7C4',
+  'scale=equal&align=width&captionMode=blank&labelSize=large&tape=Before&part=&part=&part=&tape=&part=3%25201%252F2%7Ctape%3D1%7Cmode%3Dblank%7Cshade%3Ddots&part=x%7Ctape%3D1%7Cshade%3Dcross%7Cdashed%3D1&brace=0-1%7Cside%3Dbelow%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3Da%7Cmode%3Dblank&size=',
+  'tape=A&part=x%7Ctape%3D7&brace=5-9&scale=wide&size=x%7Cbig',
+]
+
+describe('tape diagram', () => {
+  test.each(TAPE)('%s', (q) => {
+    const s = tape.settingsFromParams(params(q))
+    expect({ query: tape.settingsToQuery(s), figure: buildTapes(s) }).toMatchSnapshot()
   })
 })
 

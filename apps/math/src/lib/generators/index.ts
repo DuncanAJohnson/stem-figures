@@ -37,6 +37,7 @@ import SegmentAdditionPreview from './segment-addition/Preview.svelte'
 import SpherePreview from './sphere/Preview.svelte'
 import StemAndLeafPreview from './stem-and-leaf/Preview.svelte'
 import TableOfValuesPreview from './table-of-values/Preview.svelte'
+import TapeDiagramPreview from './tape-diagram/Preview.svelte'
 import TrapezoidPreview from './trapezoid/Preview.svelte'
 import TreeDiagramPreview from './tree-diagram/Preview.svelte'
 import TrianglePreview from './triangle/Preview.svelte'
@@ -76,6 +77,7 @@ export const PREVIEWS: Record<string, Component> = {
   'pie-chart': PieChartPreview,
   'mapping-diagram': MappingDiagramPreview,
   'table-of-values': TableOfValuesPreview,
+  'tape-diagram': TapeDiagramPreview,
   'length-reading': LengthReadingPreview,
   'composite-shape': CompositeShapePreview,
   transformations: TransformationsPreview,

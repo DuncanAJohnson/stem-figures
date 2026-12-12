@@ -523,6 +523,22 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'tape-diagram',
+    site: 'math',
+    name: 'Tape Diagram Generator',
+    path: '/tape-diagram',
+    blurb: 'Tape diagrams (bar models) for word problems, ratios, fractions, percents and equations, with braces and shading.',
+    description:
+      'Make printable tape diagrams for your class. Split one or more tapes into parts labeled with numbers, x or ?, draw them to scale or equal, add braces for totals and differences, shade or hatch parts, build tapes from an equation like 3x + 5 = 26, and copy it into a worksheet or test.',
+    keywords: [
+      'tape diagram', 'tape diagrams', 'bar model', 'bar models', 'bar modeling', 'strip diagram', 'strip diagrams',
+      'part-part-whole', 'part whole', 'comparison model', 'word problems', 'addition', 'subtraction', 'multiplication', 'division',
+      'ratio', 'ratios', 'ratio tables', 'equal parts', 'fractions', 'fraction of a number', 'fraction division', 'dividing fractions',
+      'percent', 'percents', 'percentage', 'equations', 'one-step equations', 'two-step equations', 'variables on both sides',
+      'solve for x', 'algebra', 'pre-algebra', 'brace', 'blank tape', 'printable',
+    ],
+  },
+  {
     // Also on Chemistry and Physics Figures, as their own copies, which add a caliper and a micrometer:
     // see docs/adr/0001-a-generator-on-two-sites.md.
     id: 'length-reading',

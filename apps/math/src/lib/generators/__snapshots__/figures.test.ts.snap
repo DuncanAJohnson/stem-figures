@@ -74600,6 +74600,1762 @@ exports[`table of values > source=typed&row=Figure+1%7C4&row=Figure+2%7C7&row=Fi
 }
 `;
 
+exports[`tape diagram >  1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "braces": [
+      "M0,34.5 Q0,29 5.5,29 L234.5,29 Q240,29 240,23.5 Q240,29 245.5,29 L474.5,29 Q480,29 480,34.5",
+    ],
+    "description": "A tape diagram with one tape. Tape 1: 45, ? (shaded gray). A brace above parts 1 to 2 of tape 1 labeled 120.",
+    "edges": [
+      [
+        0,
+        180,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 108.5,
+      "w": 504,
+      "x": -12,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "45",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 21,
+        },
+        "cx": 90,
+        "cy": 62.480000000000004,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:0",
+        "x": 79.5,
+        "y": 67.52000000000001,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "?",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 330,
+        "cy": 62.480000000000004,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:1",
+        "x": 325.338,
+        "y": 67.52000000000001,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "120",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 31.5,
+        },
+        "cx": 240,
+        "cy": 9.240000000000002,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:0",
+        "x": 224.25,
+        "y": 14.280000000000003,
+      },
+    ],
+    "lines": [
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 180,
+        "x2": 180,
+        "y1": 40.480000000000004,
+        "y2": 84.48,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 40.480000000000004,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 0,
+        "w": 180,
+        "x": 0,
+        "y": 40.480000000000004,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 1,
+        "shade": "gray",
+        "tape": 0,
+        "w": 300,
+        "x": 180,
+        "y": 40.480000000000004,
+      },
+    ],
+    "tops": [
+      40.480000000000004,
+    ],
+  },
+  "query": "",
+}
+`;
+
+exports[`tape diagram > caption=3x%2B4%3Dx%2B12&tape=&part=x&part=x&part=x&part=4&tape=&part=x%7Ctape%3D1&part=12%7Ctape%3D1&brace=&size=x%7C4 1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "braces": [],
+    "description": "A tape diagram with 2 tapes. Tape 1: x, x, x, 4. Tape 2: x, 12. Below: 3x+4=x+12.",
+    "edges": [
+      [
+        0,
+        120,
+        240,
+        360,
+        480,
+      ],
+      [
+        0,
+        120,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 166.5,
+      "w": 504,
+      "x": -12,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "x",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 60,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:0",
+        "x": 55.338,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "x",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 180,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:1",
+        "x": 175.338,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "x",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 300,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:2",
+        "x": 295.338,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "4",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 10.5,
+        },
+        "cx": 420,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:3",
+        "x": 414.75,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "x",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 60,
+        "cy": 84,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:1:0",
+        "x": 55.338,
+        "y": 89.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "12",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 21,
+        },
+        "cx": 300,
+        "cy": 84,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:1:1",
+        "x": 289.5,
+        "y": 89.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "3",
+              "x": 0,
+              "y": 0,
+            },
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "x",
+              "x": 10.5,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "+",
+              "x": 24.023999999999997,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "4",
+              "x": 40.068,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "=",
+              "x": 56.448,
+              "y": 0,
+            },
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 21,
+              "text": "x",
+              "x": 74.172,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "+",
+              "x": 87.696,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "12",
+              "x": 103.74,
+              "y": 0,
+            },
+          ],
+          "w": 124.74,
+        },
+        "cx": 240,
+        "cy": 133.24,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "caption",
+        "x": 177.63,
+        "y": 138.28,
+      },
+    ],
+    "lines": [
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 120,
+        "x2": 120,
+        "y1": 0,
+        "y2": 44,
+      },
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 240,
+        "x2": 240,
+        "y1": 0,
+        "y2": 44,
+      },
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 360,
+        "x2": 360,
+        "y1": 0,
+        "y2": 44,
+      },
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 120,
+        "x2": 120,
+        "y1": 62,
+        "y2": 106,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 62,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 0,
+        "w": 120,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 1,
+        "shade": "none",
+        "tape": 0,
+        "w": 120,
+        "x": 120,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 2,
+        "shade": "none",
+        "tape": 0,
+        "w": 120,
+        "x": 240,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 3,
+        "shade": "none",
+        "tape": 0,
+        "w": 120,
+        "x": 360,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 1,
+        "w": 120,
+        "x": 0,
+        "y": 62,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 1,
+        "shade": "none",
+        "tape": 1,
+        "w": 360,
+        "x": 120,
+        "y": 62,
+      },
+    ],
+    "tops": [
+      0,
+      62,
+    ],
+  },
+  "query": "caption=3x%2B4%3Dx%2B12&tape=&part=x&part=x&part=x&part=4&tape=&part=x%7Ctape%3D1&part=12%7Ctape%3D1&brace=&size=x%7C4",
+}
+`;
+
+exports[`tape diagram > scale=equal&align=width&captionMode=blank&labelSize=large&tape=Before&part=&part=&part=&tape=&part=3%25201%252F2%7Ctape%3D1%7Cmode%3Dblank%7Cshade%3Ddots&part=x%7Ctape%3D1%7Cshade%3Dcross%7Cdashed%3D1&brace=0-1%7Cside%3Dbelow%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3Da%7Cmode%3Dblank&size= 1`] = `
+{
+  "figure": {
+    "blanks": [
+      {
+        "x1": 84.72,
+        "x2": 155.28,
+        "y": 120.55499999999999,
+      },
+      {
+        "x1": 507,
+        "x2": 577.56,
+        "y": 80.55499999999999,
+      },
+      {
+        "x1": 151.8,
+        "x2": 328.2,
+        "y": 199.05,
+      },
+    ],
+    "braces": [
+      "M0,148 Q0,153.5 5.5,153.5 L234.5,153.5 Q240,153.5 240,159 Q240,153.5 245.5,153.5 L474.5,153.5 Q480,153.5 480,148",
+      "M490,0 Q495.5,0 495.5,5.5 L495.5,65.5 Q495.5,71 501,71 Q495.5,71 495.5,76.5 L495.5,136.5 Q495.5,142 490,142",
+    ],
+    "description": "A tape diagram with 2 tapes. Before: empty, empty, empty. Tape 2: a blank (shaded dots), x (shaded cross-hatching, dashed). A brace below parts 1 to 2 of tape 2. A brace across tapes 1 to 2, left blank. A blank line below.",
+    "edges": [
+      [
+        0,
+        160,
+        320,
+        480,
+      ],
+      [
+        0,
+        240,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 225.1,
+      "w": 693.6,
+      "x": -104,
+      "y": -12,
+    },
+    "height": 62,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 19.992,
+          "desc": 5.88,
+          "items": [
+            {
+              "italic": true,
+              "kind": "text",
+              "size": 29.4,
+              "text": "x",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 13.0536,
+        },
+        "cx": 360,
+        "cy": 111,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:1:1",
+        "x": 353.4732,
+        "y": 118.056,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 19.992,
+          "desc": 5.88,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 29.4,
+              "text": "Before",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 79.9974,
+        },
+        "cx": -51.9987,
+        "cy": 31,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "name:0",
+        "x": -91.9974,
+        "y": 38.056,
+      },
+    ],
+    "lines": [
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 160,
+        "x2": 160,
+        "y1": 0,
+        "y2": 62,
+      },
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 320,
+        "x2": 320,
+        "y1": 0,
+        "y2": 62,
+      },
+      {
+        "dashed": true,
+        "width": 1.7600000000000002,
+        "x1": 240,
+        "x2": 480,
+        "y1": 80,
+        "y2": 80,
+      },
+      {
+        "dashed": true,
+        "width": 1.7600000000000002,
+        "x1": 240,
+        "x2": 480,
+        "y1": 142,
+        "y2": 142,
+      },
+      {
+        "dashed": true,
+        "width": 1.7600000000000002,
+        "x1": 480,
+        "x2": 480,
+        "y1": 80,
+        "y2": 142,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 62,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "h": 62,
+        "w": 240,
+        "x": 0,
+        "y": 80,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 62,
+        "part": 0,
+        "shade": "none",
+        "tape": 0,
+        "w": 160,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 62,
+        "part": 1,
+        "shade": "none",
+        "tape": 0,
+        "w": 160,
+        "x": 160,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 62,
+        "part": 2,
+        "shade": "none",
+        "tape": 0,
+        "w": 160,
+        "x": 320,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 62,
+        "part": 0,
+        "shade": "dots",
+        "tape": 1,
+        "w": 240,
+        "x": 0,
+        "y": 80,
+      },
+      {
+        "dashed": true,
+        "h": 62,
+        "part": 1,
+        "shade": "cross",
+        "tape": 1,
+        "w": 240,
+        "x": 240,
+        "y": 80,
+      },
+    ],
+    "tops": [
+      0,
+      80,
+    ],
+  },
+  "query": "scale=equal&align=width&captionMode=blank&labelSize=large&tape=Before&part=&part=&part=&tape=&part=3%25201%252F2%7Ctape%3D1%7Cmode%3Dblank%7Cshade%3Ddots&part=x%7Ctape%3D1%7Cshade%3Dcross%7Cdashed%3D1&brace=0-1%7Cside%3Dbelow%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3Da%7Cmode%3Dblank&size=",
+}
+`;
+
+exports[`tape diagram > scale=equal&tape=Boys&part=&part=&tape=Girls&part=%7Ctape%3D1&part=%7Ctape%3D1&part=%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3D40&size= 1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "braces": [
+      "M490,0 Q495.5,0 495.5,5.5 L495.5,47.5 Q495.5,53 501,53 Q495.5,53 495.5,58.5 L495.5,100.5 Q495.5,106 490,106",
+    ],
+    "description": "A tape diagram with 2 tapes. Boys: empty, empty. Girls: empty, empty, empty. A brace across tapes 1 to 2 labeled 40.",
+    "edges": [
+      [
+        0,
+        160,
+        320,
+      ],
+      [
+        0,
+        160,
+        320,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 130,
+      "w": 607.2,
+      "x": -67.2,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "40",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 21,
+        },
+        "cx": 517.5,
+        "cy": 53,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:0",
+        "x": 507,
+        "y": 58.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "Boys",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 43.176,
+        },
+        "cx": -33.588,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "name:0",
+        "x": -55.176,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "Girls",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 42,
+        },
+        "cx": -33,
+        "cy": 84,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "name:1",
+        "x": -54,
+        "y": 89.04,
+      },
+    ],
+    "lines": [
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 160,
+        "x2": 160,
+        "y1": 0,
+        "y2": 44,
+      },
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 160,
+        "x2": 160,
+        "y1": 62,
+        "y2": 106,
+      },
+      {
+        "dashed": false,
+        "width": 1.8,
+        "x1": 320,
+        "x2": 320,
+        "y1": 62,
+        "y2": 106,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 320,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 62,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 0,
+        "w": 160,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 1,
+        "shade": "none",
+        "tape": 0,
+        "w": 160,
+        "x": 160,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 1,
+        "w": 160,
+        "x": 0,
+        "y": 62,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 1,
+        "shade": "none",
+        "tape": 1,
+        "w": 160,
+        "x": 160,
+        "y": 62,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 2,
+        "shade": "none",
+        "tape": 1,
+        "w": 160,
+        "x": 320,
+        "y": 62,
+      },
+    ],
+    "tops": [
+      0,
+      62,
+    ],
+  },
+  "query": "scale=equal&tape=Boys&part=&part=&tape=Girls&part=%7Ctape%3D1&part=%7Ctape%3D1&part=%7Ctape%3D1&brace=0-1%7Cside%3Dright%7Clabel%3D40&size=",
+}
+`;
+
+exports[`tape diagram > tape=%7Cgroup%3D4&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=&part=&brace=0-5%7Clabel%3D1%25201%252F2&brace=0-2%7Cside%3Dbelow%7Clabel%3D1&brace=3-5%7Cside%3Dbelow%7Clabel%3D2&size= 1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "braces": [
+      "M0,51.4 Q0,45.9 5.5,45.9 L174.5,45.9 Q180,45.9 180,40.4 Q180,45.9 185.5,45.9 L354.5,45.9 Q360,45.9 360,51.4",
+      "M0,107.4 Q0,112.9 5.5,112.9 L84.5,112.9 Q90,112.9 90,118.4 Q90,112.9 95.5,112.9 L174.5,112.9 Q180,112.9 180,107.4",
+      "M180,107.4 Q180,112.9 185.5,112.9 L264.5,112.9 Q270,112.9 270,118.4 Q270,112.9 275.5,112.9 L354.5,112.9 Q360,112.9 360,107.4",
+    ],
+    "description": "A tape diagram with one tape. Tape 1: empty (shaded gray), empty (shaded gray), empty (shaded gray), empty (shaded gray), empty (shaded gray), empty (shaded gray), empty, empty, in groups of 4. A brace above parts 1 to 6 of tape 1 labeled 1 1/2. A brace below parts 1 to 3 of tape 1 labeled 1. A brace below parts 4 to 6 of tape 1 labeled 2.",
+    "edges": [
+      [
+        0,
+        60,
+        120,
+        180,
+        240,
+        300,
+        360,
+        420,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 165.9,
+      "w": 504,
+      "x": -12,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 23.184000000000005,
+          "desc": 12.264000000000003,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "1",
+              "x": 0,
+              "y": 0,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 16.8,
+              "text": "1",
+              "x": 15.96,
+              "y": -11.760000000000002,
+            },
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 16.8,
+              "text": "2",
+              "x": 15.96,
+              "y": 8.904000000000002,
+            },
+            {
+              "kind": "line",
+              "width": 1.26,
+              "x1": 13.86,
+              "x2": 26.46,
+              "y1": -5.46,
+              "y2": -5.46,
+            },
+          ],
+          "w": 27.72,
+        },
+        "cx": 180,
+        "cy": 17.724000000000004,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:0",
+        "x": 166.14,
+        "y": 23.184000000000005,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "1",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 10.5,
+        },
+        "cx": 90,
+        "cy": 132.68800000000002,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:1",
+        "x": 84.75,
+        "y": 137.728,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "2",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 10.5,
+        },
+        "cx": 270,
+        "cy": 132.68800000000002,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "brace:2",
+        "x": 264.75,
+        "y": 137.728,
+      },
+    ],
+    "lines": [
+      {
+        "dashed": false,
+        "width": 1,
+        "x1": 60,
+        "x2": 60,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+      {
+        "dashed": false,
+        "width": 1,
+        "x1": 120,
+        "x2": 120,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+      {
+        "dashed": false,
+        "width": 1,
+        "x1": 180,
+        "x2": 180,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+      {
+        "dashed": false,
+        "width": 2.8,
+        "x1": 240,
+        "x2": 240,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+      {
+        "dashed": false,
+        "width": 1,
+        "x1": 300,
+        "x2": 300,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+      {
+        "dashed": false,
+        "width": 1,
+        "x1": 360,
+        "x2": 360,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+      {
+        "dashed": false,
+        "width": 1,
+        "x1": 420,
+        "x2": 420,
+        "y1": 57.44800000000001,
+        "y2": 101.44800000000001,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 57.44800000000001,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "gray",
+        "tape": 0,
+        "w": 60,
+        "x": 0,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 1,
+        "shade": "gray",
+        "tape": 0,
+        "w": 60,
+        "x": 60,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 2,
+        "shade": "gray",
+        "tape": 0,
+        "w": 60,
+        "x": 120,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 3,
+        "shade": "gray",
+        "tape": 0,
+        "w": 60,
+        "x": 180,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 4,
+        "shade": "gray",
+        "tape": 0,
+        "w": 60,
+        "x": 240,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 5,
+        "shade": "gray",
+        "tape": 0,
+        "w": 60,
+        "x": 300,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 6,
+        "shade": "none",
+        "tape": 0,
+        "w": 60,
+        "x": 360,
+        "y": 57.44800000000001,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 7,
+        "shade": "none",
+        "tape": 0,
+        "w": 60,
+        "x": 420,
+        "y": 57.44800000000001,
+      },
+    ],
+    "tops": [
+      57.44800000000001,
+    ],
+  },
+  "query": "tape=%7Cgroup%3D4&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=%7Cshade%3Dgray&part=&part=&brace=0-5%7Clabel%3D1%25201%252F2&brace=0-2%7Cside%3Dbelow%7Clabel%3D1&brace=3-5%7Cside%3Dbelow%7Clabel%3D2&size=",
+}
+`;
+
+exports[`tape diagram > tape=A&part=x%7Ctape%3D7&brace=5-9&scale=wide&size=x%7Cbig 1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "braces": [],
+    "description": "A tape diagram with one tape. A: empty.",
+    "edges": [
+      [
+        0,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 68,
+      "w": 531.2,
+      "x": -39.2,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "A",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 15.161999999999999,
+        },
+        "cx": -19.581,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "name:0",
+        "x": -27.162,
+        "y": 27.04,
+      },
+    ],
+    "lines": [],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 0,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+    ],
+    "tops": [
+      0,
+    ],
+  },
+  "query": "tape=A&part=&brace=&size=",
+}
+`;
+
+exports[`tape diagram > tape=Ava&part=75&tape=Ben&part=45%7Ctape%3D1&part=%253F%7Ctape%3D1%7Cdashed%3D1&brace=&size=%253F%7C30 1`] = `
+{
+  "figure": {
+    "blanks": [],
+    "braces": [],
+    "description": "A tape diagram with 2 tapes. Ava: 75. Ben: 45, ? (dashed).",
+    "edges": [
+      [
+        0,
+        480,
+      ],
+      [
+        0,
+        288,
+        480,
+      ],
+    ],
+    "frame": {
+      "h": 130,
+      "w": 551,
+      "x": -59,
+      "y": -12,
+    },
+    "height": 44,
+    "labels": [
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "75",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 21,
+        },
+        "cx": 240,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:0:0",
+        "x": 229.5,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "45",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 21,
+        },
+        "cx": 144,
+        "cy": 84,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:1:0",
+        "x": 133.5,
+        "y": 89.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "?",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 9.324,
+        },
+        "cx": 384,
+        "cy": 84,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "part:1:1",
+        "x": 379.338,
+        "y": 89.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "Ava",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 34.986,
+        },
+        "cx": -29.493,
+        "cy": 22,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "name:0",
+        "x": -46.986,
+        "y": 27.04,
+      },
+      {
+        "across": [
+          0,
+          1,
+        ],
+        "along": [
+          1,
+          0,
+        ],
+        "box": {
+          "asc": 14.280000000000001,
+          "desc": 4.2,
+          "items": [
+            {
+              "italic": false,
+              "kind": "text",
+              "size": 21,
+              "text": "Ben",
+              "x": 0,
+              "y": 0,
+            },
+          ],
+          "w": 33.831,
+        },
+        "cx": -28.9155,
+        "cy": 84,
+        "offset": [
+          0,
+          0,
+        ],
+        "part": "name:1",
+        "x": -45.831,
+        "y": 89.04,
+      },
+    ],
+    "lines": [
+      {
+        "dashed": true,
+        "width": 1.7600000000000002,
+        "x1": 288,
+        "x2": 480,
+        "y1": 62,
+        "y2": 62,
+      },
+      {
+        "dashed": true,
+        "width": 1.7600000000000002,
+        "x1": 288,
+        "x2": 480,
+        "y1": 106,
+        "y2": 106,
+      },
+      {
+        "dashed": true,
+        "width": 1.7600000000000002,
+        "x1": 480,
+        "x2": 480,
+        "y1": 62,
+        "y2": 106,
+      },
+    ],
+    "outlines": [
+      {
+        "h": 44,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "h": 44,
+        "w": 288,
+        "x": 0,
+        "y": 62,
+      },
+    ],
+    "parts": [
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 0,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "dashed": false,
+        "h": 44,
+        "part": 0,
+        "shade": "none",
+        "tape": 1,
+        "w": 288,
+        "x": 0,
+        "y": 62,
+      },
+      {
+        "dashed": true,
+        "h": 44,
+        "part": 1,
+        "shade": "none",
+        "tape": 1,
+        "w": 192,
+        "x": 288,
+        "y": 62,
+      },
+    ],
+    "tops": [
+      0,
+      62,
+    ],
+  },
+  "query": "tape=Ava&part=75&tape=Ben&part=45%7Ctape%3D1&part=%253F%7Ctape%3D1%7Cdashed%3D1&brace=&size=%253F%7C30",
+}
+`;
+
 exports[`trapezoid >  1`] = `
 {
   "figure": {

@@ -408,6 +408,32 @@ _Avoid_: Bisector (only when it crosses at a midpoint), transversal, perpendicul
 Working out the letter and every length from the labels, as a check shown under the parts: each span equals the sum of its parts, and parts with the same ticks are equal. Only numbers and expressions linear in one letter are read; a blank part follows from a span around it. Each part is drawn as long as its length, worked out this way, unless the teacher types the drawn lengths; none is drawn shorter than a fifth of the longest.
 _Avoid_: Answer (fine in an example's answer key), check
 
+### Tape diagrams
+
+**Tape Diagram**:
+A figure of one or more tapes stacked and lined up on the left, each a row of parts, with braces for totals, groups and differences: for word problems, ratios, fractions, percents and equations. Its generator is the Tape Diagram Generator.
+_Avoid_: Bar model, strip diagram, fraction bar (all fine as search words, not as the name); bar graph (bars standing on a value axis)
+
+**Tape**:
+One long rectangle of a tape diagram, split into parts, with its name (Ava, Boys, Before) to its left. A diagram has one to five; a tape that is a single part is a whole, as the top strip of a two-row strip diagram is.
+_Avoid_: Bar, strip, row
+
+**Part** (on a tape):
+One box of a tape, labeled with a number, typed math like x, 3/4 or 10%, a question mark, a blank line or nothing. It can be shaded (light gray, blue or yellow, or hatching, dots or cross-hatching that still show on a black-and-white copy) or dashed, as the difference on the end of a comparison tape is.
+_Avoid_: Segment, section, box, unit (a unit is any one of a tape's equal parts)
+
+**Group** (on a tape):
+A run of parts closed off by a thick line, with thin lines between the parts inside it: wholes split into fourths for fraction division, or groups of x and 9 for 4(x + 9). Set as a thick line every so many parts.
+_Avoid_: Partition, subdivision, chunk
+
+**Brace** (on a tape diagram):
+A curly brace over or under a run of parts on one tape, or down the right side across tapes, with its own label: the total, a group of the divisor, the difference. Braces on the same side of a tape that overlap go in separate rows, the shorter nearer the tape.
+_Avoid_: Bracket, span (that's a segment addition figure's), total
+
+**Drawn length** (on a tape diagram):
+How long a part is drawn: its number when to scale, or the same for every part. A part with a letter, ? or nothing in it is drawn as long as the size typed for its label, or else as the average numbered part on a tape of two or more parts, so the picture doesn't give the answer away; every part with the same label is the same length. Tapes share one unit length, or are each stretched to the same length.
+_Avoid_: Width, scale (that's the to-scale choice), size
+
 ### Circles
 
 **Circle** (the figure):
