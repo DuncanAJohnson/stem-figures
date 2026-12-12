@@ -3,6 +3,7 @@ import { exampleDetails } from '$lib/examples/details.server'
 import { EXAMPLES } from '$lib/examples/examples'
 import { buildFromEquation } from './equation.js'
 import { buildTapes, labelBox, partSizes } from './layout.js'
+import { layoutMath } from '$lib/shared/mathSvg.js'
 import {
   DEFAULT_SETTINGS, addTape, cleanSettings, newBrace, newPart, newTape, removeTape, setPartCount, settingsFromParams, settingsToQuery, unknownLabels, valueOf,
   type Settings,
@@ -321,4 +322,18 @@ test('the examples are drawn as written', () => {
   const examples = EXAMPLES.filter((e) => e.generator === 'tape-diagram')
   expect(examples.length).toBeGreaterThanOrEqual(3)
   for (const e of examples) expect(exampleDetails(e).editPath).toMatch(/^\/tape-diagram\?/)
+})
+
+describe('labels with spaces', () => {
+  test('keeps the space between words', () => {
+    const box = labelBox('total cost', 16, true)!
+    const texts = box.items.filter((i) => i.kind === 'text').map((i) => (i as { text: string }).text)
+    expect(texts.join('')).toBe('totalcost')
+    expect(texts.length).toBeGreaterThan(1)
+    const one = labelBox('totalcost', 16, true)!
+    expect(box.w).toBeGreaterThan(one.w)
+  })
+  test('lays out math with operators as before', () => {
+    expect(labelBox('x + 3', 16)).toEqual(layoutMath('x + 3', 16))
+  })
 })

@@ -43,10 +43,27 @@ export const DIVIDER = 1.8
 export const THICK = 2.8
 export const THIN = 1
 
+/** Boxes side by side, `gap` apart. */
+function joinBoxes(boxes: (MathBox | null)[], gap: number): MathBox | null {
+  const out: MathBox = { w: 0, asc: 0, desc: 0, items: [] }
+  for (const b of boxes) {
+    if (!b) continue
+    const x = out.items.length ? out.w + gap : 0
+    out.items.push(...b.items.map((it) => shift(it, x)))
+    out.w = x + b.w
+    out.asc = Math.max(out.asc, b.asc)
+    out.desc = Math.max(out.desc, b.desc)
+  }
+  return out.items.length ? out : null
+}
+
 /** Lay out text as math, with mixed numbers like 3 1/2 as a whole number beside a fraction. */
 export function labelBox(text: string, size: number, upright = false): MathBox | null {
   const t = text.trim()
   if (!t) return null
+  // Math drops spaces, so words like "total cost" are laid out one at a time with a space between.
+  const words = t.split(/(?<=[\p{L}\d?)])\s+(?=[\p{L}\d?(])/u)
+  if (words.length > 1 && !/\d\s+\d+\/\d+/.test(t)) return joinBoxes(words.map((w) => layoutMath(w, size, { upright })), 0.3 * size)
   const pieces = t.split(/(\d+\/\d+)/)
   // Only split where a whole number stands before a fraction; anything else is laid out whole.
   if (!/\d\s+\d+\/\d+/.test(t)) return layoutMath(t, size, { upright })
