@@ -47,11 +47,22 @@
     aria-label={onmove ? 'Drag to move this label' : undefined}
   >
     {#if onmove}<rect x="-3" y={-l.box.asc - 3} width={l.box.w + 6} height={l.box.asc + l.box.desc + 6} fill="transparent" />{/if}
+    <!-- The white halo behind all of a label's text first, then its ink, so one
+         piece's halo never cuts into another's ink: a square root's bar over
+         its digits, a fraction's bar between its numbers. -->
     {#each l.box.items as it}
       {#if it.kind === 'text'}
         <text
           x={it.x.toFixed(1)} y={it.y.toFixed(1)} font-family={SERIF} font-size={it.size} font-style={it.italic ? 'italic' : undefined}
-          fill={ink} stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"
+          fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round" xml:space="preserve" aria-hidden="true"
+        >{it.text}</text>
+      {/if}
+    {/each}
+    {#each l.box.items as it}
+      {#if it.kind === 'text'}
+        <text
+          x={it.x.toFixed(1)} y={it.y.toFixed(1)} font-family={SERIF} font-size={it.size} font-style={it.italic ? 'italic' : undefined}
+          fill={ink} xml:space="preserve"
         >{it.text}</text>
       {:else if it.kind === 'line'}
         <line x1={it.x1} y1={it.y1} x2={it.x2} y2={it.y2} stroke={ink} stroke-width={it.width} />
