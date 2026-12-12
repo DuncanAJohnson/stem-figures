@@ -213,6 +213,57 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('triangle-centers', [
+    {
+      slug: 'circumcenter-perpendicular-bisectors-circumscribed-circle-solve-for-x',
+      title: 'Circumcenter with perpendicular bisectors: solve for x',
+      alt: 'Triangle ABC with its perpendicular bisectors meeting at P inside it, right-angle squares and tick marks at the midpoints D, E and F, a circle through A, B and C, and dashed segments PA labeled 4x − 8 and PB labeled 3x + 2',
+      caption:
+        'An acute triangle ABC with the perpendicular bisector of each side drawn through its midpoint, D on BC, E on CA and F on AB, with a right-angle square and one, two or three ticks on the halves of each side. They meet at the circumcenter P, inside the triangle, with the circle through all three corners around it. Dashed segments run from P to each corner; PA is labeled 4x − 8 and PB 3x + 2, so students set them equal.',
+      settings: { spokes: true, circle: true, cALabel: 'text', cAText: '4x-8', cBLabel: 'text', cBText: '3x+2' },
+    },
+    {
+      slug: 'incenter-angle-bisectors-distance-to-the-sides',
+      title: 'Incenter: equal distances to the sides',
+      alt: 'Triangle ABC with its angle bisectors meeting at I, matching arcs on the halves of each angle, and dashed segments from I meeting the sides at right angles at D, E and F; IF is labeled 5x − 1 and IE 2x + 11',
+      caption:
+        'A triangle ABC with the bisector of each angle drawn from its corner to the incenter I, and matching arcs on the two halves of each angle: one at A, two at B and three at C. Dashed segments run from I to each side, meeting it at right angles at D, E and F. IF is labeled 5x − 1 and IE 2x + 11; the incenter is the same distance from every side, so they are equal.',
+      settings: { center: 'incenter', reach: 'center', spokes: true, oABLabel: 'text', oABText: '5x-1', oCALabel: 'text', oCAText: '2x+11' },
+    },
+    {
+      slug: 'centroid-medians-2-to-1-ratio',
+      title: 'Centroid and medians: the 2 to 1 ratio',
+      alt: 'Triangle ABC with its three medians meeting at G, tick marks at the midpoints D, E and F, and the median from A split into AG labeled 3x + 8 and GD labeled x + 6',
+      caption:
+        'A triangle ABC with each median drawn from a corner to the midpoint of the side across, D on BC, E on CA and F on AB, with matching ticks on the halves of each side. The medians meet at the centroid G. On the median from A, AG is labeled 3x + 8 and GD x + 6; AG is twice GD, so 3x + 8 = 2(x + 6).',
+      settings: { center: 'centroid', cALabel: 'text', cAText: '3x+8', oBCLabel: 'text', oBCText: 'x+6' },
+    },
+    {
+      slug: 'orthocenter-outside-an-obtuse-triangle',
+      title: 'Orthocenter outside an obtuse triangle',
+      alt: 'Obtuse triangle ABC with its obtuse angle at C; the altitudes from A and B land on the sides run on in dashes at D and E, the altitude from C lands on AB at F, and all three run on in dashes to meet at H above C',
+      caption:
+        'An obtuse triangle ABC with ∠A = 30° and ∠B = 35°, so ∠C is 115°. The altitudes from A and B land outside the triangle, on BC and CA run on in dashes, at D and E; the altitude from C lands on AB at F. Each has a right-angle square at its foot, and all three run on in dashes to meet at the orthocenter H, outside the triangle beyond C.',
+      settings: { center: 'orthocenter', A: '30', B: '35' },
+    },
+    {
+      slug: 'midsegment-theorem-solve-for-x',
+      title: 'Midsegment theorem: solve for x',
+      alt: 'Triangle ABC with midsegment ED joining the midpoints of CA and BC, tick marks on the halves of those sides, parallel arrows on ED and AB, ED labeled x + 6 and AB labeled 3x − 2',
+      caption:
+        'A triangle ABC with the midsegment from E, the midpoint of CA, to D, the midpoint of BC, with ticks on the halves of both sides. Parallel arrows on ED and AB show they are parallel. ED is labeled x + 6 and AB 3x − 2; the midsegment is half the side, so 2(x + 6) = 3x − 2.',
+      settings: { center: 'midsegment', mABLabel: 'text', mABText: 'x+6', ABLabel: 'text', ABText: '3x-2' },
+    },
+    {
+      slug: 'circumcenter-of-a-right-triangle-on-the-hypotenuse',
+      title: 'Circumcenter of a right triangle, on the hypotenuse',
+      alt: 'Right triangle ABC with the right angle at B, the perpendicular bisectors of AB and BC running from their midpoints F and D to P, the middle of the hypotenuse CA, and the circle through A, B and C centered at P',
+      caption:
+        'A right triangle ABC with legs AB = 6 and BC = 8 and the right angle at B. The perpendicular bisectors of the legs run from their midpoints, F and D, to the circumcenter P, which sits at the middle of the hypotenuse CA. The circle through all three corners has CA as its diameter.',
+      settings: { center: 'circumcenter', A: '', B: '90', AB: '6', BC: '8', reach: 'center', circle: true },
+    },
+  ]),
+
   ...examplesOf('rectangle', [
     {
       slug: 'rectangle-12-cm-by-5-cm-area-and-perimeter',

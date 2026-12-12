@@ -43,6 +43,8 @@ import * as tableOfValues from '$lib/generators/table-of-values/settings'
 import { family as trapezoidFamily } from '$lib/generators/trapezoid/family'
 import * as tree from '$lib/generators/tree-diagram/settings'
 import * as triangle from '$lib/generators/triangle/settings'
+import { buildCenters } from '$lib/generators/triangle-centers/layout'
+import * as centers from '$lib/generators/triangle-centers/settings'
 import * as twoWay from '$lib/generators/two-way-table/settings'
 import * as venn from '$lib/generators/venn-diagram/settings'
 import * as shapeParts from '$lib/shapes/parts'
@@ -160,6 +162,42 @@ function triangleAnswer(s: SettingsById['triangle']): ExampleDetails['answer'] {
     out.push(`Area = ${shapeParts.roundTo(area, s.round)}${squared(s)}`)
   }
   return { heading: 'Answer key', lines: out }
+}
+
+function triangleCentersAnswer(s: SettingsById['triangle-centers']): ExampleDetails['answer'] {
+  const read = centers.readTriangle(s)
+  const t = read.triangle
+  if (!t) throw new Error(`The triangle centers example makes no triangle: ${read.problem ?? 'a measure can’t be read'}`)
+  const name = (v: 'A' | 'B' | 'C') => s[`name${v}`].trim() || v
+  const length = lengthIn(s)
+  const { lengths } = buildCenters(s, t, read.given)
+  const widest = Math.max(t.angles.A, t.angles.B, t.angles.C)
+  const kind = Math.abs(widest - 90) < 1e-6 ? 'right' : widest > 90 ? 'obtuse' : 'acute'
+  const o = centers.centerName(s) || 'the center'
+  const where = kind === 'acute' ? 'inside the triangle' : kind === 'right' ? (s.center === 'circumcenter' ? 'at the middle of the hypotenuse' : 'at the right angle’s corner') : 'outside the triangle'
+  const lines = [`The triangle is ${kind}.`]
+  const sized = (id: centers.Segment) => (t.sized && lengths[id] !== undefined ? length(lengths[id]!) : null)
+  if (s.center === 'circumcenter') {
+    lines.push(`${o} is ${where}, the same distance from every corner.`)
+    const r = sized('cA') ?? (t.sized ? length(t.sides.BC / (2 * Math.sin((t.angles.A * Math.PI) / 180))) : null)
+    if (r) lines.push(`${o}${name('A')} = ${o}${name('B')} = ${o}${name('C')} = ${r}`)
+  } else if (s.center === 'incenter') {
+    lines.push(`${o} is inside the triangle, the same distance from every side.`)
+    const area = 0.5 * t.sides.AB * t.sides.CA * Math.sin((t.angles.A * Math.PI) / 180)
+    if (t.sized) lines.push(`Distance from ${o} to each side = ${length((2 * area) / (t.sides.AB + t.sides.BC + t.sides.CA))}`)
+  } else if (s.center === 'centroid') {
+    lines.push(`${o} is inside the triangle, two thirds of the way along each median: the part from the corner is twice the part to the midpoint.`)
+    const [long, short] = [sized('cA'), s.reach === 'side' ? sized('oBC') : null]
+    if (long && short) lines.push(`${name('A')}${o} = ${long}, ${o}${s.pointBC.trim() || 'D'} = ${short}`)
+  } else if (s.center === 'orthocenter') {
+    lines.push(`${o} is ${where}.`)
+  } else {
+    for (const m of centers.midsegmentsOf(s)) {
+      const side = `${name(m[0] as 'A')}${name(m[1] as 'A')}`
+      lines.push(`The midsegment is parallel to ${side} and half as long${t.sized ? `: ${length(t.sides[m] / 2)}` : ''}.`)
+    }
+  }
+  return { heading: 'Answer key', lines }
 }
 
 function polygonAnswer(s: SettingsById['regular-polygon']): ExampleDetails['answer'] {
@@ -513,6 +551,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'coordinate-grid': { definition: definitionOf(grid), answer: gridAnswer },
   'number-line': { definition: definitionOf(numberLine), answer: numberLineAnswer },
   'triangle': { definition: definitionOf(triangle), answer: triangleAnswer },
+  'triangle-centers': { definition: definitionOf(centers), answer: triangleCentersAnswer },
   'rectangle': { definition: definitionOf(rectangleFamily), answer: quadrilateralAnswer },
   'parallelogram': { definition: definitionOf(parallelogramFamily), answer: quadrilateralAnswer },
   'trapezoid': { definition: definitionOf(trapezoidFamily), answer: quadrilateralAnswer },

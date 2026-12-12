@@ -102,7 +102,10 @@ export function settingsFromParams(params: URLSearchParams): Settings {
   return cleanSettings(s)
 }
 
-const names = (s: Settings) => Object.fromEntries(ANGLES.map((v) => [v, s[`name${v}`].trim()]))
+/** What readTriangle needs: the corner names, the six measures and the ambiguous-case choice. */
+export type TriangleMeasures = Pick<Settings, `name${Vertex}` | Part | 'other'>
+
+const names = (s: TriangleMeasures) => Object.fromEntries(ANGLES.map((v) => [v, s[`name${v}`].trim()]))
 
 /**
  * What the settings mean: each measure as a number, the solved triangle, and
@@ -117,7 +120,7 @@ export type TriangleRead = {
   field: Part | null
 }
 
-export function readTriangle(s: Settings): TriangleRead {
+export function readTriangle(s: TriangleMeasures): TriangleRead {
   const problems: Partial<Record<Part, string>> = {}
   const given = {} as Record<Part, number | null>
   for (const k of [...ANGLES, ...SIDES]) {

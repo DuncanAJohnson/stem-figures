@@ -40,6 +40,7 @@ import TableOfValuesPreview from './table-of-values/Preview.svelte'
 import TrapezoidPreview from './trapezoid/Preview.svelte'
 import TreeDiagramPreview from './tree-diagram/Preview.svelte'
 import TrianglePreview from './triangle/Preview.svelte'
+import TriangleCentersPreview from './triangle-centers/Preview.svelte'
 import VennDiagramPreview from './venn-diagram/Preview.svelte'
 
 /** Each generator's directory preview, by id. */
@@ -47,6 +48,7 @@ export const PREVIEWS: Record<string, Component> = {
   'coordinate-grid': CoordinateGridPreview,
   'number-line': NumberLinePreview,
   'triangle': TrianglePreview,
+  'triangle-centers': TriangleCentersPreview,
   'rectangle': RectanglePreview,
   'parallelogram': ParallelogramPreview,
   'trapezoid': TrapezoidPreview,

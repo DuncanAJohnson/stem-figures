@@ -19,6 +19,15 @@ and `docs/adr/` for decisions.
   Each side and angle is labeled with its measure, typed math like x, or
   nothing, with congruence marks; heights, right-angle squares, a unit,
   rounding, base side, flip and turn. Labels can be dragged on the figure.
+- `/triangle-centers` **Triangle Centers Generator**: a triangle set the
+  Triangle Generator's way with one construction on it: perpendicular
+  bisectors to the circumcenter, angle bisectors to the incenter, medians to
+  the centroid, altitudes to the orthocenter (sides and altitudes run on in
+  dashes outside an obtuse triangle), or one or all three midsegments. Lines
+  across the triangle or to the center, an inscribed or circumscribed circle,
+  segments from the center, letters for the center and the points on the
+  sides, labels on each segment (a length, typed math or nothing), and ticks,
+  arcs, parallel arrows and right-angle squares that turn off together.
 - `/rectangle`, `/parallelogram`, `/trapezoid`, `/kite` **Rectangle,
   Parallelogram, Trapezoid and Kite Generators**: one page each, drawing its
   own kinds (rectangles and squares; parallelograms and rhombi; trapezoids,

@@ -1,0 +1,149 @@
+import { describe, expect, test } from 'vitest'
+import { cross, dot, len, sub, type Vec } from '$lib/shapes/vec.js'
+import { bisectorFoot, centroid, circumcenter, exitAlong, footOn, incenter, midpoint, orthocenter } from './geometry.js'
+import { buildCenters } from './layout.js'
+import { cleanSettings, readTriangle, type RawSettings } from './settings.js'
+
+const [A, B, C]: Vec[] = [[0, 0], [10, 0], [3, 7]]
+const close = (p: Vec, q: Vec, tol = 1e-9) => expect(len(sub(p, q))).toBeLessThan(tol)
+/** How far p is from the line through a and b. */
+const off = (p: Vec, a: Vec, b: Vec) => Math.abs(cross(sub(b, a), sub(p, a))) / len(sub(b, a))
+
+describe('the centers', () => {
+  test('the circumcenter is the same distance from every corner', () => {
+    const O = circumcenter(A, B, C)
+    expect(len(sub(O, A))).toBeCloseTo(len(sub(O, B)), 9)
+    expect(len(sub(O, A))).toBeCloseTo(len(sub(O, C)), 9)
+  })
+
+  test('the incenter is the same distance from every side', () => {
+    const I = incenter(A, B, C)
+    expect(off(I, A, B)).toBeCloseTo(off(I, B, C), 9)
+    expect(off(I, A, B)).toBeCloseTo(off(I, C, A), 9)
+  })
+
+  test('the centroid is two thirds of the way along each median', () => {
+    const G = centroid(A, B, C)
+    const D = midpoint(B, C)
+    close(sub(G, A), [(2 / 3) * (D[0] - A[0]), (2 / 3) * (D[1] - A[1])])
+  })
+
+  test('the orthocenter is on every altitude', () => {
+    const H = orthocenter(A, B, C)
+    expect(dot(sub(H, A), sub(C, B))).toBeCloseTo(0, 9)
+    expect(dot(sub(H, B), sub(A, C))).toBeCloseTo(0, 9)
+    expect(dot(sub(H, C), sub(B, A))).toBeCloseTo(0, 9)
+  })
+
+  test('an obtuse triangle’s orthocenter and circumcenter are outside it, a right triangle’s on it', () => {
+    const [P, Q, R]: Vec[] = [[0, 0], [10, 0], [2, 2]]
+    expect(orthocenter(P, Q, R)[1]).toBeGreaterThan(2)
+    expect(circumcenter(P, Q, R)[1]).toBeLessThan(0)
+    close(orthocenter([0, 0], [4, 0], [0, 3]), [0, 0])
+    close(circumcenter([0, 0], [4, 0], [0, 3]), [2, 1.5])
+  })
+
+  test('an angle bisector splits the side across in the ratio of the sides next to it', () => {
+    const F = bisectorFoot(A, B, C)
+    expect(len(sub(F, B)) / len(sub(F, C))).toBeCloseTo(len(sub(A, B)) / len(sub(A, C)), 9)
+  })
+
+  test('a foot is at right angles, and a ray leaves the triangle on a side', () => {
+    const { at, t } = footOn(C, A, B)
+    close(at, [3, 0])
+    expect(t).toBeCloseTo(0.3)
+    expect(exitAlong([5, 0], [0, 1], [A, B, C])).toBeCloseTo(5, 9) // up from (5, 0) to side BC at (5, 5)
+  })
+})
+
+const build = (raw: RawSettings) => {
+  const s = cleanSettings(raw)
+  const read = readTriangle(s)
+  return { s, figure: buildCenters(s, read.triangle!, read.given) }
+}
+/** Does the segment pass through p (within the drawing's rounding)? */
+const through = (p: Vec, [a, b]: [Vec, Vec]) => off(p, a, b) < 1e-6
+
+describe('the figure', () => {
+  test('the perpendicular bisectors meet at the circumcenter, square to the sides', () => {
+    const { figure } = build({})
+    const bisectors = figure.lines.filter((l) => l.part.startsWith('b'))
+    expect(bisectors).toHaveLength(3)
+    for (const l of bisectors) expect(through(figure.center!, [l.from, l.to])).toBe(true)
+    expect(figure.squares).toHaveLength(3)
+    expect(figure.ticks).toHaveLength(2 * (1 + 2 + 3)) // both halves of each side
+    expect(figure.labels.map((l) => l.part).sort()).toEqual(['o', 'pAB', 'pBC', 'pCA', 'vA', 'vB', 'vC'])
+  })
+
+  test('an obtuse triangle’s circumcenter is outside, and the circle passes through every corner', () => {
+    const { figure } = build({ A: '25', B: '30', circle: '1', spokes: '1' })
+    const O = figure.center!
+    const [circle] = figure.circles
+    for (const c of figure.corners) expect(len(sub(c, O))).toBeCloseTo(circle.r, 6)
+    expect(figure.lines.filter((l) => l.part.startsWith('c'))).toHaveLength(3)
+    // The frame holds the whole circle.
+    expect(figure.frame.y).toBeLessThanOrEqual(O[1] - circle.r)
+    expect(figure.frame.y + figure.frame.h).toBeGreaterThanOrEqual(O[1] + circle.r)
+  })
+
+  test('the angle bisectors meet at the incenter, with matching arcs on each half', () => {
+    const { figure } = build({ center: 'incenter', circle: '1', spokes: '1' })
+    const I = figure.center!
+    for (const l of figure.lines.filter((l) => l.part.startsWith('b'))) expect(through(I, [l.from, l.to])).toBe(true)
+    expect(figure.arcs).toHaveLength(2 * (1 + 2 + 3))
+    // The circle touches each side where the segment from the center meets it at right angles.
+    for (const l of figure.lines.filter((l) => l.part.startsWith('o'))) expect(len(sub(l.to, I))).toBeCloseTo(figure.circles[0].r, 6)
+    expect(figure.squares).toHaveLength(3)
+  })
+
+  test('the medians meet two thirds of the way along, with 3x + 8 and x + 6 on the parts', () => {
+    const { figure } = build({ center: 'centroid', cALabel: 'text', cAText: '3x+8', oBCLabel: 'text', oBCText: 'x+6' })
+    const G = figure.center!
+    const medians = figure.lines.filter((l) => l.part.startsWith('m'))
+    for (const l of medians) {
+      expect(len(sub(G, l.from)) / len(sub(l.to, l.from))).toBeCloseTo(2 / 3, 9)
+      close(l.to, midpoint(...(figure.corners.filter((c) => len(sub(c, l.from)) > 1e-9) as [Vec, Vec])), 1e-9)
+    }
+    const [long, short] = ['cA', 'oBC'].map((id) => figure.labels.find((l) => l.part === id)!)
+    expect(long && short).toBeTruthy()
+    // On the same side of the median.
+    expect(dot(long.across, short.across)).toBeGreaterThan(0)
+  })
+
+  test('an obtuse triangle’s altitudes meet outside it, with its sides and altitudes run on in dashes', () => {
+    const { figure } = build({ center: 'orthocenter', A: '25', B: '30' })
+    const H = figure.center!
+    const [Ap, Bp, Cp] = figure.corners
+    expect(off(H, Ap, Bp)).toBeGreaterThan(off(Cp, Ap, Bp)) // past C, outside
+    expect(figure.extensions.length).toBe(5) // two sides run on, and all three altitudes on to H
+    for (const [, q] of figure.extensions.slice(2)) close(q, H, 1e-9)
+    expect(figure.squares).toHaveLength(3)
+  })
+
+  test('a right triangle’s orthocenter is its right angle’s corner, named there', () => {
+    const { figure } = build({ center: 'orthocenter', A: '', B: '90', AB: '3', BC: '4' })
+    close(figure.center!, figure.corners[1], 1e-6)
+    expect(figure.dots).toHaveLength(0)
+    expect(figure.labels.find((l) => l.part === 'vB')!.box.items.length).toBeGreaterThan(1)
+    expect(figure.labels.some((l) => l.part === 'o')).toBe(false)
+  })
+
+  test('a midsegment joins two midpoints, parallel to the third side and half as long', () => {
+    const { figure } = build({ center: 'midsegment', midsegment: 'AB', mABLabel: 'measure' })
+    const [m] = figure.lines.filter((l) => l.part === 'mAB')
+    const [Ap, Bp] = figure.corners
+    const d = sub(m.to, m.from)
+    expect(cross(d, sub(Bp, Ap))).toBeCloseTo(0, 6)
+    expect(len(d) / len(sub(Bp, Ap))).toBeCloseTo(0.5, 9)
+    expect(figure.arrows).toHaveLength(2) // one on the midsegment, one on AB
+    expect(figure.ticks).toHaveLength(2 * (1 + 2))
+    expect(figure.labels.find((l) => l.part === 'mAB')).toBeTruthy()
+  })
+
+  test('marks off leaves no ticks, arcs, arrows or squares', () => {
+    for (const center of ['circumcenter', 'incenter', 'centroid', 'orthocenter', 'midsegment']) {
+      const { figure } = build({ center, marks: '0', spokes: '1', midsegment: 'all' })
+      expect([figure.ticks, figure.arcs, figure.arrows, figure.squares].map((m) => m.length)).toEqual([0, 0, 0, 0])
+    }
+  })
+})

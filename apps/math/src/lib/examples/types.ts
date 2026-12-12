@@ -23,6 +23,7 @@ import type { Settings as StemAndLeafSettings } from '$lib/generators/stem-and-l
 import type { Settings as TableOfValuesSettings } from '$lib/generators/table-of-values/settings'
 import type { Settings as TreeDiagramSettings } from '$lib/generators/tree-diagram/settings'
 import type { Settings as TriangleSettings } from '$lib/generators/triangle/settings'
+import type { Settings as TriangleCentersSettings } from '$lib/generators/triangle-centers/settings'
 import type { Settings as TwoWayTableSettings } from '$lib/generators/two-way-table/settings'
 import type { Settings as VennSettings } from '$lib/generators/venn-diagram/settings'
 import type { Settings as QuadrilateralSettings } from '$lib/shapes/quadrilateral/settings'
@@ -32,6 +33,7 @@ export interface SettingsById {
   'coordinate-grid': GridSettings
   'number-line': NumberLineSettings
   'triangle': TriangleSettings
+  'triangle-centers': TriangleCentersSettings
   'rectangle': QuadrilateralSettings
   'parallelogram': QuadrilateralSettings
   'trapezoid': QuadrilateralSettings

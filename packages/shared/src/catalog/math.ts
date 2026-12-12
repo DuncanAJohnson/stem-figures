@@ -93,6 +93,23 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'triangle-centers',
+    site: 'math',
+    name: 'Triangle Centers Generator',
+    path: '/triangle-centers',
+    blurb: 'Circumcenter, incenter, centroid, orthocenter and midsegments, marked and labeled.',
+    description:
+      'Make a printable triangle centers figure for your class. Draw the perpendicular bisectors, angle bisectors, medians or altitudes meeting at their center, or a midsegment, with right-angle squares, ticks and arcs, an inscribed or circumscribed circle, and segments labeled with lengths or expressions like 2x + 3, then copy it into a worksheet or test.',
+    keywords: [
+      'triangle centers', 'points of concurrency', 'concurrency', 'circumcenter', 'incenter', 'centroid', 'orthocenter',
+      'midsegment', 'midsegments', 'midsegment theorem', 'triangle midsegment', 'perpendicular bisector', 'perpendicular bisectors',
+      'angle bisector', 'angle bisectors', 'median', 'medians', 'altitude', 'altitudes', 'circumscribed circle', 'circumcircle',
+      'inscribed circle', 'incircle', 'center of gravity', 'balance point', 'centroid theorem', '2:1 ratio', 'equidistant',
+      'relationships within triangles', 'special segments', 'obtuse triangle', 'right triangle', 'acute triangle', 'midpoint',
+      'tick marks', 'congruent', 'parallel arrows', 'geometry', 'diagram', 'labels', 'printable',
+    ],
+  },
+  {
     id: 'rectangle',
     site: 'math',
     name: 'Rectangle Generator',
