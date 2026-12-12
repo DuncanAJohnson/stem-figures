@@ -458,6 +458,40 @@ _Avoid_: Region, face, shape (that's a different figure)
 The circle's circumference and area, and each shaded enclosed area's size (with its arc's angle and length when it runs along one arc, as a sector or segment does), worked out from the radius and shown on the page in terms of π and as a decimal. They're for the teacher and never printed in the figure.
 _Avoid_: Answers, results, solutions
 
+### Unit circles
+
+**Unit Circle** (the figure):
+A circle of radius 1 centered on the origin of a pair of axes, drawn one of two ways: as a chart, with a point at each angle of an angle family labeled with its degrees, radians, coordinates (cos θ, sin θ) and tan θ, or as one angle in standard position. Its generator is the Unit Circle Generator. A circle with chords, tangents and inscribed angles is a **Circle**.
+_Avoid_: Trig circle, unit circle chart (fine as a search word, not as the name)
+
+**Angle family**:
+Which angles a chart has points at: the multiples of π/6 (30°), the multiples of π/4 (45°), both (the 16 special angles), or every 15°. A chart writes coordinates and tan θ only at the special angles, multiples of 30° and 45°, so in every 15° the angles between them have their degrees and radians only.
+_Avoid_: Angle set, increments, special angles (that's the multiples of 30° and 45° alone)
+
+**Label kind** (on a unit circle chart):
+Degrees, radians, coordinates or tan θ. Each is shown, blank or hidden for the whole chart. Degrees and radians sit inside the circle along each point's spoke; coordinates and tan θ outside it.
+_Avoid_: Label set, layer
+
+**Switched label**:
+A chart label clicked on the figure to the other of written and blank: a blank one in a kind that's shown, or a written one in a kind that's blank, so a fill-in chart can give a few values (the four on the axes, say) and leave the rest. It's kept by its kind's letter and its angle, like c45.
+_Avoid_: Blank (alone; a whole kind can be blank), override, given
+
+**Standard position**:
+An angle drawn from the positive x-axis (its **initial side**) round to its **terminal side**, counterclockwise when it's positive and clockwise when it's negative, with a turn arrow from one to the other. Past 360° the arrow is a spiral that opens out by a step each turn, so every turn shows.
+_Avoid_: Rotation (that's a transformation), direction (that's a ray's, on an Angles figure)
+
+**Reference angle**:
+The acute angle between the terminal side and the x-axis, never the y-axis, marked with an arc at the origin. An angle on an axis has none; under 90° it's the angle itself, so it isn't marked twice.
+_Avoid_: Related angle, related acute angle (fine as search words)
+
+**Reference triangle**:
+The right triangle from the origin to the point on the terminal side and straight down (or up) to the x-axis, with its right angle on the x-axis. Its sides are labeled with their lengths, x, y and r, or blanks. On a chart, each special point's reference triangle is its spoke and a dashed leg.
+_Avoid_: Special triangle (the 30-60-90 and 45-45-90 are reference triangles at 30°, 45° and 60°)
+
+**Point** (on a unit circle):
+Where the terminal side meets the circle, at (r cos θ, r sin θ), written exactly when it can be (5√3/2), as a rounded decimal when it can't. An angle can also be given by a point instead, like (−3, 4); its circle then goes through the point, with a radius of its distance from the origin.
+_Avoid_: Terminal point (fine in teaching), coordinate pair
+
 ### Data displays
 
 **Data set**:

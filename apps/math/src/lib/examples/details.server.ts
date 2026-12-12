@@ -44,6 +44,8 @@ import { family as trapezoidFamily } from '$lib/generators/trapezoid/family'
 import * as tree from '$lib/generators/tree-diagram/settings'
 import * as triangle from '$lib/generators/triangle/settings'
 import * as twoWay from '$lib/generators/two-way-table/settings'
+import { unitCircleAnswer } from '$lib/generators/unit-circle/answer'
+import * as unitCircle from '$lib/generators/unit-circle/settings'
 import * as venn from '$lib/generators/venn-diagram/settings'
 import * as shapeParts from '$lib/shapes/parts'
 import * as quadKinds from '$lib/shapes/quadrilateral/kinds'
@@ -541,6 +543,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'table-of-values': { definition: definitionOf(tableOfValues), answer: tableOfValuesAnswer },
   'length-reading': { definition: lengthSettings, answer: (s) => ({ heading: 'Answer key', lines: lengthAnswer(s).split(' · ') }) },
   'circle': { definition: definitionOf(circle), answer: circleAnswer },
+  'unit-circle': { definition: definitionOf(unitCircle), answer: unitCircleAnswer },
 }
 
 /** Whether a kept value has everything the example gives: a list's rows,

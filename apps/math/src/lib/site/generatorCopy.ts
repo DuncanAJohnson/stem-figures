@@ -1246,6 +1246,47 @@ export const COPY: Record<string, GeneratorCopy> = {
     imageAlt: 'A printable circle with center O, a central angle of 120° and an inscribed angle x on the same arc, made with the Circle Generator',
     educationalLevel: ['High school', 'Geometry'],
   },
+  'unit-circle': {
+    heading: 'Unit circle charts, blank unit circles and angles in standard position',
+    intro: [
+      'The Unit Circle Generator draws the unit circle with a point at each special angle, labeled with its degrees, its radians and its coordinates (cos θ, sin θ), plus tan θ if you want it. Show the multiples of π/6, of π/4, both, or every 15°, all the way round or one quadrant at a time. Degrees and radians go inside the circle and coordinates outside, and the circle grows when the labels need more room, so a full chart stays readable.',
+      'For a quiz, make any kind of label blank, then click single labels on the figure to give some back, such as the four on the axes. Or switch to one angle and draw it in standard position: type it in degrees or in radians with π, negative to turn clockwise or past 360° for a spiral that makes the extra turns, and add its reference angle, its reference triangle with the side lengths, or the point where it meets a circle of any radius. You can also start from a point like (−3, 4) and the circle is drawn through it.',
+    ],
+    settings: [
+      'The full unit circle or one angle in standard position',
+      'Which special angles: multiples of π/6, multiples of π/4, both, or every 15°, in all four quadrants or one',
+      'Degrees, radians, coordinates and tan θ, each shown, blank or hidden, and any single label switched by clicking it',
+      'Spokes out to each point, and the reference triangles down to the x-axis',
+      'One angle typed in degrees or radians, or drawn through a point (x, y), on a circle of radius 1 or any radius, or on axes with no circle',
+      'The angle, its reference angle and the point labeled with a measure, a letter like θ, a blank or nothing',
+      'The reference triangle as an outline or shaded, its sides labeled with lengths, x, y and r, or blanks, and its other angle',
+      'Axis names, a tick at every whole number, quadrant numbers I to IV, the words initial side and terminal side, and small, medium or large labels',
+    ],
+    faqs: [
+      {
+        q: 'How do I make a blank unit circle for students to fill in?',
+        a: 'Set Degrees, Radians and Coordinates to Blank under Labels. Each label becomes a blank line, and each pair of coordinates becomes ( ___ , ___ ). To give students a few to start from, click those labels on the figure, like the ones at 0°, 90°, 180° and 270°, and they’re written in again.',
+      },
+      {
+        q: 'Can I show only the π/4 angles, or only one quadrant?',
+        a: 'Yes. Under Angles pick π/6, π/4, both, or every 15°, and under Quadrants pick one quadrant. A single quadrant with Reference triangles turned on shows how the 30-60-90 and 45-45-90 triangles give the coordinates.',
+      },
+      {
+        q: 'How do I draw a negative angle or an angle bigger than 360°?',
+        a: 'Choose One angle and type it, like −120 or 405, or 13π/6 in radians. A negative angle’s arrow turns clockwise, and an angle past a full turn gets a spiral arrow that makes every turn, so students can see it’s coterminal with the angle under 360°.',
+      },
+      {
+        q: 'Can the circle have a radius other than 1?',
+        a: 'Yes. Type any radius, and the point on the terminal side is labeled with its coordinates, worked out exactly where they can be, like (5√3/2, 5/2). Or choose A point and type its x and y, like −3 and 4: the circle goes through it, with a radius of 5.',
+      },
+      {
+        q: 'How is tan θ written where it’s undefined?',
+        a: 'At 90° and 270° tan θ is written as undefined. Everywhere else it’s an exact value with the root in the numerator, like √3/3 rather than 1/√3.',
+      },
+    ],
+    imageAlt: 'A printable unit circle chart with every special angle in degrees and radians and its coordinates, made with the Unit Circle Generator',
+    educationalLevel: ['High school', 'Algebra 2', 'Precalculus', 'Trigonometry'],
+  },
   'length-reading': {
     heading: 'Ruler figures for measuring length',
     intro: [

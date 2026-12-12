@@ -24,6 +24,7 @@ import type { Settings as TableOfValuesSettings } from '$lib/generators/table-of
 import type { Settings as TreeDiagramSettings } from '$lib/generators/tree-diagram/settings'
 import type { Settings as TriangleSettings } from '$lib/generators/triangle/settings'
 import type { Settings as TwoWayTableSettings } from '$lib/generators/two-way-table/settings'
+import type { Settings as UnitCircleSettings } from '$lib/generators/unit-circle/settings'
 import type { Settings as VennSettings } from '$lib/generators/venn-diagram/settings'
 import type { Settings as QuadrilateralSettings } from '$lib/shapes/quadrilateral/settings'
 
@@ -60,6 +61,7 @@ export interface SettingsById {
   'table-of-values': TableOfValuesSettings
   'length-reading': LengthSettings
   'circle': CircleSettings
+  'unit-circle': UnitCircleSettings
 }
 
 export type ExampleGeneratorId = keyof SettingsById

@@ -2306,6 +2306,62 @@ export const EXAMPLES: Example[] = [
       },
     },
   ]),
+
+  ...examplesOf('unit-circle', [
+    {
+      slug: 'unit-circle-chart-with-degrees-radians-and-coordinates',
+      title: 'Unit circle chart with degrees, radians and coordinates',
+      alt: 'A unit circle with points at the 16 special angles, each labeled inside the circle with its degrees and radians and outside it with its coordinates (cos θ, sin θ)',
+      caption:
+        'The full unit circle, with a point and a spoke at every multiple of 30° and 45°. Each angle is written in degrees and radians just inside the circle, like 150° and 5π/6, and its coordinates are written just outside it, like (−√3/2, 1/2). Use it as a reference sheet for exact trig values.',
+      settings: {},
+    },
+    {
+      slug: 'blank-unit-circle-to-fill-in',
+      title: 'Blank unit circle to fill in',
+      alt: 'A unit circle with blank lines for the degrees, radians and coordinates of 12 special angles, with only the four angles on the axes filled in: 0°, 90°, 180° and 270°',
+      caption:
+        'A fill-in unit circle with a point at each of the 16 special angles. The four angles on the axes are given, with their degrees, radians and coordinates; at the other 12 points, the degrees and radians are blank lines inside the circle and the coordinates are ( ___ , ___ ) outside it. Students fill in the rest.',
+      settings: {
+        degrees: 'blank',
+        radians: 'blank',
+        coords: 'blank',
+        switched: ['d0', 'r0', 'c0', 'd90', 'r90', 'c90', 'd180', 'r180', 'c180', 'd270', 'r270', 'c270'],
+      },
+    },
+    {
+      slug: 'first-quadrant-of-the-unit-circle-with-special-right-triangles',
+      title: 'First quadrant of the unit circle with special right triangles',
+      alt: 'The first quadrant of the unit circle with points at 0°, 30°, 45°, 60° and 90°, each with its degrees, radians and coordinates, and a dashed leg from each of 30°, 45° and 60° down to the x-axis with a right angle',
+      caption:
+        'A quarter of the unit circle, from 0° to 90°, with points at 30°, 45° and 60° labeled with their degrees, radians and coordinates. A dashed leg drops from each point to the x-axis, making the 30-60-90 and 45-45-90 triangles with a hypotenuse of 1 that the coordinates come from.',
+      settings: { quadrant: '1', triangles: true },
+    },
+    {
+      slug: '150-degrees-in-standard-position-with-reference-angle-and-triangle',
+      title: '150° in standard position with its reference angle and triangle',
+      alt: 'An angle of 150° in standard position on a unit circle, with a turn arrow from the positive x-axis, its 30° reference angle, a shaded reference triangle with sides √3/2, 1/2 and 1, and the point (−√3/2, 1/2)',
+      caption:
+        'An angle of 150° drawn in standard position on the unit circle, with an arrow turning counterclockwise from the positive x-axis to the terminal side in quadrant II. The reference angle of 30° is marked against the negative x-axis, and the shaded reference triangle has legs √3/2 and 1/2 and hypotenuse 1. The point where the terminal side meets the circle is labeled (−√3/2, 1/2).',
+      settings: { view: 'angle', theta: '150', refLabel: 'measure', triangle: 'shaded' },
+    },
+    {
+      slug: 'point-p-minus-3-4-on-a-circle-of-radius-5',
+      title: 'Point P(−3, 4) on a circle of radius 5',
+      alt: 'A circle of radius 5 centered at the origin with ticks at every whole number, the point P(−3, 4) on it, the angle θ from the positive x-axis, and a reference triangle with sides 3, 4 and 5',
+      caption:
+        'A circle of radius 5 on axes with a tick at every whole number, and the point P(−3, 4) where the terminal side of the angle θ meets it. The reference triangle drops from P to the x-axis, with legs 3 and 4 and hypotenuse 5. Students find all six trig values of θ from the point.',
+      settings: { view: 'angle', from: 'point', x: '-3', y: '4', angleLabel: 'text', pointLabel: 'both', triangle: 'outline', ticks: true },
+    },
+    {
+      slug: 'coterminal-angle-405-degrees-with-a-spiral-arrow',
+      title: 'Coterminal angle of 405° with a spiral arrow',
+      alt: 'An angle of 405° on axes with no circle, its spiral arrow making one full turn and 45° more, with the initial side and terminal side named',
+      caption:
+        'An angle of 405° in standard position on axes, with a spiral arrow that makes one full counterclockwise turn and then 45° more, ending at the terminal side in quadrant I. The initial side and terminal side are named. Use it to show that 405° is coterminal with 45°.',
+      settings: { view: 'angle', theta: '405', circle: false, pointLabel: 'none', sideNames: true },
+    },
+  ]),
 ]
 
 /** A generator's examples, in order; the first is its best. */

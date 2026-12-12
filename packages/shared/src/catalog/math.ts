@@ -226,6 +226,22 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'unit-circle',
+    site: 'math',
+    name: 'Unit Circle Generator',
+    path: '/unit-circle',
+    blurb: 'A unit circle chart in degrees, radians and coordinates, a blank one to fill in, or one angle in standard position.',
+    description:
+      'Make a printable unit circle for your class: the full chart with degrees, radians and (cos θ, sin θ), one quadrant, or a fill-in version with any label left blank. Or draw one angle in standard position with its reference angle and triangle, a negative or coterminal angle with its turn arrow, or a point P(x, y) on a circle of radius r, and copy it into a worksheet or test.',
+    keywords: [
+      'unit circle', 'unit circle chart', 'blank unit circle', 'unit circle worksheet', 'fill in unit circle', 'special angles', 'radians',
+      'degrees', 'radian measure', 'exact values', 'cos', 'sin', 'tan', 'cosine', 'sine', 'tangent', 'trig', 'trigonometry',
+      'standard position', 'initial side', 'terminal side', 'reference angle', 'reference triangle', 'coterminal angles',
+      'negative angles', '30-60-90 triangle', '45-45-90 triangle', 'special right triangles', 'quadrants', 'circle of radius r',
+      'precalculus', 'AP Precalculus', 'algebra 2', 'printable',
+    ],
+  },
+  {
     id: 'prism',
     site: 'math',
     name: 'Prism Generator',

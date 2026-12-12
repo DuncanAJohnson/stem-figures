@@ -31,6 +31,9 @@ import { buildDiagram } from './mapping-diagram/layout.js'
 import * as mapping from './mapping-diagram/settings.js'
 import { buildTable } from './two-way-table/layout.js'
 import * as twoWay from './two-way-table/settings.js'
+import { buildUnitCircle } from './unit-circle/layout.js'
+import { readAngle } from './unit-circle/read.js'
+import * as unitCircle from './unit-circle/settings.js'
 import { buildTable as buildValues } from './table-of-values/layout.js'
 import * as values from './table-of-values/settings.js'
 import { buildPieChart } from './pie-chart/layout.js'
@@ -208,6 +211,40 @@ const ANGLES = [
   lines(['r', 'r1|dir=0'], ['r', 'r2|dir=180'], ['a', 'r1+~r2+|label=measure']),
   lines(['r', 'r1|dir=0|twoSided=1'], ['r', 'r2|dir=180']),
 ]
+
+const UNIT_CIRCLE = [
+  '',
+  'family=fifteen&tan=show&labelSize=large',
+  'family=fourths&quadrant=2&radians=hide&spokes=0&triangles=1',
+  'degrees=blank&radians=blank&coords=blank&switch=d0|r0|c0|d90',
+  'quadrant=4&family=sixths&coords=hide&axisLabels=0',
+  'view=angle&refLabel=measure&triangle=shaded&otherAngle=1',
+  'view=angle&from=point&angleLabel=text&pointLabel=both&triangle=outline&ticks=1&sides=letters',
+  'view=angle&theta=13pi%2F6&circle=0&sideNames=1&pointLabel=none',
+  'view=angle&theta=-120&quadrantNames=1&refLabel=text&pointLabel=blank&radius=2',
+  'view=angle&theta=90&refLabel=measure&triangle=shaded',
+  'view=angle&theta=abc',
+]
+
+/** A unit circle drawing with numbers to a tenth and each label as its text, so its snapshot stays readable. */
+function briefCircle(q: string) {
+  const s = unitCircle.settingsFromParams(params(q))
+  const d = buildUnitCircle(s)
+  const round = (v: unknown): unknown => (typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.map(round) : v)
+  const text = (items: { kind: string; text?: string }[]) => items.map((i) => (i.kind === 'text' ? i.text : i.kind === 'line' ? '_' : '√')).join('')
+  return {
+    query: unitCircle.settingsToQuery(s),
+    problems: s.view === 'angle' ? readAngle(s).problems : {},
+    frame: d.frame,
+    circle: d.circle,
+    lines: { axes: round(d.axes), spokes: round(d.spokes), strong: round(d.strong), dashed: round(d.dashed), ticks: d.ticks.length },
+    marks: { arcs: d.arcs, squares: round(d.squares), shades: d.shades, turn: d.turn && round(d.turn.points.at(-1)) },
+    dots: round(d.dots),
+    labels: d.labels.map((l) => [l.part, text(l.box.items), round(l.cx), round(l.cy)]),
+    picks: d.picks.map((p) => p.key),
+    alt: d.alt,
+  }
+}
 
 const data = (...rows: string[]) => rows.map((r) => `data=${encodeURIComponent(r)}`).join('&')
 
@@ -601,6 +638,12 @@ describe('angles', () => {
     const s = angles.settingsFromParams(params(q))
     const figure = buildAngles(s)
     expect({ query: angles.settingsToQuery(s), problems: angles.readRays(s).problems, figure }).toMatchSnapshot()
+  })
+})
+
+describe('unit circle', () => {
+  test.each(UNIT_CIRCLE)('%s', (q) => {
+    expect(briefCircle(q)).toMatchSnapshot()
   })
 })
 
