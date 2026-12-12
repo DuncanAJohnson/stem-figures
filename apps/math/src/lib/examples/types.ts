@@ -18,6 +18,7 @@ import type { Settings as NormalCurveSettings } from '$lib/generators/normal-cur
 import type { Settings as NumberLineSettings } from '$lib/generators/number-line/settings'
 import type { Settings as PieChartSettings } from '$lib/generators/pie-chart/settings'
 import type { ProtractorSettings } from '$lib/generators/protractor/settings'
+import type { Settings as PolarGraphSettings } from '$lib/generators/polar-graph/settings'
 import type { Settings as PolygonSettings } from '$lib/generators/regular-polygon/settings'
 import type { Settings as ScatterPlotSettings } from '$lib/generators/scatter-plot/settings'
 import type { Settings as SegmentAdditionSettings } from '$lib/generators/segment-addition/settings'
@@ -34,6 +35,7 @@ import type { Settings as QuadrilateralSettings } from '$lib/shapes/quadrilatera
 /** Each generator's settings, by generator id. */
 export interface SettingsById {
   'coordinate-grid': GridSettings
+  'polar-graph': PolarGraphSettings
   'number-line': NumberLineSettings
   'double-number-line': DoubleNumberLineSettings
   'triangle': TriangleSettings

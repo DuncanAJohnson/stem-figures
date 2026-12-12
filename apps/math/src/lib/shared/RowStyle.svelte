@@ -3,7 +3,7 @@
   // color, line style and arrows, or dots or crosses for points), so each row reads as
   // its own line on the figure. It opens a small popup to change those. Fixed-position like
   // CapPicker's menu, so the scrolling settings column can't clip it.
-  import { tick } from 'svelte'
+  import { tick, type Snippet } from 'svelte'
   import {
     ARROWS, ASYMPTOTES, COLORS, ENDPOINTS, FILLS, LABEL_STYLES, LINE_STYLES, POINT_STYLES, THICKNESSES, VALUE_STYLES,
     type Arrows, type AsymptoteStyle, type Color, type Endpoints, type Fill, type LabelStyle, type LineStyle, type PointStyle, type Thickness,
@@ -25,12 +25,13 @@
   // canLabel: its points can have labels (a sequence's terms can't). labelExample: a labeled point
   // with its coordinates, as the label style's second choice shows it.
   // hasArrows: its line can end in arrowheads (a figure's sides on the Transformations Editor can't).
+  // extras: a page's own choices, at the end of the popup (the Polar Graph Generator's direction arrows).
   let {
     row, label, id, isPoints = false, hasDomain = false, hasAsymptotes = false, colorOnly = false, canLabel = true,
-    labelExample = 'A(2, 3)', isInequality = false, hasArrows = true,
+    labelExample = 'A(2, 3)', isInequality = false, hasArrows = true, extras,
   }: {
     row: Styled; label: string; id: string; isPoints?: boolean; hasDomain?: boolean; hasAsymptotes?: boolean; colorOnly?: boolean
-    canLabel?: boolean; labelExample?: string; isInequality?: boolean; hasArrows?: boolean
+    canLabel?: boolean; labelExample?: string; isInequality?: boolean; hasArrows?: boolean; extras?: Snippet
   } = $props()
 
   const arrowKey = $derived(isInequality ? 'barrows' : 'arrows')
@@ -341,6 +342,8 @@
           </div>
         </div>
       {/if}
+
+      {@render extras?.()}
     </div>
   {/if}
 </div>

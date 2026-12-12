@@ -21,7 +21,7 @@ function labelOf(m: RegExpExecArray): string | null {
 }
 
 /** The text split at its top-level commas, so (1, 2), (3, 4) is two points. */
-function items(text: string): string[] {
+export function items(text: string): string[] {
   const out = ['']
   let depth = 0
   for (const ch of text) {

@@ -126,6 +126,59 @@ export const EXAMPLES: Example[] = [
       },
     },
   ]),
+  ...examplesOf('polar-graph', [
+    {
+      slug: 'limacon-r-1-plus-2cos-theta-with-graph-of-r-against-theta',
+      title: 'Limaçon r = 1 + 2cos θ with its graph of r against θ',
+      alt: 'A polar grid with rings 1 to 3 and the limaçon r = 1 + 2cos θ with its inner loop, beside a graph of r against θ from 0 to 2π',
+      caption:
+        'A polar grid with three rings and spokes every π/12, angles written every π/6, and the limaçon r = 1 + 2cos θ drawn in blue: a big loop reaching 3 along the polar axis and a small inner loop inside it. Beside it, the same curve is graphed with θ across from 0 to 2π and r up from −3 to 3, so students can see the inner loop is where r is negative, between 2π/3 and 4π/3.',
+      settings: { rings: 3, rGraph: 'beside', equations: [{ text: 'r=1+2cos(theta)', color: 'blue' }] },
+    },
+    {
+      slug: 'blank-polar-graph-paper-radians-and-degrees',
+      title: 'Blank polar graph paper in radians and degrees',
+      alt: 'A blank polar grid with five numbered rings and spokes every 15°, labeled every 30° in both radians and degrees',
+      caption:
+        'A blank polar grid with five rings numbered 1 to 5 along the polar axis and spokes every π/12. Every second spoke is labeled twice, in radians and in degrees, from 0 and 0° round to 11π/6 and 330°. Students can plot points or sketch curves on it.',
+      settings: { unit: 'both' },
+    },
+    {
+      slug: 'plotting-polar-points-in-degrees-with-negative-r',
+      title: 'Plotting polar points in degrees, with a negative r',
+      alt: 'A polar grid in degrees with rings 1 to 4 and four labeled points, A(3, 60°), B(−2, 30°), C(4, 225°) and D(1, 300°); B has a dashed line toward 30° and a solid line back through the pole to where it is plotted',
+      caption:
+        'A polar grid with four rings and spokes every 15°, labeled every 30° in degrees, with points A(3, 60°), C(4, 225°) and D(1, 300°) in black. Point B(−2, 30°) is drawn in blue with a dashed line out toward 30° and a solid line from the pole the other way, to where a negative r puts it, at 210°. An arc marks its angle of 30°.',
+      settings: {
+        unit: 'degrees', rings: 4,
+        equations: [{ text: 'A(3,60),C(4,225),D(1,300)' }, { text: 'B(-2,30)', color: 'blue', guide: 'polar' }],
+      },
+    },
+    {
+      slug: 'rose-curve-r-4cos-3theta-three-petals',
+      title: 'Rose curve r = 4cos 3θ with three petals',
+      alt: 'A polar grid with rings 1 to 4 and the three-petal rose r = 4cos 3θ, each petal reaching ring 4',
+      caption:
+        'A polar grid with four rings and angles written at 0, π/2, π and 3π/2 only, with the rose r = 4cos 3θ drawn in red. Its three petals each reach ring 4, one along the polar axis and the others at 2π/3 and 4π/3. The curve is traced once, from θ = 0 to π, since from π to 2π it would go over the same petals again.',
+      settings: { rings: 4, angleLabels: 'axes', equations: [{ text: 'r=4cos(3theta)', color: 'red' }] },
+    },
+    {
+      slug: 'lemniscate-r-squared-9cos-2theta',
+      title: 'Lemniscate r² = 9cos 2θ',
+      alt: 'A polar grid with rings 1 to 3 numbered up the π/2 axis and the figure-eight lemniscate r² = 9cos 2θ, its two loops meeting at the pole',
+      caption:
+        'A polar grid with three rings, numbered up the π/2 axis so the numbers stay clear of the curve, and the lemniscate r² = 9cos 2θ in black. Its two loops reach ring 3 along the polar axis and meet at the pole. There is no curve between π/4 and 3π/4, or between 5π/4 and 7π/4, where 9cos 2θ is negative.',
+      settings: { rings: 3, ringSide: 'up', equations: [{ text: 'r^2=9cos(2theta)' }] },
+    },
+    {
+      slug: 'converting-polar-to-rectangular-coordinates-right-triangle',
+      title: 'Converting polar to rectangular coordinates: the right triangle',
+      alt: 'A polar grid with the point P(4, π/6), a line r from the pole to it, an arc for θ, and the right triangle down to the polar axis with legs x and y',
+      caption:
+        'A polar grid with six rings and spokes every π/12, with the point P(4, π/6) labeled with its coordinates. A line r runs from the pole to P, an arc marks θ, and a right triangle drops from P to the polar axis, its legs marked x along the axis and y straight up, with a right-angle mark. Students use it to see why x = r cos θ and y = r sin θ.',
+      settings: { rings: 6, equations: [{ text: 'P(4,pi/6)', names: 'coords', guide: 'triangle' }] },
+    },
+  ]),
 
   ...examplesOf('number-line', [
     {

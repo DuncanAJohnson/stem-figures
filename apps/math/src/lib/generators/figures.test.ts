@@ -41,6 +41,8 @@ import { buildPieChart } from './pie-chart/layout.js'
 import { buildProtractor } from './protractor/layout.js'
 import { answerLine as protractorAnswer, protractorSettings } from './protractor/settings.js'
 import * as pie from './pie-chart/settings.js'
+import { buildPolar } from './polar-graph/layout.js'
+import * as polar from './polar-graph/settings.js'
 import { buildQuadrilateral } from '$lib/shapes/quadrilateral/layout.js'
 import { readQuadrilateral } from '$lib/shapes/quadrilateral/settings.js'
 import { family as kite } from './kite/family.js'
@@ -378,6 +380,18 @@ describe('coordinate grid', () => {
   })
 })
 
+const POLAR = [
+  '',
+  'unit=both&rings=6&ringStep=0.5',
+  'unit=degrees&spokes=36&angleLabels=third&sector=quarter&ringSide=up&gridlines=bold',
+  `rings=3&rGraph=beside&${eq('r=1+2cos(theta)|color=blue|dir=end')}`,
+  `rings=4&angleLabels=axes&sector=half&${eq('r=4cos(3theta)|color=red|dir=along', 'theta=pi/3|line=dashed')}`,
+  `rings=3&ringSide=up&rGraph=beside&${eq('r^2=9cos(2theta)')}`,
+  `unit=degrees&rings=4&${eq('A(3,60),C(4,225)|point=cross|names=coords', 'B(-2,30)|color=blue|guide=polar', 'D(9,10)')}`,
+  `title=Converting&titleMode=text&labelSize=large&${eq('P(4,pi/6)|names=coords|guide=triangle', 'Q(-3,3pi/4)|guide=triangle')}`,
+  `ringStep=2&ringEvery=2&spokes=8&angleLabels=all&gridlines=none&${eq('r=theta,0<=theta<=4pi|dir=end', 'r=sec(theta)', 'y=2x')}`,
+]
+
 const DOT = [
   '',
   'data=3%2C4%2C4%2C5%2C5%2C5%2C7',
@@ -411,6 +425,10 @@ describe('double number line', () => {
   test.each(DOUBLE)('%s', (q) => {
     const s = dnl.settingsFromParams(params(q))
     expect({ query: dnl.settingsToQuery(s), read: dnl.readLines(s), figure: buildDouble(s) }).toMatchSnapshot()
+describe('polar graph', () => {
+  test.each(POLAR)('%s', (q) => {
+    const s = polar.settingsFromParams(params(q))
+    expect({ query: polar.settingsToQuery(s), graph: buildPolar(s) }).toMatchSnapshot()
   })
 })
 

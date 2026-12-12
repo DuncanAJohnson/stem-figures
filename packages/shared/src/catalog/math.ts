@@ -27,6 +27,22 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'polar-graph',
+    site: 'math',
+    name: 'Polar Graph Generator',
+    path: '/polar-graph',
+    blurb: 'Polar grids in radians or degrees, with curves like cardioids, roses and lemniscates, and (r, θ) points.',
+    description:
+      'Make printable polar graph paper and polar graphs for your class. Choose the rings, the spokes and radians or degrees, graph curves like r = 1 + 2cos θ, roses, lemniscates and spirals, plot (r, θ) points with negative r done right, and copy it into a worksheet or test.',
+    keywords: [
+      'polar grid', 'polar graph', 'polar graphs', 'polar coordinates', 'polar coordinate', 'polar graph paper', 'polar paper',
+      'polar plane', 'polar equation', 'polar equations', 'polar curve', 'polar curves', 'r and theta', 'theta', 'pole', 'polar axis',
+      'circle', 'cardioid', 'limacon', 'limaçon', 'inner loop', 'rose', 'rose curve', 'petals', 'lemniscate', 'spiral',
+      'archimedean spiral', 'negative r', 'plot points', 'convert polar to rectangular', 'rectangular coordinates', 'r vs theta',
+      'radians', 'degrees', 'pi', 'trig', 'precalculus', 'ap precalculus', 'calculus', 'printable',
+    ],
+  },
+  {
     id: 'composite-shape',
     site: 'math',
     kind: 'editor',

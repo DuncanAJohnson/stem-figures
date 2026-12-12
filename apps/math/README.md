@@ -22,6 +22,13 @@ and `docs/adr/` for decisions.
   blank box, a ? or nothing, set by clicking it on the figure; an answer key
   fills the blanks in, and a dashed line or ring links the pairs at chosen
   ticks.
+- `/polar-graph` **Polar Graph Generator**: a polar grid (full circle, top
+  half or first quadrant) of 1 to 12 rings counted by any number, spokes every
+  5° to 90°, angles written in radians, degrees or both. Rows like the
+  coordinate grid's: curves r = … or r² = … with an optional θ range and
+  direction arrows, lines through the pole, and labeled (r, θ) points with r
+  and θ or the right triangle to x and y drawn in. The graph of r against θ
+  can go beside it.
 - `/triangle` **Triangle Generator**: a triangle drawn to scale from any three
   of its sides and angles (typed with fractions or √), solved for the rest.
   Each side and angle is labeled with its measure, typed math like x, or

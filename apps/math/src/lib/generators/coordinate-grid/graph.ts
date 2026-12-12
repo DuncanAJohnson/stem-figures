@@ -24,7 +24,7 @@ const pathLength = (pts: Point[]) => pts.reduce((sum, p, k) => (k ? sum + Math.h
  * An arrowhead at the last point of a path, pointing along it, and the path
  * cut back to the arrowhead's base so the line doesn't poke through its tip.
  */
-function arrowAt(pts: Point[], heads: string[], size = 1): { pts: Point[] } {
+export function arrowAt(pts: Point[], heads: string[], size = 1): { pts: Point[] } {
   const tip = pts.at(-1)!
   // Walk back one arrowhead's length along the path to find the base.
   let k = pts.length - 1

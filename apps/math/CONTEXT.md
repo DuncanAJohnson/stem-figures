@@ -78,6 +78,44 @@ _Avoid_: Grid weight, grid color, contrast
 Whether a coordinate grid's trig functions read x in radians or degrees. It's one setting for the whole figure, set with the x-axis: radians, until the teacher types ° in the x-axis range (which switches it to degrees) or picks degrees.
 _Avoid_: Angle mode, trig mode
 
+### Polar graphs
+
+**Polar Graph**:
+A figure of rings around a pole, crossed by spokes, for plotting points (r, θ) and curves r = f(θ). Its generator is the Polar Graph Generator. It can be a full circle, the top half or the first quadrant.
+_Avoid_: Polar plot, polar paper, polar plane (fine as search words, not as the name)
+
+**Pole**:
+The point at the middle of a polar graph, where r is 0. The **polar axis** is the ray from it at θ = 0.
+_Avoid_: Origin, center
+
+**Ring**:
+One of the circles around the pole, each a step farther out (1 unless the teacher counts by something else, like 0.5 or 2). Ring numbers are written along one axis, 0, π/2, π or 3π/2, so they can sit where the curve isn't.
+_Avoid_: Circle (alone), radius line, gridline
+
+**Spoke**:
+One of the lines out from the pole at an equal angle apart, from every 5° to every 90°. The angle is written at the outer end of some or all of them, in radians, degrees or both. Spokes between the main ones start at the first ring, so the middle doesn't fill in.
+_Avoid_: Ray, radial line, angle line
+
+**Polar row**:
+What the teacher types on a polar graph, one per row like the coordinate grid's equations (`eq` in the address): a curve r = … or r² = …, with a θ range after a comma if it has one (r = θ, 0 ≤ θ ≤ 4π), a line through the pole like θ = π/4, or points (r, θ), labeled like A(3, π/3). θ is typed as theta. A curve with no θ range is drawn from 0 to 2π, or 0 to π when the second half would only draw over the first again (a circle through the pole, a rose with an odd number of petals). An r² curve skips where r² < 0, and a negative r is plotted the opposite way, at θ + π.
+_Avoid_: Function, polar function, equation (fine in teaching)
+
+**Angle unit** (on a polar graph):
+Whether plain numbers in its rows (an angle in a point or a θ range) and θ in sin θ are degrees or radians: degrees when the angles are written in degrees alone, otherwise radians. An angle typed with ° is always degrees and one with π always radians.
+_Avoid_: Angle mode
+
+**Direction arrows**:
+Arrowheads on a polar curve showing which way it is traced as θ grows: one at the end of its θ range, or three along it. Part of the curve's row style.
+_Avoid_: Arrows (alone; a coordinate grid's arrows are where a line leaves the grid), orientation
+
+**Point guide**:
+What's drawn with a polar point to show its coordinates, part of its row's style: r and θ (a line from the pole and an arc for θ; for a negative r, a dashed line out the way θ points too), or the triangle to x and y (also the right triangle down to the polar axis, its legs marked x and y, for converting to rectangular coordinates).
+_Avoid_: Construction, helper lines
+
+**Graph of r against θ**:
+The same curves on a coordinate grid beside the polar graph, θ across and r up, to read where r is positive, negative or 0.
+_Avoid_: Rectangular graph, companion graph, Cartesian graph
+
 ### Number lines
 
 **Number Line**:

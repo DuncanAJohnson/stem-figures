@@ -25,6 +25,8 @@ import { FunctionNameNode, FunctionNode, functionParselets } from './functions.j
 export const schema = defineSchema({ tokenTypes: new Set([charTokenType, fractionTokenType, parenthesesTokenType, radicalTokenType, subSupTokenType]) })
 // "deg" is how to type ° (for a range numbered in degrees, like 0° to 360°).
 export const typingRules = [...comparisonTypingRules, piTypingRule, { match: 'deg', char: '°' }]
+// A polar graph's rows also turn "theta" into θ, and write θ back as "theta" in the address.
+export const thetaTypingRules = [...typingRules, { match: 'theta', char: 'θ' }]
 
 /** A doc in the one schema every math field uses. */
 export type MathDoc = Doc<typeof schema>
@@ -151,9 +153,9 @@ export const commands: Record<string, EditorCommand<typeof schema>> = {
   ...Object.fromEntries([...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ|'].map((c) => [c, afterSubscript(base[c])])),
 }
 
-/** Text (typed, pasted or from a link) as a doc: "<=" becomes ≤, "3pi/2" a fraction, "x^2" an exponent, "sqrt(2)" a root, "log_2" a subscript. */
-export const fromText = (text: string | null | undefined): MathDoc => {
-  const doc = textToDoc(String(text ?? ''), { typingRules, fractions: true })
+/** Text (typed, pasted or from a link) as a doc: "<=" becomes ≤, "3pi/2" a fraction, "x^2" an exponent, "sqrt(2)" a root, "log_2" a subscript; with `theta`, "theta" is θ. */
+export const fromText = (text: string | null | undefined, theta = false): MathDoc => {
+  const doc = textToDoc(String(text ?? ''), { typingRules: theta ? thetaTypingRules : typingRules, fractions: true })
   return String(text ?? '').includes('_') ? { ...doc, root: liftSubscripts(doc.root) } : doc
 }
 
@@ -187,8 +189,8 @@ function keywordTokens(doc: MathDoc, parser: CaretParser<typeof schema>) {
 
 const ASCII = [['≤', '<='], ['≥', '>='], ['≠', '!='], ['π', 'pi']]
 
-/** A doc as text for the address, with words spaced out: "x<-1 or x>=3". */
-export function toText(doc: MathDoc, kind: MathKind = 'number'): string {
+/** A doc as text for the address, with words spaced out: "x<-1 or x>=3"; with `theta`, θ is written "theta". */
+export function toText(doc: MathDoc, kind: MathKind = 'number', theta = false): string {
   const words = kind === 'inequality' ? keywordTokens(doc, parsers.inequality) : new Map<TokenID, { start: boolean; end: boolean }>()
   let text = ''
   for (const token of flattenSubscripts(doc.root).tokens) {
@@ -197,7 +199,7 @@ export function toText(doc: MathDoc, kind: MathKind = 'number'): string {
     text += docToText({ root: { id: '[ROOT]', tokens: [token] }, selection: null })
     if (w?.end) text += ' '
   }
-  for (const [from, to] of ASCII) text = text.split(from).join(to)
+  for (const [from, to] of theta ? [...ASCII, ['θ', 'theta']] : ASCII) text = text.split(from).join(to)
   return text.replace(/\s+/g, ' ').trim()
 }
 

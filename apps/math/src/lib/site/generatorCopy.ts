@@ -126,6 +126,57 @@ export const COPY: Record<string, GeneratorCopy> = {
     imageAlt: 'A printable four-quadrant coordinate grid from −10 to 10 with the line y = 2x + 1 graphed on it, made with the Coordinate Grid Generator',
     educationalLevel: ['Middle school', 'High school', 'Algebra 1', 'Algebra 2'],
   },
+  'polar-graph': {
+    heading: 'Polar grids and polar graphs',
+    intro: [
+      'The Polar Graph Generator draws a polar grid of rings around a pole, with spokes at the angles you choose, written in radians, degrees or both. Leave it blank as polar graph paper, or type curves and points to graph on it: circles, cardioids, limaçons with and without an inner loop, roses, lemniscates and spirals, typed as r = 1 + 2cos θ or r² = 9cos 2θ, and points like A(3, π/3) or (−2, 30°).',
+      'Teachers use it in Precalculus and Calculus for plotting polar points (negative r is plotted the opposite way), naming and sketching polar curves, matching equations to graphs, and converting between polar and rectangular coordinates. A point can show its r and θ, or the right triangle to its x and y, and the graph of r against θ can go beside the polar graph to read where r is positive, negative or 0.',
+    ],
+    settings: [
+      'Curves and points to graph, one per row: r = … or r² = … with an optional θ range, a line through the pole like θ = π/4, and labeled (r, θ) points',
+      'Each row’s style: its color, a solid, dashed or dotted line, a thin, medium or thick line, direction arrows showing which way a curve is traced, and for points a dot or cross, the label with or without its coordinates, and r and θ or the triangle to x and y',
+      'A full circle, the top half or the first quadrant, with 1 to 12 rings counted by any number',
+      'Ring numbers along 0, π/2, π or 3π/2, on every ring, every second ring or none',
+      'Spokes every 5°, 10°, 15°, 22.5°, 30°, 45° or 90°, with the angles written in radians, degrees or both, on every spoke, every second or third, only the axes, or none',
+      'Light, standard or bold gridlines, or none, a chart title or a blank line for one, and the graph of r against θ beside the polar graph',
+    ],
+    faqs: [
+      {
+        q: 'How do I make blank polar graph paper?',
+        a: 'Leave the rows empty, then pick the rings, the spokes and how the angles are written under Polar grid and Angles. Spokes every π/12 with the angles on every second spoke is the usual polar paper; spokes every 30° with every angle written suits a degree lesson.',
+      },
+      {
+        q: 'What curves can I graph?',
+        a: 'Anything written as r = … or r² = … in θ, such as r = 3, r = 4cos θ, r = 2 + 2cos θ (a cardioid), r = 1 + 2cos θ (a limaçon with an inner loop), r = 4sin(3θ) (a rose), r² = 9cos(2θ) (a lemniscate) or r = θ (a spiral), plus lines through the pole like θ = π/4. Type theta for θ, pi for π and ^ for a power, or pick one from Add a curve and change its numbers.',
+      },
+      {
+        q: 'Why is a rose with 3 petals only drawn from 0 to π?',
+        a: 'Because from π to 2π it draws the same petals again, which would print darker. The same goes for a circle like r = 4cos θ. Any curve can be given its own θ range after a comma, like r = θ, 0 ≤ θ ≤ 4π (type <= for ≤).',
+      },
+      {
+        q: 'How are lemniscates drawn?',
+        a: 'Type them as r² = …, like r^2 = 9cos(2θ). Where the right side is negative there is no point, so the curve skips those angles, and the loops meet exactly at the pole with no stray line joining them.',
+      },
+      {
+        q: 'How do I plot a point with a negative r?',
+        a: 'Type it as it is, like B(−2, π/6). It is plotted the opposite way, at π/6 + π. To show why, open the button before the row and choose r and θ: a dashed line runs out the way θ points, and a solid one goes back through the pole to the point.',
+      },
+      {
+        q: 'How do I show converting polar to rectangular coordinates?',
+        a: 'Type the point, like P(4, π/6), open the button before its row and choose Triangle to x and y. The point gets its line r from the pole, the arc for θ, and the right triangle down to the polar axis with its legs marked x and y.',
+      },
+      {
+        q: 'Can I show which way a curve is traced?',
+        a: 'Yes. Open the button before the curve’s row and pick Direction arrows: one arrowhead at the end of the θ range, or three along the curve, pointing the way it goes as θ grows.',
+      },
+      {
+        q: 'Can I use degrees?',
+        a: 'Yes. Under Angles, write the angles in degrees, or in radians and degrees together. With degrees alone, plain numbers in a point or a θ range are degrees, and so is θ in sin θ and cos θ. A number typed with ° is always in degrees and one typed with π always in radians.',
+      },
+    ],
+    imageAlt: 'A printable polar grid with rings numbered 1 to 3 and the limaçon r = 1 + 2cos θ graphed on it, beside the graph of r against θ, made with the Polar Graph Generator',
+    educationalLevel: ['High school', 'Precalculus', 'Calculus'],
+  },
 
   'number-line': {
     heading: 'Number lines for inequalities, fractions and points',
