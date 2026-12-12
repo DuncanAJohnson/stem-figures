@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { len, sub } from '$lib/shapes/vec.js'
-import { buildPairFigure, partId } from './layout.js'
-import { LAYOUTS, slotsOf } from './pair.js'
+import { buildPairFigure, measureToEdit, partId } from './layout.js'
+import { LAYOUTS, measureOf, slotsOf } from './pair.js'
 import { DEFAULT_SETTINGS, cleanSettings, readPair, switchLayout, type Settings } from './settings.js'
 
 const figureFor = (s: Settings) => {
@@ -39,5 +39,38 @@ describe('what can be clicked on the figure', () => {
   test('a point with no letter is still named for a screen reader', () => {
     const { figure } = figureFor(cleanSettings({ ...DEFAULT_SETTINGS, name1: '' }))
     expect(figure.pick.spots.find((p) => p.key === 'v0')?.name).toBe('Point A')
+  })
+})
+
+describe('editing a measure from a part’s popup', () => {
+  test.each(LAYOUTS)('%s: both parts of a pair edit the first triangle’s measure they show', (layout) => {
+    const s = switchLayout(cleanSettings(DEFAULT_SETTINGS), layout)
+    const read = readPair(s)
+    const shape = read.shape!
+    const value = { a1: shape.angles[0], a2: shape.angles[1], a3: shape.angles[2], s12: shape.sides.S12, s23: shape.sides.S23, s31: shape.sides.S31 }
+    for (const p of read.pair!.pairs) {
+      const k = measureToEdit(layout, p.id)
+      if (!k) continue
+      for (const part of p.parts) expect(measureOf(read.pair!.points, part), `${p.id} in ${layout}`).toBeCloseTo(value[k], 6)
+    }
+  })
+
+  test('changing ∠D of the copy changes ∠A too, and the second triangle follows', () => {
+    const s = cleanSettings(DEFAULT_SETTINGS)
+    const d = readPair(s).pair!.pairs.find((p) => p.id === 'A1')!
+    expect(partId(d, 1)).toBe('aay')
+    expect(measureToEdit(s.layout, d.id)).toBe('a1')
+    const after = readPair(cleanSettings({ ...s, a1: '70', s12: '9' }))
+    for (const id of ['A1', 'S12'] as const) {
+      const pair = after.pair!.pairs.find((p) => p.id === id)!
+      expect(pair.parts.map((part) => measureOf(after.pair!.points, part))).toEqual([expect.closeTo(id === 'A1' ? 70 : 9, 6), expect.closeTo(id === 'A1' ? 70 : 9, 6)])
+    }
+  })
+
+  test('overlapping triangles’ outer pieces and right triangles’ 90° angle have no measure to edit', () => {
+    expect(measureToEdit('overlap', 'P')).toBeNull()
+    expect(measureToEdit('right', 'A3')).toBeNull()
+    expect(measureToEdit('right', 'A1')).toBe('a1')
+    expect(measureToEdit('separate', 'A3')).toBe('a3')
   })
 })

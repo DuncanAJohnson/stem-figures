@@ -351,7 +351,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       'A shortcut, SSS, SAS, ASA, AAS or HL, that marks both triangles, or your own marks: one to three ticks on each pair of sides and arcs on each pair of angles, kept the same on both',
       'Whether to also mark what the figure gives for free, like a shared side or vertical angles, and right-angle squares and parallel arrows',
       'A label on each side and angle of each triangle, set by clicking it on the figure: its measure, math like 2x + 4, or nothing',
-      'The first triangle’s shape from any three sides and angles, and the letter at each point, changed by clicking the point',
+      'The first triangle’s shape from any three sides and angles, typed in the panel or by clicking a side or angle on the figure, and the letter at each point, changed by clicking the point',
       'For separate triangles, whether the copy is flipped and how far it’s turned; a unit, rounding, and a “Not drawn accurately” note',
     ],
     faqs: [

@@ -2,7 +2,8 @@
   // The Congruent Triangles Generator: presets, the layout, shortcut and
   // matching parts on the left with collapsed settings under them, the figure
   // card on the right, where every side, angle and point can be clicked to
-  // label or mark it, as in the Parallel Lines Generator. Settings are
+  // label or mark it, as in the Parallel Lines Generator, and a side or angle
+  // to change its measure, as in the Triangle Centers Generator. Settings are
   // mirrored into the page address so a bookmark or shared link brings back
   // exactly this pair, and the server renders that same pair on first load.
   // When the measures stop making a pair, the last one that did stays on screen.
@@ -19,7 +20,7 @@
   import Popover from '$lib/labeling/Popover.svelte'
   import type { Part as PickPart } from '$lib/labeling/pick.js'
   import { ROUND_NAMES, UNITS, pretty, roundTo, type LabelMode } from '$lib/shapes/parts.js'
-  import { MEASURE_OF, buildPairFigure, partId } from './layout.js'
+  import { MEASURE_OF, buildPairFigure, measureToEdit, partId } from './layout.js'
   import { FREE_NAMES, LAYOUTS, LAYOUT_NAMES, TRIANGLES, measureOf, slotsOf, type LayoutId, type Pair, type PairGeometry } from './pair.js'
   import PairFigure from './PairFigure.svelte'
   import {
@@ -97,6 +98,8 @@
     return rounded(i < 3 ? read.shape.angles[i] : read.shape.sides[(['S12', 'S23', 'S31'] as const)[i - 3]])
   }
   const fieldProblem = $derived(MEASURES.map((k) => read.problems[k]).find(Boolean) ?? null)
+  /** What's wrong with a measure, or with the three together, for its popup. */
+  const problemOf = (k: Measure) => read.problems[k] ?? (fieldProblem ? null : read.problem)
 
   const right = $derived(good.shape ? rightRole(good.shape) : null)
   const freeName = $derived(FREE_NAMES[clean.layout])
@@ -233,6 +236,31 @@
   const filename = 'congruent-triangles'
 </script>
 
+<!-- A part's measure, the same setting as the Triangle section's: the first triangle's, for a part of either triangle. -->
+{#snippet measureGroup(p: Pair, own: string, other: string | null)}
+  {@const k = measureToEdit(clean.layout, p.id)}
+  {@const angle = p.kind === 'angle'}
+  {#if k}
+    {@const typed = !!clean[k].trim()}
+    <div class="group">
+      <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{typed ? '' : 'worked out from the others; type to give it'}</span></span>
+      <div class="row pop-row">
+        <MathInput
+          id="pop-measure" aria-label={angle ? `${own} in degrees` : `Length of ${own}`}
+          placeholder={typed ? '' : angle || read.sized ? solvedText(k) : ''} aria-invalid={!!problemOf(k)} bind:value={s[k]}
+        />
+        <span class="suffix" class:unit={!angle} aria-hidden="true">{angle ? '°' : clean.unit.trim()}</span>
+      </div>
+      {#if problemOf(k)}<p class="problem">{problemOf(k)}</p>
+      {:else if other}<p class="hint">{other} changes with it: the triangles stay congruent.</p>{/if}
+    </div>
+  {:else if p.id === 'P'}
+    <p class="hint">Its length is {measureName('s12')} − {measureName('s31')}, worked out from the Triangle’s sides.</p>
+  {:else}
+    <p class="hint">It stays 90° for right triangles.</p>
+  {/if}
+{/snippet}
+
 <GeneratorPage name="Congruent Triangles Generator" {filename} gen={page} {svg} bind:labelSize={s.labelSize} printWidth={6.5}>
   {#snippet inputs()}
     <section class="main">
@@ -276,7 +304,7 @@
         <span>Show marks <span class="hint">Untick for a blank copy students mark themselves.</span></span>
       </label>
 
-      <p class="help on-figure">Click a side, angle or point on the figure to label, mark or rename it.</p>
+      <p class="help on-figure">Click a side or angle on the figure to change its measure, label or marks, or a point to rename it.</p>
     </section>
   {/snippet}
 
@@ -428,6 +456,7 @@
           <p class="hint">{measure ? measureNote(p) : NO_LENGTHS}</p>
         {/if}
       </div>
+      {@render measureGroup(p, partName(part), other)}
       {#if clean.marks}
         <div class="group">
           <span class="name" id="pop-marks">{p.kind === 'side' ? 'Congruence ticks' : 'Congruence arcs'}{other ? `, on ${other} too` : ''}</span>
@@ -495,6 +524,11 @@
   .help.problem { color: var(--red); font-weight: 600; }
   .hint { font-weight: 400; color: var(--muted); font-size: 0.84rem; margin: 0; }
   .note { margin: 0 0 0.4rem; }
+
+  /* Inside a popup. */
+  .soft { font-weight: 400; }
+  .pop-row { margin-bottom: 0; }
+  .problem { margin: 0; font-size: 0.8rem; color: var(--red); font-weight: 600; }
 
   .check { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; font-size: 0.88rem; margin: 0.2rem 0 0.35rem; cursor: pointer; }
   .check input { width: 1.05rem; height: 1.05rem; margin: 0.08rem 0 0; accent-color: var(--blue); flex: none; }

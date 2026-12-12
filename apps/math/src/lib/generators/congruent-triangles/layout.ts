@@ -18,7 +18,7 @@ import type { Pickable } from '$lib/labeling/pick.js'
 import { roundTo } from '$lib/shapes/parts.js'
 import { add, cross, dot, len, mul, perp, r1, reach, sub, unit, type Vec } from '$lib/shapes/vec.js'
 import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
-import { measureOf, type Pair, type PairGeometry, type PairId, type Part } from './pair.js'
+import { measureOf, type LayoutId, type Pair, type PairGeometry, type PairId, type Part } from './pair.js'
 import { ARROW_PAIRS, SLOTS, marksOf, type Measure, type PairRead, type Settings } from './settings.js'
 
 const { BASE_FS, BASE_NAME_FS, PAD, ARC, ARC_GAP, SQUARE, TICK, TICK_GAP, ARROW, ARROW_W, ARROW_GAP } = SHAPE_SIZES
@@ -47,6 +47,15 @@ export const partId = (pair: Pair, k: number) => `${pair.kind === 'side' ? 's' :
 
 /** The measure each pair stands for in the first triangle, when it's one of its three sides or angles. */
 export const MEASURE_OF: Partial<Record<PairId, Measure>> = { A1: 'a1', A2: 'a2', A3: 'a3', S12: 's12', S23: 's23', S31: 's31' }
+
+/**
+ * The measure a part's popup edits: the first triangle's, for a part of either
+ * triangle, since the second is an exact copy and matching parts are the same
+ * setting. Null for overlapping triangles' outer pieces, worked out from two
+ * sides, and for right triangles' 90° angle, which stays fixed.
+ */
+export const measureToEdit = (layout: LayoutId, pair: PairId): Measure | null =>
+  layout === 'right' && pair === 'A3' ? null : (MEASURE_OF[pair] ?? null)
 
 /** A congruent pair laid out for PairFigure.svelte to draw. */
 export type PairLayout = ReturnType<typeof buildPairFigure>
