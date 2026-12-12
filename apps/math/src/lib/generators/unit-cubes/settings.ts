@@ -16,7 +16,7 @@ export const FILLS = { all: 'Full', layers: 'Partly filled', edges: 'Along the e
 export type Fill = keyof typeof FILLS
 
 /** What's written along every edge: its cube count ("4 cubes"), its length with a unit ("4 cm"), or nothing. */
-export const EDGE_LABELS = { count: 'Cubes', length: 'Length', none: 'Nothing' }
+export const EDGE_LABELS = { count: 'Cube counts', length: 'Lengths', none: 'None' }
 export type EdgeLabel = keyof typeof EDGE_LABELS
 
 /** How an edge left for students to work out is shown: a blank line to write on, or a question mark. */

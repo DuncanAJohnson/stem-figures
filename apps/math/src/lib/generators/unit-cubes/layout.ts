@@ -81,6 +81,9 @@ export function describe(s: Settings) {
   return `${box}, ${what}`
 }
 
+/** The unit for a length, singular for one: 1 unit, 4 units. */
+const unitOf = (s: Settings, n: number) => (s.unit === 'units' && n === 1 ? 'unit' : s.unit)
+
 export type CubesLayout = ReturnType<typeof buildCubes>
 
 export function buildCubes(s: Settings) {
@@ -126,8 +129,8 @@ export function buildCubes(s: Settings) {
   )
 
   // ---- Labels ----
-  // Where the Prism Generator puts a box's: the length under the front, the
-  // width beside the bottom edge running back on the right, the height left of the front.
+  // The length under the front, the width right of the bottom edge running
+  // back on the right, the height left of the front.
   const { labels, place } = labelPlacer('')
   const blankBox = (): MathBox => ({ w: FS * 2.6, asc: FS * 0.75, desc: FS * 0.1, items: [] })
   const blank = blankEdges(s)
@@ -135,21 +138,32 @@ export function buildCubes(s: Settings) {
     const n = String(s[k])
     if (blank.includes(k)) return s.missing === 'question' ? layoutMath('?', FS, { upright: true }) : blankBox()
     if (s.labels === 'count') return layoutMath(n, FS, { suffix: s[k] === 1 ? ' cube' : ' cubes' })
-    if (s.labels === 'length') return layoutMath(n, FS, { suffix: ` ${s.unit}` })
+    if (s.labels === 'length') return layoutMath(n, FS, { suffix: ` ${unitOf(s, s[k])}` })
     return null
   }
-  const middle = at([L / 2, H / 2, W / 2])
-  const labelOn = (k: Edge, a: Vec, b: Vec, side?: Vec) => {
+  // Square to its edge, on the given side, the middle of the label's near side against it.
+  const labelOn = (k: Edge, a: Vec, b: Vec, side: Vec) => {
     const box = content(k)
     if (!box) return
     const t = unit(sub(b, a))
     const m = mul(add(a, b), 0.5)
     let n = perp(t)
-    if (dot(n, side ?? sub(m, middle)) < 0) n = mul(n, -1)
+    if (dot(n, side) < 0) n = mul(n, -1)
     place(k, box, add(m, mul(n, 6 + reach(box, n))), t, n, 0.4 * len(sub(b, a)))
   }
+  // The width runs back up to the right at 45°. Set square to it, its label
+  // would hang off below the box's corner, away from a short edge, so it sits
+  // just right of the edge instead, level with its middle, its near corner
+  // against it. It moves up the edge if it would touch the length's label.
+  const widthLabel = (a: Vec, b: Vec) => {
+    const box = content('width')
+    if (!box) return
+    const m = mul(add(a, b), 0.5)
+    const rise = Math.min((box.asc + box.desc) / 2, (a[1] - b[1]) / 2)
+    place('width', box, [m[0] + box.w / 2 + rise + 6, m[1]], [0, -1], [1, 0], box.asc + box.desc)
+  }
   labelOn('length', at([0, 0, 0]), at([L, 0, 0]), [0, 1])
-  labelOn('width', at([L, 0, 0]), at([L, 0, W]))
+  widthLabel(at([L, 0, 0]), at([L, 0, W]))
   labelOn('height', at([0, 0, 0]), at([0, H, 0]), [-1, 0])
 
   const blanks: Blank[] = labels
@@ -180,7 +194,7 @@ export function answerLines(s: Settings): string[] {
   const volume = lengths ? (s.unit === 'units' ? `${total} cubic units` : `${total} ${s.unit}³`) : `${total} cubic units`
   const lines = blankEdges(s).map((k) => {
     const n = s[k]
-    return `${k[0].toUpperCase()}${k.slice(1)}: ${lengths ? `${n} ${s.unit}` : `${n} ${n === 1 ? 'cube' : 'cubes'}`}`
+    return `${k[0].toUpperCase()}${k.slice(1)}: ${lengths ? `${n} ${unitOf(s, n)}` : `${n} ${n === 1 ? 'cube' : 'cubes'}`}`
   })
   lines.push(`Volume: ${s.length} × ${s.width} × ${s.height} = ${volume}`)
   if (s.fill === 'layers' && shown < total) lines.push(`Cubes shown: ${shown}`, `Cubes still needed to fill the box: ${total - shown}`)
