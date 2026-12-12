@@ -18,6 +18,7 @@ import ConePreview from './cone/Preview.svelte'
 import CoordinateGridPreview from './coordinate-grid/Preview.svelte'
 import CylinderPreview from './cylinder/Preview.svelte'
 import DotPlotPreview from './dot-plot/Preview.svelte'
+import DoubleNumberLinePreview from './double-number-line/Preview.svelte'
 import HistogramPreview from './histogram/Preview.svelte'
 import KitePreview from './kite/Preview.svelte'
 import LengthReadingPreview from './length-reading/Preview.svelte'
@@ -46,6 +47,7 @@ import VennDiagramPreview from './venn-diagram/Preview.svelte'
 export const PREVIEWS: Record<string, Component> = {
   'coordinate-grid': CoordinateGridPreview,
   'number-line': NumberLinePreview,
+  'double-number-line': DoubleNumberLinePreview,
   'triangle': TrianglePreview,
   'rectangle': RectanglePreview,
   'parallelogram': ParallelogramPreview,

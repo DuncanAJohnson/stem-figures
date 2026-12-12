@@ -77,6 +77,21 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'double-number-line',
+    site: 'math',
+    name: 'Double Number Line Generator',
+    path: '/double-number-line',
+    blurb: 'Double number lines for ratios, rates and percents, with blanks for students to fill in.',
+    description:
+      'Make a printable double number line for your class. Give each line a label, a start and what it counts by so the ticks always line up, leave any number as a blank box or a ?, add a percent or fraction line, print an answer key, and copy it into a worksheet or test.',
+    keywords: [
+      'double number line', 'double number lines', 'triple number line', 'number line diagram', 'ratio', 'ratios', 'equivalent ratios',
+      'rate', 'rates', 'unit rate', 'unit price', 'percent', 'percents', 'percent of a number', 'find the whole', 'proportional reasoning',
+      'proportion', 'fractions decimals and percents', 'recipe', 'speed', 'miles per hour', 'blank number line', 'fill in the blanks',
+      'answer key', 'grade 6', 'grade 7', 'printable',
+    ],
+  },
+  {
     id: 'triangle',
     site: 'math',
     name: 'Triangle Generator',

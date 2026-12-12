@@ -15,6 +15,8 @@ import { buildPlot } from './box-plot/boxplot.js'
 import * as box from './box-plot/settings.js'
 import { buildPlot as buildDotPlot } from './dot-plot/dotplot.js'
 import * as dot from './dot-plot/settings.js'
+import { buildDouble } from './double-number-line/layout.js'
+import * as dnl from './double-number-line/settings.js'
 import { buildScatter } from './scatter-plot/scatter.js'
 import { buildSegments } from './segment-addition/layout.js'
 import * as segment from './segment-addition/settings.js'
@@ -397,6 +399,13 @@ describe('box plot', () => {
   })
 })
 
+describe('double number line', () => {
+  test.each(DOUBLE)('%s', (q) => {
+    const s = dnl.settingsFromParams(params(q))
+    expect({ query: dnl.settingsToQuery(s), read: dnl.readLines(s), figure: buildDouble(s) }).toMatchSnapshot()
+  })
+})
+
 describe('dot plot', () => {
   test.each(DOT)('%s', (q) => {
     const s = dot.settingsFromParams(params(q))
@@ -404,6 +413,17 @@ describe('dot plot', () => {
     expect({ query: dot.settingsToQuery(s), stacks, problems, plot: buildDotPlot(s) }).toMatchSnapshot()
   })
 })
+
+const DOUBLE = [
+  '',
+  'mark=4',
+  'label1=blue+paint+%28cups%29&step1=3&show1=nnnbxb&label2=yellow+paint+%28cups%29&step2=5&show2=nnbnbx&intervals=5',
+  'label1=cost+%28%24%29&step1=7&format1=money&show1=nbxxnx&label2=tickets&step2=1&intervals=5&markStyle=ring&mark=1',
+  'label1=percent&step1=10&format1=percent&show1=nxxxxxxxxxnxxxn&label2=cost+%28%24%29&step2=2&format2=money&show2=nxxxxxxxxxqxxxn&intervals=14&answers=true&markStyle=ring&mark=10',
+  'lines=3&label1=fraction&step1=1%2F4&show1=nnbnn&label2=decimal&step2=0.25&show2=nbnbn&label3=percent&step3=25&format3=percent&show3=nnnbn&markStyle=ring&mark=3',
+  'lines=3&step1=1%2F3&show1=bbbb&answers=true&mark=0,2&startCap=triangle&endCap=circle&labelSize=large',
+  'label1=&label2=&start1=x&step2=-1&intervals=20&show2=qqqq',
+]
 
 const SCATTER = [
   '',

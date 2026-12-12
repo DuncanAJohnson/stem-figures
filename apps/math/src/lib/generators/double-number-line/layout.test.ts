@@ -1,0 +1,86 @@
+import { describe, expect, test } from 'vitest'
+import { LINE, buildDouble } from './layout.js'
+import { cleanSettings } from './settings.js'
+
+const layout = (raw: Record<string, unknown>) => buildDouble(cleanSettings(raw))
+
+describe('laying out a double number line', () => {
+  test('every line has its ticks at the same places, equally spaced', () => {
+    const g = layout({ lines: [{}, {}, {}], intervals: 5 })
+    const xs = (i: number) => g.ticks.slice(i * 6, i * 6 + 6).map((t) => t.x)
+    expect(xs(1)).toEqual(xs(0))
+    expect(xs(2)).toEqual(xs(0))
+    const gaps = xs(0).slice(1).map((x, k) => x - xs(0)[k])
+    for (const gap of gaps) expect(gap).toBeCloseTo(LINE / 5, 9)
+  })
+
+  test('the lines go down the figure in order, with the first line’s numbers above it and the others’ below', () => {
+    const g = layout({ lines: [{}, {}, {}] })
+    const ys = g.axes.map((a) => a.y)
+    expect(ys[0]).toBeLessThan(ys[1])
+    expect(ys[1]).toBeLessThan(ys[2])
+    for (const c of g.cells) {
+      if (c.line === 0) expect(c.bottom).toBeLessThan(ys[0])
+      else expect(c.top).toBeGreaterThan(ys[c.line])
+    }
+  })
+
+  test('each number sits on its tick', () => {
+    const g = layout({})
+    const ticks = g.ticks.slice(0, 5).map((t) => t.x)
+    expect(g.numbers.slice(0, 5).map((n) => n.x)).toEqual(ticks)
+  })
+
+  test('a blank box is empty on the student copy and filled in red on the answer key', () => {
+    const shows = { lines: [{ shows: 'nbnnn' }, {}] }
+    const student = layout(shows)
+    expect(student.boxes).toHaveLength(1)
+    expect(student.numbers.some((n) => n.answer)).toBe(false)
+    const key = layout({ ...shows, answers: true })
+    expect(key.boxes).toHaveLength(1)
+    expect(key.numbers.filter((n) => n.answer).map((n) => n.text)).toEqual(['2'])
+  })
+
+  test('a ? is written until the answer key fills it in; nothing writes nothing', () => {
+    const shows = { lines: [{ shows: 'qxnnn' }, {}] }
+    expect(layout(shows).numbers.filter((n) => n.x === layout(shows).ticks[0].x).map((n) => n.text)).toEqual(['?', '0'])
+    expect(layout(shows).numbers).toHaveLength(9)
+    expect(layout({ ...shows, answers: true }).numbers).toHaveLength(9)
+  })
+
+  test('the labels sit left of the lines, a unit in brackets under its name', () => {
+    const g = layout({})
+    expect(g.labels[0]).toMatchObject({ name: 'flour', unit: '(cups)' })
+    for (const l of g.labels) expect(l.x).toBeLessThan(g.axes[0].x1)
+  })
+
+  test('numbers too wide for their room stretch the lines instead of running together', () => {
+    const g = layout({ lines: [{ start: '1000000', step: '1000000' }, {}], intervals: 20 })
+    const xs = g.ticks.slice(0, 21).map((t) => t.x)
+    expect(xs[20] - xs[0]).toBeGreaterThan(LINE)
+  })
+
+  test('a dashed mark runs between the lines at its tick; a ring goes round the whole column', () => {
+    const dashed = layout({ marked: [2] })
+    const [mark] = dashed.marks
+    expect(mark.dashes).toHaveLength(1)
+    expect(mark.dashes[0].x).toBe(dashed.ticks[2].x)
+    expect(mark.dashes[0].y1).toBeGreaterThan(dashed.axes[0].y)
+    expect(mark.dashes[0].y2).toBeLessThan(dashed.axes[1].y)
+
+    const ringed = layout({ marked: [2], markStyle: 'ring' })
+    const ring = ringed.marks[0].ring!
+    expect(ring.x + ring.w / 2).toBeCloseTo(ringed.ticks[2].x, 9)
+    const column = ringed.cells.filter((c) => c.tick === 2)
+    for (const c of column) {
+      expect(ring.y).toBeLessThan(c.top)
+      expect(ring.y + ring.h).toBeGreaterThan(c.bottom)
+    }
+  })
+
+  test('a line with no end cap stops at its end tick', () => {
+    const g = layout({})
+    expect(g.axes[0].x1).toBe(g.ticks[0].x)
+    expect(g.axes[0].x2).toBeGreaterThan(g.ticks[4].x)
+  })
+})

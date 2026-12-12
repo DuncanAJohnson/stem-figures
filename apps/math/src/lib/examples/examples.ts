@@ -170,6 +170,97 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('double-number-line', [
+    {
+      slug: 'double-number-line-for-a-recipe-ratio',
+      title: 'Double number line for a recipe ratio',
+      alt: 'A double number line with flour (cups) numbered 0, 2, 4, 6, 8 above milk (cups) numbered 0, 3, 6, 9, 12, with a dashed blue line linking 8 and 12',
+      caption:
+        'A double number line for a recipe that uses 2 cups of flour for every 3 cups of milk. The flour line counts 0, 2, 4, 6, 8 and the milk line under it counts 0, 3, 6, 9, 12, with the ticks lined up, and a dashed line links 8 cups of flour to 12 cups of milk. Each pair lined up is an equivalent ratio.',
+      settings: {
+        lines: [{ label: 'flour (cups)', start: '0', step: '2' }, { label: 'milk (cups)', start: '0', step: '3' }],
+        marked: [4],
+      },
+    },
+    {
+      slug: 'double-number-line-with-blanks-for-equivalent-ratios',
+      title: 'Double number line with blanks for equivalent ratios',
+      alt: 'A double number line of blue paint (cups) over yellow paint (cups) in 5 equal parts, with 0, 3 and 6 cups of blue and 0, 5 and 15 cups of yellow given and four blank boxes to fill in',
+      caption:
+        'A double number line for a paint mixture of 3 cups of blue to 5 cups of yellow, split into 5 equal parts. Some numbers are given (0, 3 and 6 on the blue line; 0, 5 and 15 on the yellow line) and four are blank boxes for students to fill in, with one tick left bare. Students use the given pairs to find the missing equivalent ratios.',
+      settings: {
+        lines: [
+          { label: 'blue paint (cups)', start: '0', step: '3', shows: 'nnnbxb' },
+          { label: 'yellow paint (cups)', start: '0', step: '5', shows: 'nnbnbx' },
+        ],
+        intervals: 5,
+      },
+    },
+    {
+      slug: 'double-number-line-for-a-unit-rate',
+      title: 'Double number line for a unit rate: the cost of one ticket',
+      alt: 'A double number line of cost ($) over tickets from 0 to 5, with 4 tickets costing $28, and a blank box over 1 ticket circled in blue',
+      caption:
+        'A double number line for finding a unit price: 4 tickets cost $28. The tickets line counts 0 to 5, and the cost line shows only $0 and $28, with a blank box over 1 ticket. A blue ring marks the pair for 1 ticket, the unit rate students find.',
+      settings: {
+        lines: [
+          { label: 'cost ($)', start: '0', step: '7', format: 'money', shows: 'nbxxnx' },
+          { label: 'tickets', start: '0', step: '1' },
+        ],
+        intervals: 5,
+        marked: [1],
+        markStyle: 'ring',
+      },
+    },
+    {
+      slug: 'percent-double-number-line-find-20-percent',
+      title: 'Percent double number line: find 20% of 20',
+      alt: 'A double number line with percent from 0% to 100% in 5 equal parts over pages, with 0% and 0, 20% and a blank box, and 100% and 20 given, and a dashed line linking 20% to the blank',
+      caption:
+        'A percent double number line split into 5 equal parts, with percent on top and pages underneath. Only 0% = 0 and 100% = 20 pages are given; under 20% is a blank box, linked to it by a dashed line, and the ticks between are left bare. Students find 20% of 20.',
+      settings: {
+        lines: [
+          { label: 'percent', start: '0', step: '20', format: 'percent', shows: 'nnxxxn' },
+          { label: 'pages', start: '0', step: '4', shows: 'nbxxxn' },
+        ],
+        intervals: 5,
+        marked: [1],
+      },
+    },
+    {
+      slug: 'percent-double-number-line-past-100-percent-find-the-whole',
+      title: 'Percent past 100%: find the whole',
+      alt: 'A double number line with percent counting by 10% to 140% over cost ($), with only 0%, 100% and 140% written on top and $0, a question mark and $28 underneath, and the 100% pair circled in blue',
+      caption:
+        'A double number line for finding the whole when a part is more than 100%: 140% is $28. The percent line has 14 equal parts counting by 10%, but only 0%, 100% and 140% are written. Under 100% is a ?, ringed in blue, for students to find the whole ($20).',
+      settings: {
+        lines: [
+          { label: 'percent', start: '0', step: '10', format: 'percent', shows: 'nxxxxxxxxxnxxxn' },
+          { label: 'cost ($)', start: '0', step: '2', format: 'money', shows: 'nxxxxxxxxxqxxxn' },
+        ],
+        intervals: 14,
+        marked: [10],
+        markStyle: 'ring',
+      },
+    },
+    {
+      slug: 'fraction-decimal-and-percent-number-lines',
+      title: 'Fraction, decimal and percent number lines',
+      alt: 'Three number lines from 0 to 1 in quarters, labeled fraction, decimal and percent, with some numbers left as blank boxes and the column under 3/4 circled',
+      caption:
+        'Three lined-up number lines from 0 to 1 in quarters: fractions on top, decimals in the middle and percents at the bottom. A few numbers are blank boxes for students to fill in, and a ring marks the column under 3/4, where they write 0.75 and 75%.',
+      settings: {
+        lines: [
+          { label: 'fraction', start: '0', step: '1/4', shows: 'nnbnn' },
+          { label: 'decimal', start: '0', step: '0.25', shows: 'nbnbn' },
+          { label: 'percent', start: '0', step: '25', format: 'percent', shows: 'nnnbn' },
+        ],
+        marked: [3],
+        markStyle: 'ring',
+      },
+    },
+  ]),
+
   ...examplesOf('triangle', [
     {
       slug: 'right-triangle-legs-3-and-4-hypotenuse-x',

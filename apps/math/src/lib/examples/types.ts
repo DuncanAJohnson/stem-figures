@@ -8,6 +8,7 @@ import type { Settings as BoxPlotSettings } from '$lib/generators/box-plot/setti
 import type { Settings as CircleSettings } from '$lib/generators/circle/settings'
 import type { Settings as GridSettings } from '$lib/generators/coordinate-grid/settings'
 import type { Settings as DotPlotSettings } from '$lib/generators/dot-plot/settings'
+import type { Settings as DoubleNumberLineSettings } from '$lib/generators/double-number-line/settings'
 import type { Settings as CumulativeSettings } from '$lib/generators/cumulative-frequency/settings'
 import type { Settings as HistogramSettings } from '$lib/generators/histogram/settings'
 import type { LengthSettings } from '$lib/generators/length-reading/settings'
@@ -31,6 +32,7 @@ import type { Settings as QuadrilateralSettings } from '$lib/shapes/quadrilatera
 export interface SettingsById {
   'coordinate-grid': GridSettings
   'number-line': NumberLineSettings
+  'double-number-line': DoubleNumberLineSettings
   'triangle': TriangleSettings
   'rectangle': QuadrilateralSettings
   'parallelogram': QuadrilateralSettings
