@@ -27,22 +27,6 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
-    id: 'polar-graph',
-    site: 'math',
-    name: 'Polar Graph Generator',
-    path: '/polar-graph',
-    blurb: 'Polar grids in radians or degrees, with curves like cardioids, roses and lemniscates, and (r, θ) points.',
-    description:
-      'Make printable polar graph paper and polar graphs for your class. Choose the rings, the spokes and radians or degrees, graph curves like r = 1 + 2cos θ, roses, lemniscates and spirals, plot (r, θ) points with negative r done right, and copy it into a worksheet or test.',
-    keywords: [
-      'polar grid', 'polar graph', 'polar graphs', 'polar coordinates', 'polar coordinate', 'polar graph paper', 'polar paper',
-      'polar plane', 'polar equation', 'polar equations', 'polar curve', 'polar curves', 'r and theta', 'theta', 'pole', 'polar axis',
-      'circle', 'cardioid', 'limacon', 'limaçon', 'inner loop', 'rose', 'rose curve', 'petals', 'lemniscate', 'spiral',
-      'archimedean spiral', 'negative r', 'plot points', 'convert polar to rectangular', 'rectangular coordinates', 'r vs theta',
-      'radians', 'degrees', 'pi', 'trig', 'precalculus', 'ap precalculus', 'calculus', 'printable',
-    ],
-  },
-  {
     id: 'composite-shape',
     site: 'math',
     kind: 'editor',
@@ -77,23 +61,6 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
-    id: 'network-diagram',
-    site: 'math',
-    kind: 'editor',
-    name: 'Network Diagram Editor',
-    path: '/network-diagram',
-    blurb: 'Click out vertices and join them with edges, with weights, arrows and highlighted routes.',
-    description:
-      'Draw network diagrams for graph theory and decision math. Click to add vertices, drag them into place and join them with edges, give each edge a weight or an arrow for one way, highlight a spanning tree or shortest path, and copy the network into a worksheet or test.',
-    keywords: [
-      'network', 'networks', 'network diagram', 'graph theory', 'graph', 'graphs', 'vertices and edges', 'vertex', 'vertices',
-      'edge', 'edges', 'node', 'nodes', 'arcs', 'weighted graph', 'weighted network', 'weights', 'directed graph', 'digraph',
-      'directed network', 'one-way', 'degree', 'euler trail', 'euler circuit', 'eulerian', 'hamiltonian path', 'hamiltonian cycle',
-      'spanning tree', 'minimum spanning tree', 'minimum connector', "prim's algorithm", "kruskal's algorithm", 'shortest path',
-      "dijkstra's algorithm", 'route', 'discrete math', 'decision math', 'decision maths', 'general maths', 'editor', 'draw', 'printable',
-    ],
-  },
-  {
     id: 'number-line',
     site: 'math',
     name: 'Number Line Generator',
@@ -107,21 +74,6 @@ export const MATH: CatalogEntry[] = [
       'negative numbers', 'fractions', 'decimals', 'pi', 'radians', 'real numbers', 'one variable', 'blank number line',
       'points', 'labeled points', 'lettered points', 'plot points', 'sequence', 'sequences', 'terms', 'convergence', 'color',
       'printable',
-    ],
-  },
-  {
-    id: 'double-number-line',
-    site: 'math',
-    name: 'Double Number Line Generator',
-    path: '/double-number-line',
-    blurb: 'Double number lines for ratios, rates and percents, with blanks for students to fill in.',
-    description:
-      'Make a printable double number line for your class. Give each line a label, a start and what it counts by so the ticks always line up, leave any number as a blank box or a ?, add a percent or fraction line, print an answer key, and copy it into a worksheet or test.',
-    keywords: [
-      'double number line', 'double number lines', 'triple number line', 'number line diagram', 'ratio', 'ratios', 'equivalent ratios',
-      'rate', 'rates', 'unit rate', 'unit price', 'percent', 'percents', 'percent of a number', 'find the whole', 'proportional reasoning',
-      'proportion', 'fractions decimals and percents', 'recipe', 'speed', 'miles per hour', 'blank number line', 'fill in the blanks',
-      'answer key', 'grade 6', 'grade 7', 'printable',
     ],
   },
   {
@@ -141,56 +93,6 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
-    id: 'congruent-triangles',
-    site: 'math',
-    name: 'Congruent Triangles Generator',
-    path: '/congruent-triangles',
-    blurb: 'Pairs of congruent triangles marked for SSS, SAS, ASA, AAS or HL proofs.',
-    description:
-      'Make a printable pair of congruent triangles for your class: separate, sharing a side, meeting at vertical angles, between parallel segments, in a parallelogram or overlapping. Pick a shortcut to mark both triangles, label parts with measures or x, or print a blank copy for students to mark.',
-    keywords: [
-      'congruent triangles', 'congruence', 'triangle congruence', 'sss', 'sas', 'asa', 'aas', 'hl', 'hypotenuse leg', 'rhs',
-      'cpctc', 'congruence statement', 'two column proof', 'flowchart proof', 'proof', 'proofs', 'reflexive property',
-      'shared side', 'common side', 'vertical angles', 'bowtie', 'alternate interior angles', 'parallel lines', 'overlapping triangles',
-      'parallelogram diagonal', 'kite', 'tick marks', 'congruence marks', 'arc marks', 'corresponding parts', 'solve for x',
-      'geometry', 'printable',
-    ],
-  },
-  {
-    id: 'triangle-centers',
-    site: 'math',
-    name: 'Triangle Centers Generator',
-    path: '/triangle-centers',
-    blurb: 'Circumcenter, incenter, centroid, orthocenter and midsegments, marked and labeled.',
-    description:
-      'Make a printable triangle centers figure for your class. Draw the perpendicular bisectors, angle bisectors, medians or altitudes meeting at their center, or a midsegment, with right-angle squares, ticks and arcs, an inscribed or circumscribed circle, and segments labeled with lengths or expressions like 2x + 3, then copy it into a worksheet or test.',
-    keywords: [
-      'triangle centers', 'points of concurrency', 'concurrency', 'circumcenter', 'incenter', 'centroid', 'orthocenter',
-      'midsegment', 'midsegments', 'midsegment theorem', 'triangle midsegment', 'perpendicular bisector', 'perpendicular bisectors',
-      'angle bisector', 'angle bisectors', 'median', 'medians', 'altitude', 'altitudes', 'circumscribed circle', 'circumcircle',
-      'inscribed circle', 'incircle', 'center of gravity', 'balance point', 'centroid theorem', '2:1 ratio', 'equidistant',
-      'relationships within triangles', 'special segments', 'obtuse triangle', 'right triangle', 'acute triangle', 'midpoint',
-      'tick marks', 'congruent', 'parallel arrows', 'geometry', 'diagram', 'labels', 'printable',
-    ],
-  },
-  {
-    id: 'similar-figures',
-    site: 'math',
-    name: 'Similar Figures Generator',
-    path: '/similar-figures',
-    blurb: 'Two similar figures at the scale factor you type, side by side, nested or as a bowtie.',
-    description:
-      'Make printable similar figures for your class. Type a scale factor and draw two triangles or quadrilaterals side by side, nested triangles, a bowtie, a right triangle with its altitude, or a shadow or mirror problem. Label sides with lengths or x, mark matching angles, then copy it into a worksheet or test.',
-    keywords: [
-      'similar figures', 'similar triangles', 'similar polygons', 'similar shapes', 'similarity', 'scale factor', 'scale drawing',
-      'scaled copy', 'scaled copies', 'enlargement', 'dilation', 'congruent', 'congruent triangles', 'corresponding sides',
-      'corresponding angles', 'proportion', 'proportional', 'missing side', 'aa similarity', 'sss similarity', 'sas similarity',
-      'triangle proportionality', 'side splitter', 'parallel line', 'nested triangles', 'bowtie', 'hourglass', 'vertical angles',
-      'altitude to the hypotenuse', 'geometric mean', 'right triangle similarity', 'indirect measurement', 'shadow problem',
-      'mirror problem', 'not drawn to scale', 'geometry', '7th grade', '8th grade', 'printable',
-    ],
-  },
-  {
     id: 'rectangle',
     site: 'math',
     name: 'Rectangle Generator',
@@ -202,6 +104,52 @@ export const MATH: CatalogEntry[] = [
       'rectangle', 'rectangles', 'square', 'squares', 'quadrilateral', 'quadrilaterals', 'length', 'width', 'side lengths',
       'diagonal', 'diagonals', 'right angles', 'area', 'perimeter', 'to scale', 'diagram', 'geometry', 'congruent',
       'tick marks', 'shapes', 'labels', 'printable',
+    ],
+  },
+  {
+    id: 'tape-diagram',
+    site: 'math',
+    name: 'Tape Diagram Generator',
+    path: '/tape-diagram',
+    blurb: 'Tape diagrams (bar models) for word problems, ratios, fractions, percents and equations, with braces and shading.',
+    description:
+      'Make printable tape diagrams for your class. Split one or more tapes into parts labeled with numbers, x or ?, draw them to scale or equal, add braces for totals and differences, shade or hatch parts, build tapes from an equation like 3x + 5 = 26, and copy it into a worksheet or test.',
+    keywords: [
+      'tape diagram', 'tape diagrams', 'bar model', 'bar models', 'bar modeling', 'strip diagram', 'strip diagrams',
+      'part-part-whole', 'part whole', 'comparison model', 'word problems', 'addition', 'subtraction', 'multiplication', 'division',
+      'ratio', 'ratios', 'ratio tables', 'equal parts', 'fractions', 'fraction of a number', 'fraction division', 'dividing fractions',
+      'percent', 'percents', 'percentage', 'equations', 'one-step equations', 'two-step equations', 'variables on both sides',
+      'solve for x', 'algebra', 'pre-algebra', 'brace', 'blank tape', 'printable',
+    ],
+  },
+  {
+    id: 'double-number-line',
+    site: 'math',
+    name: 'Double Number Line Generator',
+    path: '/double-number-line',
+    blurb: 'Double number lines for ratios, rates and percents, with blanks for students to fill in.',
+    description:
+      'Make a printable double number line for your class. Give each line a label, a start and what it counts by so the ticks always line up, leave any number as a blank box or a ?, add a percent or fraction line, print an answer key, and copy it into a worksheet or test.',
+    keywords: [
+      'double number line', 'double number lines', 'triple number line', 'number line diagram', 'ratio', 'ratios', 'equivalent ratios',
+      'rate', 'rates', 'unit rate', 'unit price', 'percent', 'percents', 'percent of a number', 'find the whole', 'proportional reasoning',
+      'proportion', 'fractions decimals and percents', 'recipe', 'speed', 'miles per hour', 'blank number line', 'fill in the blanks',
+      'answer key', 'grade 6', 'grade 7', 'printable',
+    ],
+  },
+  {
+    id: 'unit-cubes',
+    site: 'math',
+    name: 'Unit Cubes Generator',
+    path: '/unit-cubes',
+    blurb: 'A box built of unit cubes, full, partly filled or with a row along each edge, for counting volume.',
+    description:
+      'Make a printable rectangular prism built of unit cubes for your class. Fill it with cubes, fill only the bottom layer and a column, or show a row along each edge, label the edges with cube counts or lengths, highlight the rows to count, then copy it into a worksheet or test on volume.',
+    keywords: [
+      'unit cubes', 'unit cube', 'cubes', 'cubic units', 'volume', 'volume with unit cubes', 'counting cubes', 'packing', 'filling a box',
+      'rectangular prism', 'prism made of cubes', 'box', 'layers', 'layer', 'column', 'how many cubes', 'how many more cubes',
+      'length width height', 'l x w x h', 'base times height', '5.MD.3', '5.MD.4', '5.MD.5', 'grade 5', 'fifth grade', '3d', 'solid',
+      'cube stack', 'stacked cubes', 'centimeter cubes', 'diagram', 'geometry', 'measurement', 'labels', 'printable',
     ],
   },
   {
@@ -295,6 +243,56 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'congruent-triangles',
+    site: 'math',
+    name: 'Congruent Triangles Generator',
+    path: '/congruent-triangles',
+    blurb: 'Pairs of congruent triangles marked for SSS, SAS, ASA, AAS or HL proofs.',
+    description:
+      'Make a printable pair of congruent triangles for your class: separate, sharing a side, meeting at vertical angles, between parallel segments, in a parallelogram or overlapping. Pick a shortcut to mark both triangles, label parts with measures or x, or print a blank copy for students to mark.',
+    keywords: [
+      'congruent triangles', 'congruence', 'triangle congruence', 'sss', 'sas', 'asa', 'aas', 'hl', 'hypotenuse leg', 'rhs',
+      'cpctc', 'congruence statement', 'two column proof', 'flowchart proof', 'proof', 'proofs', 'reflexive property',
+      'shared side', 'common side', 'vertical angles', 'bowtie', 'alternate interior angles', 'parallel lines', 'overlapping triangles',
+      'parallelogram diagonal', 'kite', 'tick marks', 'congruence marks', 'arc marks', 'corresponding parts', 'solve for x',
+      'geometry', 'printable',
+    ],
+  },
+  {
+    id: 'similar-figures',
+    site: 'math',
+    name: 'Similar Figures Generator',
+    path: '/similar-figures',
+    blurb: 'Two similar figures at the scale factor you type, side by side, nested or as a bowtie.',
+    description:
+      'Make printable similar figures for your class. Type a scale factor and draw two triangles or quadrilaterals side by side, nested triangles, a bowtie, a right triangle with its altitude, or a shadow or mirror problem. Label sides with lengths or x, mark matching angles, then copy it into a worksheet or test.',
+    keywords: [
+      'similar figures', 'similar triangles', 'similar polygons', 'similar shapes', 'similarity', 'scale factor', 'scale drawing',
+      'scaled copy', 'scaled copies', 'enlargement', 'dilation', 'congruent', 'congruent triangles', 'corresponding sides',
+      'corresponding angles', 'proportion', 'proportional', 'missing side', 'aa similarity', 'sss similarity', 'sas similarity',
+      'triangle proportionality', 'side splitter', 'parallel line', 'nested triangles', 'bowtie', 'hourglass', 'vertical angles',
+      'altitude to the hypotenuse', 'geometric mean', 'right triangle similarity', 'indirect measurement', 'shadow problem',
+      'mirror problem', 'not drawn to scale', 'geometry', '7th grade', '8th grade', 'printable',
+    ],
+  },
+  {
+    id: 'triangle-centers',
+    site: 'math',
+    name: 'Triangle Centers Generator',
+    path: '/triangle-centers',
+    blurb: 'Circumcenter, incenter, centroid, orthocenter and midsegments, marked and labeled.',
+    description:
+      'Make a printable triangle centers figure for your class. Draw the perpendicular bisectors, angle bisectors, medians or altitudes meeting at their center, or a midsegment, with right-angle squares, ticks and arcs, an inscribed or circumscribed circle, and segments labeled with lengths or expressions like 2x + 3, then copy it into a worksheet or test.',
+    keywords: [
+      'triangle centers', 'points of concurrency', 'concurrency', 'circumcenter', 'incenter', 'centroid', 'orthocenter',
+      'midsegment', 'midsegments', 'midsegment theorem', 'triangle midsegment', 'perpendicular bisector', 'perpendicular bisectors',
+      'angle bisector', 'angle bisectors', 'median', 'medians', 'altitude', 'altitudes', 'circumscribed circle', 'circumcircle',
+      'inscribed circle', 'incircle', 'center of gravity', 'balance point', 'centroid theorem', '2:1 ratio', 'equidistant',
+      'relationships within triangles', 'special segments', 'obtuse triangle', 'right triangle', 'acute triangle', 'midpoint',
+      'tick marks', 'congruent', 'parallel arrows', 'geometry', 'diagram', 'labels', 'printable',
+    ],
+  },
+  {
     id: 'segment-addition',
     site: 'math',
     name: 'Segment Addition Generator',
@@ -324,6 +322,20 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'prism',
+    site: 'math',
+    name: 'Prism Generator',
+    path: '/prism',
+    blurb: 'Rectangular, triangular and other prisms drawn to scale, labeled for students.',
+    description:
+      'Make a printable prism drawn to scale for your class. Draw rectangular, triangular and regular prisms, standing or lying down, right or oblique, label lengths, widths and heights with their measures or with x, then copy it into a worksheet or test on volume and surface area.',
+    keywords: [
+      '3d', 'three dimensional', 'solid', 'solids', 'geometric solids', '3d shape', '3d figure', 'volume', 'surface area', 'prism', 'prisms', 'rectangular prism', 'right rectangular prism', 'cuboid', 'box', 'cube', 'triangular prism',
+      'pentagonal prism', 'hexagonal prism', 'octagonal prism', 'oblique prism', 'lateral area', 'length', 'width', 'height',
+      'apothem', 'hidden edges', 'dashed', 'hypotenuse', 'pythagorean theorem', 'to scale', 'diagram', 'geometry', 'labels', 'printable',
+    ],
+  },
+  {
     id: 'unit-circle',
     site: 'math',
     name: 'Unit Circle Generator',
@@ -340,32 +352,36 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
-    id: 'prism',
+    id: 'polar-graph',
     site: 'math',
-    name: 'Prism Generator',
-    path: '/prism',
-    blurb: 'Rectangular, triangular and other prisms drawn to scale, labeled for students.',
+    name: 'Polar Graph Generator',
+    path: '/polar-graph',
+    blurb: 'Polar grids in radians or degrees, with curves like cardioids, roses and lemniscates, and (r, θ) points.',
     description:
-      'Make a printable prism drawn to scale for your class. Draw rectangular, triangular and regular prisms, standing or lying down, right or oblique, label lengths, widths and heights with their measures or with x, then copy it into a worksheet or test on volume and surface area.',
+      'Make printable polar graph paper and polar graphs for your class. Choose the rings, the spokes and radians or degrees, graph curves like r = 1 + 2cos θ, roses, lemniscates and spirals, plot (r, θ) points with negative r done right, and copy it into a worksheet or test.',
     keywords: [
-      '3d', 'three dimensional', 'solid', 'solids', 'geometric solids', '3d shape', '3d figure', 'volume', 'surface area', 'prism', 'prisms', 'rectangular prism', 'right rectangular prism', 'cuboid', 'box', 'cube', 'triangular prism',
-      'pentagonal prism', 'hexagonal prism', 'octagonal prism', 'oblique prism', 'lateral area', 'length', 'width', 'height',
-      'apothem', 'hidden edges', 'dashed', 'hypotenuse', 'pythagorean theorem', 'to scale', 'diagram', 'geometry', 'labels', 'printable',
+      'polar grid', 'polar graph', 'polar graphs', 'polar coordinates', 'polar coordinate', 'polar graph paper', 'polar paper',
+      'polar plane', 'polar equation', 'polar equations', 'polar curve', 'polar curves', 'r and theta', 'theta', 'pole', 'polar axis',
+      'circle', 'cardioid', 'limacon', 'limaçon', 'inner loop', 'rose', 'rose curve', 'petals', 'lemniscate', 'spiral',
+      'archimedean spiral', 'negative r', 'plot points', 'convert polar to rectangular', 'rectangular coordinates', 'r vs theta',
+      'radians', 'degrees', 'pi', 'trig', 'precalculus', 'ap precalculus', 'calculus', 'printable',
     ],
   },
   {
-    id: 'unit-cubes',
+    id: 'network-diagram',
     site: 'math',
-    name: 'Unit Cubes Generator',
-    path: '/unit-cubes',
-    blurb: 'A box built of unit cubes, full, partly filled or with a row along each edge, for counting volume.',
+    kind: 'editor',
+    name: 'Network Diagram Editor',
+    path: '/network-diagram',
+    blurb: 'Click out vertices and join them with edges, with weights, arrows and highlighted routes.',
     description:
-      'Make a printable rectangular prism built of unit cubes for your class. Fill it with cubes, fill only the bottom layer and a column, or show a row along each edge, label the edges with cube counts or lengths, highlight the rows to count, then copy it into a worksheet or test on volume.',
+      'Draw network diagrams for graph theory and decision math. Click to add vertices, drag them into place and join them with edges, give each edge a weight or an arrow for one way, highlight a spanning tree or shortest path, and copy the network into a worksheet or test.',
     keywords: [
-      'unit cubes', 'unit cube', 'cubes', 'cubic units', 'volume', 'volume with unit cubes', 'counting cubes', 'packing', 'filling a box',
-      'rectangular prism', 'prism made of cubes', 'box', 'layers', 'layer', 'column', 'how many cubes', 'how many more cubes',
-      'length width height', 'l x w x h', 'base times height', '5.MD.3', '5.MD.4', '5.MD.5', 'grade 5', 'fifth grade', '3d', 'solid',
-      'cube stack', 'stacked cubes', 'centimeter cubes', 'diagram', 'geometry', 'measurement', 'labels', 'printable',
+      'network', 'networks', 'network diagram', 'graph theory', 'graph', 'graphs', 'vertices and edges', 'vertex', 'vertices',
+      'edge', 'edges', 'node', 'nodes', 'arcs', 'weighted graph', 'weighted network', 'weights', 'directed graph', 'digraph',
+      'directed network', 'one-way', 'degree', 'euler trail', 'euler circuit', 'eulerian', 'hamiltonian path', 'hamiltonian cycle',
+      'spanning tree', 'minimum spanning tree', 'minimum connector', "prim's algorithm", "kruskal's algorithm", 'shortest path',
+      "dijkstra's algorithm", 'route', 'discrete math', 'decision math', 'decision maths', 'general maths', 'editor', 'draw', 'printable',
     ],
   },
   {
@@ -649,22 +665,6 @@ export const MATH: CatalogEntry[] = [
       'in out table', 'in-out table', 'function table', 'function tables', 't-chart', 't chart', 'rule', 'function rule', 'find the rule',
       'complete the table', 'linear function', 'linear equation', 'rate of change', 'slope', 'pattern', 'patterns', 'sequence',
       'quadratic', 'ordered pairs', 'input', 'output', 'function', 'functions', 'algebra', 'pre-algebra', 'printable',
-    ],
-  },
-  {
-    id: 'tape-diagram',
-    site: 'math',
-    name: 'Tape Diagram Generator',
-    path: '/tape-diagram',
-    blurb: 'Tape diagrams (bar models) for word problems, ratios, fractions, percents and equations, with braces and shading.',
-    description:
-      'Make printable tape diagrams for your class. Split one or more tapes into parts labeled with numbers, x or ?, draw them to scale or equal, add braces for totals and differences, shade or hatch parts, build tapes from an equation like 3x + 5 = 26, and copy it into a worksheet or test.',
-    keywords: [
-      'tape diagram', 'tape diagrams', 'bar model', 'bar models', 'bar modeling', 'strip diagram', 'strip diagrams',
-      'part-part-whole', 'part whole', 'comparison model', 'word problems', 'addition', 'subtraction', 'multiplication', 'division',
-      'ratio', 'ratios', 'ratio tables', 'equal parts', 'fractions', 'fraction of a number', 'fraction division', 'dividing fractions',
-      'percent', 'percents', 'percentage', 'equations', 'one-step equations', 'two-step equations', 'variables on both sides',
-      'solve for x', 'algebra', 'pre-algebra', 'brace', 'blank tape', 'printable',
     ],
   },
   {
