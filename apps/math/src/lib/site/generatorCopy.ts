@@ -1494,15 +1494,15 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'How do I make a comparison tape with the difference marked?',
-        a: 'Add a second tape and name both tapes. On the shorter one, add a part for the difference, label it ? and shade it. Under Drawn lengths, give ? the size of the difference so both tapes end where they should.',
+        a: 'Add a second tape and name both tapes. On the shorter one, add a part for the difference, label it ?, and click it on the figure to shade it. Under Drawn lengths, give ? the size of the difference so both tapes end where they should.',
       },
       {
         q: 'Can the total be a bar above the parts instead of a curly brace?',
-        a: 'Yes. Add a brace over the parts and set its style to Box: it’s drawn as a bar right against the tape, exactly as wide as the parts under it and as tall as the tape, with its label inside. Shade it like a part, or click it on the figure to shade it. Put it below the tape instead for the whole under its parts.',
+        a: 'Yes. Add a brace over the parts and set its style to Box: it’s drawn as a bar right against the tape, exactly as wide as the parts under it and as tall as the tape, with its label inside. Click it on the figure to shade it. Put it below the tape instead for the whole under its parts.',
       },
       {
         q: 'Can I make blank tapes for students?',
-        a: 'Yes. Leave the parts empty, or set any label to Blank line for a write-in line, and do the same with braces. One part with nothing in it is a plain tape for students to split up themselves.',
+        a: 'Yes. Leave the parts empty, or click a part or brace on the figure and choose Blank line for a write-in line. One part with nothing in it is a plain tape for students to split up themselves.',
       },
     ],
     imageAlt: 'A printable tape diagram: a tape split into a part labeled 45 and a shaded part labeled ?, with a brace over the whole tape labeled 120, made with the Tape Diagram Generator',

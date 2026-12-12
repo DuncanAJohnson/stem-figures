@@ -223,7 +223,7 @@ describe('the drawing', () => {
     expect(g.boxes[0].w).toBeGreaterThan(label.box.w)
   })
 
-  test('a box across tapes sits against the end of the longest, then curly braces beyond it', () => {
+  test('a box across tapes sits against the end of the longest it covers, then curly braces beyond it', () => {
     const g = buildTapes(cleanSettings({
       tapes: tapes(['', ''], ['', '', '']), scale: 'equal',
       braces: [newBrace('right', 0, 0, 1, '40'), newBrace('right', 0, 0, 1, 'all', { style: 'box' })],
@@ -232,6 +232,33 @@ describe('the drawing', () => {
     close(g.boxes[0].y, g.tops[0])
     close(g.boxes[0].y + g.boxes[0].h, g.tops[1] + g.height)
     expect(g.labels.find((l) => l.part === 'brace:0')!.x).toBeGreaterThan(g.boxes[0].x + g.boxes[0].w)
+  })
+
+  test('a brace or box across tapes sits just past the tapes it covers, not the longest one', () => {
+    // Ava and Ben are short, Total is long: the box over Ava and Ben and the brace beside them stay near them.
+    const g = buildTapes(cleanSettings({
+      tapes: tapes(['', ''], ['', ''], ['', '', '', '', '', '']), scale: 'equal',
+      braces: [newBrace('right', 0, 0, 1, 'both', { style: 'box' }), newBrace('right', 0, 0, 1, 'all'), newBrace('right', 2, 2, 2, 'long')],
+    }))
+    const short = g.edges[0][2]
+    close(g.boxes[0].x, short)
+    const all = g.labels.find((l) => l.part === 'brace:1')!
+    expect(all.x).toBeGreaterThan(g.boxes[0].x + g.boxes[0].w)
+    expect(all.x).toBeLessThan(g.edges[2][6])
+    expect(g.labels.find((l) => l.part === 'brace:2')!.x).toBeGreaterThan(g.edges[2][6])
+  })
+
+  test('a brace across a short tape and a longer one clears the longer', () => {
+    const g = buildTapes(cleanSettings({ tapes: tapes(['', ''], ['', '', '', ''], ['']), scale: 'equal', braces: [newBrace('right', 0, 0, 1, 'a'), newBrace('right', 0, 1, 2, 'b', { style: 'box' })] }))
+    expect(g.labels.find((l) => l.part === 'brace:0')!.x).toBeGreaterThan(g.edges[1][4])
+    close(g.boxes[0].x, g.edges[1][4])
+  })
+
+  test('a brace across tapes clears a brace label between them that reaches past their end', () => {
+    const g = buildTapes(cleanSettings({ tapes: tapes(['1', '1'], Array(8).fill('1')), braces: [newBrace('above', 1, 7, 7, 'a very long label here'), newBrace('right', 0, 0, 1, 'b')] }))
+    const over = g.labels.find((l) => l.part === 'brace:0')!
+    expect(over.x + over.box.w).toBeGreaterThan(g.edges[1][8])
+    expect(g.labels.find((l) => l.part === 'brace:1')!.x).toBeGreaterThan(over.x + over.box.w)
   })
 
   test('names go to the left and the caption underneath', () => {

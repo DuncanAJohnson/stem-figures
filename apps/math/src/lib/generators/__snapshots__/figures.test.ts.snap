@@ -100876,6 +100876,15 @@ exports[`tape diagram >  1`] = `
       "y": -12,
     },
     "height": 44,
+    "hits": [
+      {
+        "brace": 0,
+        "h": 34.480000000000004,
+        "w": 480,
+        "x": 0,
+        "y": 0,
+      },
+    ],
     "labels": [
       {
         "across": [
@@ -101053,6 +101062,7 @@ exports[`tape diagram > caption=3x%2B4%3Dx%2B12&tape=&part=x&part=x&part=x&part=
       "y": -12,
     },
     "height": 44,
+    "hits": [],
     "labels": [
       {
         "across": [
@@ -101504,6 +101514,22 @@ exports[`tape diagram > scale=equal&align=width&captionMode=blank&labelSize=larg
       "y": -12,
     },
     "height": 62,
+    "hits": [
+      {
+        "brace": 0,
+        "h": 11,
+        "w": 480,
+        "x": 0,
+        "y": 148,
+      },
+      {
+        "brace": 1,
+        "h": 142,
+        "w": 87.55999999999999,
+        "x": 490,
+        "y": 0,
+      },
+    ],
     "labels": [
       {
         "across": [
@@ -101696,6 +101722,15 @@ exports[`tape diagram > scale=equal&tape=Boys&part=&part=&tape=Girls&part=%7Ctap
       "y": -12,
     },
     "height": 44,
+    "hits": [
+      {
+        "brace": 0,
+        "h": 106,
+        "w": 38,
+        "x": 490,
+        "y": 0,
+      },
+    ],
     "labels": [
       {
         "across": [
@@ -101924,6 +101959,29 @@ exports[`tape diagram > tape=%7Cgroup%3D4&part=%7Cshade%3Dgray&part=%7Cshade%3Dg
       "y": -12,
     },
     "height": 44,
+    "hits": [
+      {
+        "brace": 0,
+        "h": 51.44800000000001,
+        "w": 360,
+        "x": 0,
+        "y": 0,
+      },
+      {
+        "brace": 1,
+        "h": 34.480000000000004,
+        "w": 180,
+        "x": 0,
+        "y": 107.44800000000001,
+      },
+      {
+        "brace": 2,
+        "h": 34.480000000000004,
+        "w": 180,
+        "x": 180,
+        "y": 107.44800000000001,
+      },
+    ],
     "labels": [
       {
         "across": [
@@ -102233,6 +102291,15 @@ exports[`tape diagram > tape=&part=1%25201%252F2%7Cshade%3Dblue&part=%253F&brace
       "y": -12,
     },
     "height": 44,
+    "hits": [
+      {
+        "brace": 1,
+        "h": 34.480000000000004,
+        "w": 480,
+        "x": 0,
+        "y": 94,
+      },
+    ],
     "labels": [
       {
         "across": [
@@ -102518,6 +102585,7 @@ exports[`tape diagram > tape=A&part=x%7Ctape%3D7&brace=5-9&scale=wide&size=x%7Cb
       "y": -12,
     },
     "height": 44,
+    "hits": [],
     "labels": [
       {
         "across": [
@@ -102607,6 +102675,7 @@ exports[`tape diagram > tape=Ava&part=75&tape=Ben&part=45%7Ctape%3D1&part=%253F%
       "y": -12,
     },
     "height": 44,
+    "hits": [],
     "labels": [
       {
         "across": [

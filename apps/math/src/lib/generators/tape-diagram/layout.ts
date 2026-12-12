@@ -10,7 +10,7 @@
 // for all of them (or each stretched to the same length), their names to the
 // left, braces over and under them in rows where they'd overlap (boxes right
 // against the tape, curly braces beyond them), braces across tapes down the
-// right side, and the caption underneath.
+// right side just past the tapes they cover, and the caption underneath.
 
 import { LABEL_SCALE } from '$shared/labelSize'
 import { layoutMath, type MathBox, type MathItem } from '$lib/shared/mathSvg.js'
@@ -197,6 +197,8 @@ export function buildTapes(s: Settings) {
   // row of boxes before it), a curly brace keeps a little gap.
   const braces: string[] = []
   const boxes: DrawnBox[] = []
+  // Where a curly brace and its label can be clicked, to change it.
+  const hits: (Rect & { brace: number })[] = []
   const tips: Vec[] = []
   const brace = (k: number, side: 'above' | 'below', rows: Row[]) => {
     const dir = side === 'above' ? -1 : 1
@@ -214,6 +216,8 @@ export function buildTapes(s: Settings) {
         }
         braces.push(bracePath([x1, edge], [x2, edge], [0, dir], BRACE))
         tips.push([x1, edge], [x2, edge])
+        const w = Math.max(x2 - x1, label?.w ?? 0)
+        hits.push({ x: (x1 + x2 - w) / 2, y: Math.min(edge, edge + dir * row.depth), w, h: row.depth, brace: i })
         if (label) place(`brace:${i}`, label, (x1 + x2) / 2, edge + dir * (BRACE + 5 + heightOf(label) / 2))
       }
       edge += dir * row.depth
@@ -224,47 +228,45 @@ export function buildTapes(s: Settings) {
     brace(k, 'below', below[k])
   })
 
-  // Braces across tapes, down the right side: boxes against the end of the longest tape,
-  // then curly braces, one column each, unless they don't overlap.
+  // Braces across tapes, down the right side, each just past the tapes it covers: boxes
+  // first, right against them, then curly braces a little out. Each one clears anything
+  // already drawn beside it (a longer tape in its range, a brace label over or under a
+  // tape that reaches past the end, another brace down the side), so it never cuts through.
   const sideBraces = s.braces.map((b, k) => ({ b, k })).filter(({ b }) => b.side === 'right')
   sideBraces.sort((p, q) => Number(p.b.style !== 'box') - Number(q.b.style !== 'box') || p.b.to - p.b.from - (q.b.to - q.b.from) || p.b.from - q.b.from)
-  const columns: { spans: Brace[]; width: number; box: boolean }[] = []
-  const columnOf = new Map<number, number>()
-  for (const { b, k } of sideBraces) {
-    const box = b.style === 'box'
-    let c = columns.findIndex((col) => col.box === box && col.spans.every((o) => b.to < o.from || b.from > o.to))
-    if (c < 0) c = columns.push({ spans: [], width: box ? H : BRACE, box }) - 1
-    columns[c].spans.push(b)
-    columnOf.set(k, c)
-    const label = boxOf(b.label, b.mode)
-    if (label) columns[c].width = Math.max(columns[c].width, box ? label.w + 20 : BRACE + 6 + label.w)
+  // What's in the way, down the right: solid things (tapes and boxes) a box can sit right against, and ink to keep a gap from.
+  type Block = { x: number; y1: number; y2: number; solid: boolean }
+  const blocks: Block[] = s.tapes.map((_, k) => ({ x: edges[k][edges[k].length - 1], y1: tops[k], y2: tops[k] + H, solid: true }))
+  for (const b of boxes) blocks.push({ x: b.x + b.w, y1: b.y, y2: b.y + b.h, solid: true })
+  for (const l of labels) if (l.part.startsWith('brace:')) blocks.push({ x: l.x + l.box.w, y1: l.y - l.box.asc, y2: l.y + l.box.desc, solid: false })
+  for (const b of blanks) blocks.push({ x: b.x2, y1: b.y - FS * 0.8, y2: b.y + 2, solid: false })
+  const SIDE_GAP = 10
+  const clearOf = (y1: number, y2: number, box: boolean) => {
+    let x = 0
+    for (const b of blocks) if (b.y1 < y2 - 0.5 && b.y2 > y1 + 0.5) x = Math.max(x, b.x + (box && b.solid ? 0 : SIDE_GAP))
+    return x
   }
-  let x = right
-  let curly = false
-  columns.forEach((col, c) => {
-    if (!col.box && !curly) {
-      // Clear of the tapes and boxes, and of any brace label over or under them that reaches past their end.
-      curly = true
-      let clear = x
-      for (const l of labels) if (l.part.startsWith('brace:')) clear = Math.max(clear, l.x + l.box.w)
-      for (const b of blanks) clear = Math.max(clear, b.x2)
-      x = Math.max(x, clear - 4) + BRACE_GAP + 4
+  for (const { b, k } of sideBraces) {
+    const [y1, y2] = [tops[b.from], tops[b.to] + H]
+    const label = boxOf(b.label, b.mode)
+    if (b.style === 'box') {
+      const x = clearOf(y1, y2, true)
+      const w = Math.max(H, label ? label.w + 20 : 0)
+      boxes.push({ x, y: y1, w, h: y2 - y1, brace: k, shade: b.shade })
+      blocks.push({ x: x + w, y1, y2, solid: true })
+      if (label) place(`brace:${k}`, label, x + w / 2, (y1 + y2) / 2)
+      continue
     }
-    for (const { b, k } of sideBraces) {
-      if (columnOf.get(k) !== c) continue
-      const [y1, y2] = [tops[b.from], tops[b.to] + H]
-      const label = boxOf(b.label, b.mode)
-      if (col.box) {
-        boxes.push({ x, y: y1, w: col.width, h: y2 - y1, brace: k, shade: b.shade })
-        if (label) place(`brace:${k}`, label, x + col.width / 2, (y1 + y2) / 2)
-        continue
-      }
-      braces.push(bracePath([x, y1], [x, y2], [1, 0], BRACE))
-      tips.push([x, y1], [x, y2], [x + BRACE, (y1 + y2) / 2])
-      if (label) place(`brace:${k}`, label, x + BRACE + 6 + label.w / 2, (y1 + y2) / 2)
+    const x = clearOf(y1, y2, false)
+    braces.push(bracePath([x, y1], [x, y2], [1, 0], BRACE))
+    tips.push([x, y1], [x, y2], [x + BRACE, (y1 + y2) / 2])
+    hits.push({ x, y: y1, w: BRACE + (label ? 6 + label.w : 0), h: y2 - y1, brace: k })
+    blocks.push({ x: x + BRACE, y1, y2, solid: false })
+    if (label) {
+      place(`brace:${k}`, label, x + BRACE + 6 + label.w / 2, (y1 + y2) / 2)
+      blocks.push({ x: x + BRACE + 6 + label.w + 4, y1, y2, solid: false })
     }
-    x += col.width + (col.box ? 0 : 14)
-  })
+  }
   for (const b of boxes) tips.push([b.x, b.y], [b.x + b.w, b.y + b.h])
 
   // Each tape's name, to its left, lined up on the right.
@@ -289,7 +291,7 @@ export function buildTapes(s: Settings) {
   const maxY = Math.max(...all.map((p) => p[1])) + PAD
   const frame = { x: r1(minX), y: r1(minY), w: r1(maxX - minX), h: r1(maxY - minY) }
 
-  return { frame, parts, outlines, lines, braces, boxes, labels, blanks, edges, tops, height: H, description: describe(s) }
+  return { frame, parts, outlines, lines, braces, boxes, hits, labels, blanks, edges, tops, height: H, description: describe(s) }
 }
 
 /** The figure in words, for screen readers. */
