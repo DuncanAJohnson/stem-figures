@@ -5,7 +5,7 @@ import { len, sub, type Vec } from '$lib/shapes/vec.js'
 import { radiansText, surdOf, trigOf, valueMath, valueText } from './exact.js'
 import { buildUnitCircle, toward } from './layout.js'
 import { chartAngles, labelState, readAngle } from './read.js'
-import { DEFAULT_SETTINGS, cleanSettings, settingsFromParams, settingsToQuery, type Settings } from './settings.js'
+import { DEFAULT_SETTINGS, QUADRANT_ORDER, QUADRANTS, cleanSettings, settingsFromParams, settingsToQuery, type Settings } from './settings.js'
 
 const params = (q: string) => settingsFromParams(new URLSearchParams(q))
 const make = (patch: Partial<Settings>) => cleanSettings({ ...DEFAULT_SETTINGS, ...patch })
@@ -147,6 +147,14 @@ describe('one angle', () => {
     expect(u[0] * v[0] + u[1] * v[1]).toBeCloseTo(0, 9)
   })
 
+  test('the ticks stop short of the arrowheads, so the last one doesn’t crowd a tip', () => {
+    const f = buildUnitCircle(params('view=angle&from=point&x=-3&y=4&ticks=1'))
+    const tip = Math.max(...f.axes.flat().map(([x]) => x))
+    const lastTick = Math.max(...f.ticks.map(([[x]]) => x))
+    expect(tip - lastTick).toBeGreaterThan(12 + 8 - 1e-9)
+    expect(f.ticks.length).toBe(20)
+  })
+
   test('the turn arrow ends at the terminal side, clockwise for a negative angle, and opens out past a whole turn', () => {
     const end = (q: string) => {
       const t = buildUnitCircle(params(q)).turn!
@@ -174,6 +182,11 @@ describe('the page address', () => {
     ]) {
       expect(settingsToQuery(params(q))).toBe(q)
     }
+  })
+
+  test('the quadrant choices are listed All, then I to IV, and cover every quadrant setting', () => {
+    expect(QUADRANT_ORDER.map((q) => QUADRANTS[q])).toEqual(['All', 'I', 'II', 'III', 'IV'])
+    expect([...QUADRANT_ORDER].sort()).toEqual(Object.keys(QUADRANTS).sort())
   })
 
   test('unknown choices and labels that can’t be on a chart are dropped', () => {

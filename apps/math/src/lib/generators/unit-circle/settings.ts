@@ -19,12 +19,14 @@
 import { cleanLabelSize, type LabelSize } from '$shared/labelSize'
 
 export const VIEWS = { chart: 'Unit circle', angle: 'One angle' } as const
-export const FAMILIES = { both: 'π/6 and π/4', sixths: 'π/6', fourths: 'π/4', fifteen: 'Every 15°' } as const
-export const QUADRANTS = { all: 'All four', '1': 'I', '2': 'II', '3': 'III', '4': 'IV' } as const
+export const FAMILIES = { both: '30°, 45°', sixths: '30°', fourths: '45°', fifteen: '15°' } as const
+export const QUADRANTS = { all: 'All', '1': 'I', '2': 'II', '3': 'III', '4': 'IV' } as const
+/** The quadrant choices in order: JavaScript lists QUADRANTS' number keys before 'all'. */
+export const QUADRANT_ORDER = ['all', '1', '2', '3', '4'] as const
 export const SHOWS = { show: 'Show', blank: 'Blank', hide: 'Hide' } as const
 export const FROMS = { angle: 'An angle', point: 'A point' } as const
-export const ANGLE_LABELS = { measure: 'Measure', text: 'Letter', blank: 'Blank', none: 'None' } as const
-export const REF_LABELS = { off: 'Off', measure: 'Measure', text: 'Letter', blank: 'Blank', none: 'Arc only' } as const
+export const ANGLE_LABELS = { measure: 'Measure', text: 'Letter', blank: 'Blank', none: 'Arc only' } as const
+export const REF_LABELS = { off: 'Off', measure: 'Measure', text: 'Letter', blank: 'Blank', none: 'Arc' } as const
 export const POINT_LABELS = {
   coords: 'Coordinates',
   both: 'Name and coordinates',
@@ -34,7 +36,7 @@ export const POINT_LABELS = {
   none: 'Nothing',
 } as const
 export const TRIANGLES = { none: 'None', outline: 'Outline', shaded: 'Shaded' } as const
-export const SIDES = { values: 'Lengths', letters: 'x, y and r', blank: 'Blank', none: 'None' } as const
+export const SIDES = { values: 'Lengths', letters: 'x, y, r', blank: 'Blank', none: 'None' } as const
 
 export type View = keyof typeof VIEWS
 export type Family = keyof typeof FAMILIES

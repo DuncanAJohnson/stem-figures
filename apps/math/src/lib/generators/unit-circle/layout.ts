@@ -403,7 +403,7 @@ function buildAngle(s: Settings): Drawing {
   // A tick at every whole number, while they're far enough apart to count.
   const ticks: [Vec, Vec][] = []
   if (s.ticks && k >= 7) {
-    for (let i = 1; i * k < E - HEAD - 2; i++) {
+    for (let i = 1; i * k < E - HEAD - 8; i++) {
       for (const sgn of [1, -1]) {
         ticks.push([[sgn * i * k, -5], [sgn * i * k, 5]], [[-5, sgn * i * k], [5, sgn * i * k]])
       }

@@ -1,7 +1,7 @@
 <script lang="ts">
-  // The Unit Circle Generator: presets, then a card choosing the chart or one
-  // angle (and what it's drawn from), the labels and lines under it, and the
-  // figure on the right. On the chart, clicking any label switches it between
+  // The Unit Circle Generator: presets, then a card choosing the chart (its
+  // angles, quadrants and labels) or one angle (and what it's drawn from), the
+  // rarer settings in collapsed sections under it, and the figure on the right. On the chart, clicking any label switches it between
   // written and blank. Settings are mirrored into the page address so a
   // bookmark or shared link brings back exactly this figure, and the server
   // renders that same figure on first load.
@@ -18,7 +18,7 @@
   import { readAngle } from './read.js'
   import UnitCircle from './UnitCircle.svelte'
   import {
-    ANGLE_LABELS, FAMILIES, FROMS, POINT_LABELS, QUADRANTS, REF_LABELS, SHOWS, SIDES, TRIANGLES, VIEWS,
+    ANGLE_LABELS, FAMILIES, FROMS, POINT_LABELS, QUADRANT_ORDER, QUADRANTS, REF_LABELS, SHOWS, SIDES, TRIANGLES, VIEWS,
     cleanSettings, settingsFromParams, settingsToQuery, type RawSettings, type Settings,
   } from './settings.js'
 
@@ -56,7 +56,7 @@
   const LABEL_KINDS = [
     { key: 'degrees', name: 'Degrees' },
     { key: 'radians', name: 'Radians' },
-    { key: 'coords', name: 'Coordinates (cos θ, sin θ)' },
+    { key: 'coords', name: 'Coordinates' },
     { key: 'tan', name: 'tan θ' },
   ] as const
 
@@ -64,15 +64,6 @@
   const pretty = (math: string) => math.replace(/sqrt\((\d+)\)/g, '√$1').replace(/pi/g, 'π').replace(/-/g, '−')
 
   // ——— Summaries ———
-  const chartSummary = $derived(
-    [`${FAMILIES[clean.family]}`, clean.quadrant === 'all' ? 'all four quadrants' : `quadrant ${QUADRANTS[clean.quadrant]} only`].join(' · '),
-  )
-  const labelsSummary = $derived(
-    [
-      LABEL_KINDS.filter((k) => clean[k.key] !== 'hide').map((k) => `${k.key === 'coords' ? 'coordinates' : k.key === 'tan' ? 'tan θ' : k.key}${clean[k.key] === 'blank' ? ' blank' : ''}`).join(', ') || 'No labels',
-      clean.switched.length && `${clean.switched.length} switched`,
-    ].filter(Boolean).join(' · '),
-  )
   const linesSummary = $derived([clean.spokes && 'spokes', clean.triangles && 'triangles', clean.axisLabels && 'x and y'].filter(Boolean).join(' · ') || 'Axes only')
   const angleSummary = $derived.by(() => {
     if (!angle.ok) return ''
@@ -87,11 +78,16 @@
   const angleLabelSummary = $derived(
     [
       `θ: ${clean.angleLabel === 'text' ? clean.angleText || 'letter' : ANGLE_LABELS[clean.angleLabel].toLowerCase()}`,
-      clean.refLabel !== 'off' && `reference angle: ${clean.refLabel === 'text' ? clean.refText || 'letter' : REF_LABELS[clean.refLabel].toLowerCase()}`,
       `point: ${POINT_LABELS[clean.pointLabel].toLowerCase()}`,
-    ].filter(Boolean).join(' · '),
+    ].join(' · '),
   )
-  const triangleSummary = $derived(clean.triangle === 'none' ? 'None' : [TRIANGLES[clean.triangle], `sides: ${SIDES[clean.sides].toLowerCase()}`, clean.otherAngle && 'other angle'].filter(Boolean).join(' · '))
+  const referenceSummary = $derived(
+    [
+      clean.refLabel !== 'off' && `angle: ${clean.refLabel === 'text' ? clean.refText || 'letter' : REF_LABELS[clean.refLabel].toLowerCase()}`,
+      clean.triangle !== 'none' && `${TRIANGLES[clean.triangle].toLowerCase()} triangle`,
+      clean.triangle !== 'none' && clean.otherAngle && 'other angle',
+    ].filter(Boolean).join(' · ') || 'None',
+  )
   const axesSummary = $derived(
     [clean.circle ? 'circle' : 'no circle', clean.axisLabels && 'x and y', clean.ticks && 'ticks', clean.quadrantNames && 'I–IV', clean.sideNames && 'side names'].filter(Boolean).join(' · '),
   )
@@ -136,15 +132,33 @@
       </div>
 
       {#if clean.view === 'chart'}
-        {@render choice({ key: 'family', name: 'Angles', options: FAMILIES })}
-        <label class="field">
-          Quadrants
-          <select bind:value={s.quadrant}>
-            {#each Object.entries(QUADRANTS) as [v, title]}<option value={v}>{v === 'all' ? title : `Quadrant ${title} only`}</option>{/each}
-          </select>
-        </label>
+        {@render choice({ key: 'family', name: 'A point every', options: FAMILIES })}
+        <div class="part">
+          <span class="part-name" id="quadrant-label">Quadrants</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="quadrant-label">
+            {#each QUADRANT_ORDER as v}
+              <button type="button" role="radio" aria-checked={clean.quadrant === v} class:on={clean.quadrant === v} onclick={() => (s.quadrant = v)}>{QUADRANTS[v]}</button>
+            {/each}
+          </div>
+        </div>
+        <div class="part">
+          <span class="part-name">Labels</span>
+          {#each LABEL_KINDS as k}
+            <div class="row">
+              <span class="row-name" id="{k.key}-label">{k.name}</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="{k.key}-label">
+                {#each Object.entries(SHOWS) as [v, title]}
+                  <button type="button" role="radio" aria-checked={clean[k.key] === v} class:on={clean[k.key] === v} onclick={() => (s[k.key] = v as Settings['degrees'])}>{title}</button>
+                {/each}
+              </div>
+            </div>
+          {/each}
+          {#if clean.family === 'fifteen' && (clean.coords !== 'hide' || clean.tan !== 'hide')}
+            <p class="hint">Coordinates and tan θ are written only at the multiples of 30° and 45°.</p>
+          {/if}
+        </div>
         <div class="blank-bar">
-          <span>Click any label on the figure to switch it between written and blank{clean.switched.length ? `; ${clean.switched.length} so far` : ''}.</span>
+          <span>Click a label on the figure to switch it between written and blank{clean.switched.length ? `; ${clean.switched.length} so far` : ''}.</span>
           {#if clean.switched.length}
             <button type="button" class="btn-ghost small" onclick={() => (s.switched = [])}>Clear</button>
           {/if}
@@ -162,7 +176,7 @@
               <MathInput id="radius" placeholder="1" aria-invalid={!!angle.problems.radius} bind:value={s.radius} />
             </div>
           </div>
-          <p class="hint">Degrees like 150 or −120, or radians with π like 5π/6. Negative turns clockwise; past 360° makes more than a turn.</p>
+          <p class="hint">Degrees like 150 or −120, or radians with π like 5π/6.</p>
         {:else}
           <div class="pair">
             <div class="field">
@@ -174,7 +188,7 @@
               <MathInput id="py" placeholder="4" aria-invalid={!!angle.problems.y} bind:value={s.y} />
             </div>
           </div>
-          <p class="hint">The point on the terminal side. The circle goes through it, so its radius is the point’s distance from the origin.</p>
+          <p class="hint">A point on the terminal side. The circle is drawn through it.</p>
         {/if}
         {#each Object.values(angle.problems) as problem}<p class="help problem">{problem}</p>{/each}
         {#if angleSummary}<p class="help">{angleSummary}</p>{/if}
@@ -184,10 +198,6 @@
 
   {#snippet settings()}
     {#if clean.view === 'chart'}
-      <Section title="Labels" icon={Type} summary={labelsSummary}>
-        {#each LABEL_KINDS as k}{@render choice({ key: k.key, name: k.name, options: SHOWS })}{/each}
-        <p class="hint">{clean.family === 'fifteen' ? 'Coordinates and tan θ are written at the multiples of 30° and 45°.' : 'tan θ is undefined at 90° and 270°.'}</p>
-      </Section>
       <Section title="Lines" icon={Move} summary={linesSummary}>
         {@render check('spokes', 'A radius out to each point')}
         {@render check('triangles', 'Reference triangles (a leg down to the x-axis)')}
@@ -199,14 +209,6 @@
         {#if clean.angleLabel === 'text'}
           <label class="field">Letter <input type="text" bind:value={s.angleText} placeholder="θ" /></label>
         {/if}
-        {@render choice({ key: 'refLabel', name: 'Reference angle', options: REF_LABELS })}
-        {#if clean.refLabel === 'text'}
-          <label class="field">Letter <input type="text" bind:value={s.refText} placeholder="θ′" /></label>
-        {/if}
-        {#if angle.ok && angle.reference === null && clean.refLabel !== 'off'}<p class="hint">This angle’s terminal side is on an axis, so it has no reference angle.</p>{/if}
-        {#if angle.ok && clean.refLabel !== 'off' && clean.angleLabel !== 'none' && angle.degrees > 0 && angle.degrees < 90}
-          <p class="hint">Under 90° the reference angle is θ itself, so it’s marked once, by θ’s own label.</p>
-        {/if}
         <label class="field">
           The point
           <select bind:value={s.pointLabel}>
@@ -217,10 +219,18 @@
           <label class="field">Name <input type="text" bind:value={s.pointName} placeholder="P" /></label>
         {/if}
       </Section>
-      <Section title="Reference triangle" icon={Triangle} summary={triangleSummary}>
-        {@render choice({ key: 'triangle', name: 'Triangle', options: TRIANGLES })}
+      <Section title="Reference angle and triangle" icon={Triangle} summary={referenceSummary}>
+        {@render choice({ key: 'refLabel', name: 'Reference angle', options: REF_LABELS })}
+        {#if clean.refLabel === 'text'}
+          <label class="field">Letter <input type="text" bind:value={s.refText} placeholder="θ′" /></label>
+        {/if}
+        {#if angle.ok && angle.reference === null && clean.refLabel !== 'off'}<p class="hint">This angle’s terminal side is on an axis, so it has no reference angle.</p>{/if}
+        {#if angle.ok && clean.refLabel !== 'off' && clean.angleLabel !== 'none' && angle.degrees > 0 && angle.degrees < 90}
+          <p class="hint">Under 90° the reference angle is θ itself, so only θ is labeled.</p>
+        {/if}
+        {@render choice({ key: 'triangle', name: 'Reference triangle', options: TRIANGLES })}
         {#if clean.triangle !== 'none'}
-          {@render choice({ key: 'sides', name: 'Sides', options: SIDES })}
+          {@render choice({ key: 'sides', name: 'Its sides', options: SIDES })}
           {@render check('otherAngle', 'Label the angle at the point')}
         {/if}
       </Section>
@@ -259,6 +269,10 @@
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.88rem; margin: 0 0 0.6rem; cursor: pointer; }
   .check input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--blue); flex: none; }
+
+  .row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+  .row-name { font-size: 0.86rem; font-weight: 600; }
+  .row .segmented button { padding-block: 0.3rem; }
 
   .stage { position: relative; }
   .small { padding: 0.35rem 0.7rem; border-radius: 10px; font-size: 0.85rem; }
