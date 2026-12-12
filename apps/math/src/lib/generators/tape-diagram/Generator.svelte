@@ -114,7 +114,7 @@
             {#each tape.parts as p, j (j)}
               <div class="part">
                 <span class="num">{j + 1}</span>
-                <MathInput id="part-{t}-{j}" aria-label="Label of part {j + 1} of {tapeName(clean, t)}" placeholder="x" bind:value={() => p.label, (v: string) => setPart(t, j, { label: v })} />
+                <input type="text" class="label" id="part-{t}-{j}" aria-label="Label of part {j + 1} of {tapeName(clean, t)}" placeholder="x" value={p.label} oninput={(e) => setPart(t, j, { label: e.currentTarget.value })} />
                 <select aria-label="How part {j + 1} of {tapeName(clean, t)} is labeled" value={p.mode} onchange={(e) => setPart(t, j, { mode: e.currentTarget.value as LabelMode })}>
                   {#each Object.entries(LABEL_MODES) as [v, name]}<option value={v}>{name}</option>{/each}
                 </select>
@@ -178,7 +178,7 @@
             <button type="button" class="btn-ghost icon remove" aria-label="Remove brace {k + 1}" onclick={() => removeBrace(k)}><X size={14} aria-hidden="true" /></button>
           </div>
           <div class="brace-label">
-            <MathInput id="brace-{k}" aria-label="Label of brace {k + 1}" placeholder="120" bind:value={() => b.label, (v: string) => setBrace(k, { label: v })} />
+            <input type="text" class="label" id="brace-{k}" aria-label="Label of brace {k + 1}" placeholder="120" value={b.label} oninput={(e) => setBrace(k, { label: e.currentTarget.value })} />
             <select aria-label="How brace {k + 1} is labeled" value={b.mode} onchange={(e) => setBrace(k, { mode: e.currentTarget.value as LabelMode })}>
               {#each Object.entries(LABEL_MODES) as [v, name]}<option value={v}>{name}</option>{/each}
             </select>
@@ -243,6 +243,8 @@
   .help.problem { color: var(--red); font-weight: 600; }
   .hint { font-weight: 400; color: var(--muted); font-size: 0.84rem; margin: 0.25rem 0 0.75rem; }
   input, select { min-width: 0; }
+  input.label { width: 100%; }
+  .part select { width: 6.6rem; }
 
   .build { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem; align-items: center; }
   .tape { border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.45rem; }

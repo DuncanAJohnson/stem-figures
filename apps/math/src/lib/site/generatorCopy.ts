@@ -88,7 +88,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'What equations can I graph?',
-        a: 'Anything that can be written as y = …, such as y = 2x + 1, 2x + 3y = 6, y = −(x − 2)² + 3, y = 2^x or y = |x|, plus up-and-down lines like x = 4. Trig, log and ln functions work too, and any of these can be an inequality to shade. Circles, sideways curves and polar graphs aren’t drawn yet.',
+        a: 'Anything that can be written as y = …, such as y = 2x + 1, 2x + 3y = 6, y = −(x − 2)² + 3, y = 2^x or y = |x|, plus up-and-down lines like x = 4. Trig, log and ln functions work too, and any of these can be an inequality to shade. Circles and sideways curves aren’t drawn yet. For polar graphs, use the Polar Graph Generator.',
       },
       {
         q: 'Can I graph trig, log and exponential functions?',
