@@ -325,7 +325,7 @@ How the two triangles sit together: separate (side by side, the copy slid, flipp
 _Avoid_: Arrangement, configuration, type
 
 **Matching parts**:
-A side or angle of one triangle and the side or angle of the other that the congruence pairs it with: corresponding parts. Their congruence marks are set once and drawn on both, so they can't disagree; each part keeps its own label. One part can match itself when both triangles share it, like a kite's diagonal (the reflexive property) or overlapping triangles' shared angle. Overlapping triangles' long sides run through the other triangle's corner, so they're marked by their outer pieces instead. Each part is labeled and marked by clicking it on the figure, which also lights up the part it matches.
+A side or angle of one triangle and the side or angle of the other that the congruence pairs it with: corresponding parts. Their congruence marks are set once and drawn on both, so they can't disagree; each part keeps its own label. One part can match itself when both triangles share it, like a kite's diagonal (the reflexive property) or overlapping triangles' shared angle. Overlapping triangles' long sides run through the other triangle's corner, so they're marked by their outer pieces instead. Each part is labeled and marked by clicking it on the figure, which also lights up the part it matches; its popup also sets its measure, which is the first triangle's measure, so editing either of two matching parts changes both.
 _Avoid_: Corresponding parts (fine in teaching), pair (alone)
 
 **Shortcut**:
@@ -399,7 +399,7 @@ How many times the size of the first figure the copy is, typed as a number or fr
 _Avoid_: Ratio, multiplier, dilation factor (fine as a search word)
 
 **Copy**:
-The second of two similar figures, worked out from the first and the scale factor. Each of its parts matches the first figure's part in the same place (A with D), and a part's popup on the figure names the part it matches. A part whose points have no names is called by what it is (the hypotenuse, the second object's shadow) or by its place on its figure (side 2 of the copy), never by letters the teacher can't see.
+The second of two similar figures, worked out from the first and the scale factor. Each of its parts matches the first figure's part in the same place (A with D), and a part's popup on the figure names the part it matches. A part whose points have no names is called by what it is (the hypotenuse, the second object's shadow) or by its place on its figure (side 2 of the copy), never by letters the teacher can't see. A measure typed in a copy's part's popup changes the part it matches: an angle as typed, a side divided by the scale factor, which stays as the teacher typed it.
 _Avoid_: Image (that's a transformation's), second figure, duplicate
 
 **Layout**:

@@ -3,7 +3,8 @@
   // first figure's measures, and collapsed settings on the left, the figure
   // card on the right, where every side, angle and point of either figure can
   // be clicked to label, mark or rename it, as in the Parallel Lines
-  // Generator. Settings are mirrored into the page address so a bookmark or
+  // Generator, and, where it's one of the first figure's measures or matches
+  // one, given a new measure (see measures.ts). Settings are mirrored into the page address so a bookmark or
   // shared link brings back exactly this figure, and the server renders that
   // same figure on first load. When the measures stop making a figure, the
   // last one that did stays on screen.
@@ -21,6 +22,7 @@
   import { INK, ROUND_NAMES, UNITS, pretty, roundTo, type RawSettings } from '$lib/shapes/parts.js'
   import { KINDS, kindOf, type KindId } from '$lib/shapes/quadrilateral/kinds.js'
   import { measuresOf } from './geometry.js'
+  import { copyLength, editableOf, firstLength, type Editable } from './measures.js'
   import { buildSimilar, typedFor } from './layout.js'
   import { LAYOUT_ABOUT, LAYOUT_NAMES, LAYOUTS, partsOf, triangleFirst, type AnglePart, type LayoutId, type LengthPart, type ShapeId } from './parts.js'
   import PartOptions from './PartOptions.svelte'
@@ -94,6 +96,30 @@
     const t = read.base.triangle
     return key.length === 1 ? roundTo(t.angles[key as 'A'], clean.round) : t.sized ? roundTo(t.sides[key as 'AB'], clean.round) : ''
   }
+
+  // A measure in a part's popup: the first figure's, typed as in the sidebar,
+  // or for a copy's side, that times the scale factor (see measures.ts). While
+  // a copy's side is typed in, the field keeps the text as typed.
+  const kNow = $derived(read.problems.k ? null : read.k)
+  let draft = $state<{ id: string; text: string; wrote: string; k: string } | null>(null)
+  function copyValue(id: string, key: MeasureKey) {
+    if (draft && draft.id === id && draft.wrote === clean[key] && draft.k === clean.k) return draft.text
+    return copyLength(clean[key], kNow)
+  }
+  function setCopy(id: string, key: MeasureKey, text: string) {
+    const wrote = firstLength(text, kNow!)
+    draft = { id, text, wrote, k: clean.k }
+    s[key] = wrote
+  }
+  /** The part's measure, worked out, for its empty field. */
+  function workedOut(p: Part) {
+    if (!read.base || kNow === null) return ''
+    const value = isAngle(p) ? m.angles[p.id] : m.sized ? m.lengths[p.id] : undefined
+    return value === undefined ? '' : roundTo(value, clean.round)
+  }
+  /** What's wrong with a part's measure, or with the measures together, for its popup. */
+  const problemOf = (e: Editable) => read.problems[e.key] ?? (fieldProblem ? null : read.problem)
+  const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t)
 
   const fieldProblem = $derived(read.problems.k ?? own.map((k) => read.problems[k]).find(Boolean) ?? null)
   const tiny = $derived(clean.toScale && !ground && clean.layout !== 'altitude' && (good.k >= 5 || good.k <= 0.2))
@@ -204,6 +230,37 @@
   const filename = $derived(clean.layout === 'side' ? `similar-${clean.shape === 'triangle' ? 'triangles' : clean.shape}` : `similar-triangles-${clean.layout}`)
 </script>
 
+{#snippet measureGroup(p: Part, edit: Editable)}
+  {@const angle = isAngle(p)}
+  {@const typed = clean[edit.key].trim()}
+  {@const problem = problemOf(edit)}
+  {@const match = p.copy ? matchOf(p) : null}
+  {@const named = pickedName({ kind: angle ? 'angle' : 'line', key: p.id })}
+  <div class="group">
+    <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{!typed && triangleFirst(clean.layout, clean.shape) ? 'worked out from the others; type to give it' : ''}</span></span>
+    {#if edit.scaled && kNow === null}
+      <p class="hint">Its length is the first figure's times the scale factor. Fix the scale factor to give it one.</p>
+    {:else}
+      <div class="row">
+        {#if edit.scaled}
+          <MathInput
+            id="pop-measure" aria-label="Length of {lower(named)}" placeholder={typed ? '' : workedOut(p)} aria-invalid={!!problem}
+            bind:value={() => copyValue(p.id, edit.key), (v) => setCopy(p.id, edit.key, v)}
+          />
+        {:else}
+          <MathInput
+            id="pop-measure" aria-label={angle ? `${named} in degrees` : `Length of ${lower(named)}`} placeholder={typed ? '' : workedOut(p)}
+            aria-invalid={!!problem} bind:value={s[edit.key]}
+          />
+        {/if}
+        <span class="suffix" aria-hidden="true">{angle ? '°' : clean.unit.trim()}</span>
+      </div>
+      {#if match}<p class="hint">Changes {names.matching(match)} to match{edit.scaled ? ', through the scale factor' : ''}.</p>{/if}
+    {/if}
+    {#if problem}<p class="pop-problem">{problem}</p>{/if}
+  </div>
+{/snippet}
+
 <GeneratorPage name="Similar Figures Generator" {filename} gen={page} {svg} bind:labelSize={s.labelSize} printWidth={6.5}>
   {#snippet inputs()}
     <section class="card-body">
@@ -212,7 +269,7 @@
         <HelpTip id="similar-tip" label="How the figures are made">
           Give the first figure's measures and a scale factor; the copy is that many times its size, so 2 doubles it, 1/2
           halves it and 1 makes the two congruent. Type sqrt for √, / for a fraction and pi for π. Click any side, angle or
-          point on either figure to label it, mark it or rename it.
+          point on either figure to label it, mark it or rename it, or give it a new measure.
         </HelpTip>
       </div>
 
@@ -272,7 +329,7 @@
       {#if fieldProblem}<p class="help problem">{fieldProblem}</p>
       {:else if read.problem}<p class="help problem">{read.problem}</p>
       {:else if tiny}<p class="help">At this scale factor one figure is very small. Untick Drawn to scale under Drawing to draw it bigger, with a note.</p>{/if}
-      <p class="hint on-figure">On the figure, click a side, angle or point of either figure to label it, mark it or rename it.</p>
+      <p class="hint on-figure">On the figure, click a side, angle or point of either figure to label it, mark it, rename it or change its measure.</p>
     </section>
   {/snippet}
 
@@ -418,6 +475,8 @@
         {s} id={p.id} angle={!!angle} arrows={!!length?.arrows} measure={!!angle || m.sized}
         squared={!!angle && clean.square && Math.abs((m.angles[p.id] ?? 0) - 90) < 1e-6}
       />
+      {@const edit = editableOf(clean.layout, clean.shape, p)}
+      {#if edit}{@render measureGroup(p, edit)}{/if}
     {:else if point}
       <div class="pop-head"><span>{pickedName(part)}</span></div>
       <label class="group">
@@ -447,6 +506,9 @@
   .hint.inline { display: block; font-family: system-ui, sans-serif; font-style: normal; font-size: 0.75rem; }
 
   .stage { position: relative; }
+  /* Inside a popup. */
+  .soft { font-weight: 400; }
+  .pop-problem { margin: 0; font-size: 0.8rem; color: var(--red); font-weight: 600; }
   .on-figure { margin-top: 0.35rem; }
 
   .help { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
