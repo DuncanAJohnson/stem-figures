@@ -189,7 +189,7 @@ A figure of two or three horizontal number lines one above the other, split into
 _Avoid_: Ratio line, number line diagram (fine as search words); ratio table, tape diagram, percent bar (other figures)
 
 **Equal parts** (on a double number line):
-How many equal intervals every line is split into, 1 to 20; each line has one more tick than that. Each line's numbers are its start plus a count-by for every part, so a line can't be drawn out of step with the others.
+How many equal intervals every line is split into, 1 to 20, typed as a number; each line has one more tick than that, and the panel says how many ticks next to it. The count is of parts, not ticks, as teachers say "split the line into 4 equal parts". Each line's numbers are its start plus a count-by for every part, so a line can't be drawn out of step with the others.
 _Avoid_: Intervals (in the code), divisions, segments
 
 **Tick show** (on a double number line):

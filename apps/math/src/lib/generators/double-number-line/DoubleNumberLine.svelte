@@ -77,10 +77,10 @@
     {/each}
   </g>
 
-  <!-- Each line's label on its left: its name, and its unit under it. -->
+  <!-- Each line's label on its left: its name, on more rows if it's long, and its unit under it. -->
   <g font-family={SANS} fill={INK} text-anchor="end">
     {#each g.labels as l}
-      {#if l.name}<text x={l.x} y={l.nameY} font-size={g.fs} font-weight="bold">{l.name}</text>{/if}
+      {#each l.rows as r}<text x={l.x} y={r.y} font-size={g.fs} font-weight="bold">{r.text}</text>{/each}
       {#if l.unit}<text x={l.x} y={l.unitY} font-size={g.unitFs}>{l.unit}</text>{/if}
     {/each}
   </g>

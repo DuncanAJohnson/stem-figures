@@ -227,7 +227,7 @@ export const COPY: Record<string, GeneratorCopy> = {
     settings: [
       'Two or three lines, each with a label, the number it starts at and what it counts by, typed as whole numbers, decimals or fractions',
       'How each line’s numbers are written: plain, as percents (20%) or as money ($7.50)',
-      'How many equal parts the lines are split into, from 1 to 20',
+      'How many equal parts the lines are split into, typed from 1 to 20; each line gets one more tick mark than parts',
       'What each tick shows on each line: its number, a blank box, a ? or nothing, set by clicking the number on the figure',
       'A student copy or an answer key with every blank and ? filled in',
       'A dashed line or a ring linking the numbers at any ticks, such as the unit rate',
