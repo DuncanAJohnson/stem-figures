@@ -62,9 +62,9 @@ and `docs/adr/` for decisions.
   by side, the copy reflected, turned or on the left; nested triangles with a
   line parallel to one side; a bowtie; a right triangle with the altitude to its
   hypotenuse; and shadow and mirror problems drawn as plain lines. Every side,
-  angle and piece of a side is labeled with its measure, typed math or nothing,
-  with ticks, arcs and parallel arrows set beside the matching part of the copy;
-  a whole side is labeled past a dimension line. Drawn to scale, or not, with a
+  angle and piece of a side, on either figure, is clicked on the figure to label
+  it with its measure, a question mark, typed math or nothing, and to set its
+  ticks, arcs and parallel arrows; a whole side is labeled past a dimension line. Drawn to scale, or not, with a
   note. Both figures keep the same line weight and label size.
 - `/regular-polygon` **Regular Polygon Generator**: a regular polygon of 3 to
   20 sides, sized by its side, radius or apothem, with the apothem, a radius or

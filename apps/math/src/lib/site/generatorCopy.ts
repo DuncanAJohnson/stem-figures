@@ -310,8 +310,8 @@ export const COPY: Record<string, GeneratorCopy> = {
       'The layout: side by side, nested triangles, a bowtie, the altitude to the hypotenuse, shadows (apart, or ending at the same point) or a mirror',
       'The first figure: a triangle from any three sides and angles, or a quadrilateral from its kind’s measures; the two parts of the hypotenuse; or an object’s height and its shadow or distance to the mirror',
       'A scale factor typed as a whole number, decimal or fraction, with 1 for congruent figures',
-      'A label on every side, angle and piece of a side: its measure, math like x or 2x + 3, or nothing; in nested triangles a whole side is labeled past a dimension line, apart from its pieces',
-      'Congruence ticks, angle arcs, parallel arrows, right-angle squares and point names, set beside the matching part of the other figure',
+      'A label on every side, angle and piece of a side of either figure, set by clicking it on the figure: its measure, a question mark, math like x or 2x + 3, or nothing; in nested triangles a whole side is labeled past a dimension line, apart from its pieces',
+      'Congruence ticks, angle arcs, parallel arrows and point names, also set by clicking the part, and right-angle squares',
       'Drawn to scale, or not, with a note such as Not drawn to scale; the copy reflected, turned or on the left; a unit, rounding, and labels dragged where you want them',
     ],
     faqs: [
@@ -321,7 +321,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'How do I label a side x for students to find?',
-        a: 'In the Labels list, open the label button beside that side, pick Text and type x, or any math like 2x + 3. Every other side shows its measure if you pick Measure, worked out from the first figure and the scale factor.',
+        a: 'Click that side on the figure, pick Text and type x, or any math like 2x + 3, or pick ? for a question mark. Any other side shows its measure if you click it and pick Measure, worked out from the first figure and the scale factor.',
       },
       {
         q: 'What does not drawn to scale change?',

@@ -399,7 +399,7 @@ How many times the size of the first figure the copy is, typed as a number or fr
 _Avoid_: Ratio, multiplier, dilation factor (fine as a search word)
 
 **Copy**:
-The second of two similar figures, worked out from the first and the scale factor. Each of its parts matches the first figure's part in the same place (A with D), and the settings list matching parts side by side.
+The second of two similar figures, worked out from the first and the scale factor. Each of its parts matches the first figure's part in the same place (A with D), and a part's popup on the figure names the part it matches.
 _Avoid_: Image (that's a transformation's), second figure, duplicate
 
 **Layout**:

@@ -1,8 +1,9 @@
 <script lang="ts">
   // The Similar Figures Generator: presets, the layout, scale factor and the
-  // first figure's measures, then every part's label beside the part it
-  // matches on the copy, and collapsed settings on the left, the figure card
-  // on the right. Settings are mirrored into the page address so a bookmark or
+  // first figure's measures, and collapsed settings on the left, the figure
+  // card on the right, where every side, angle and point of either figure can
+  // be clicked to label, mark or rename it, as in the Parallel Lines
+  // Generator. Settings are mirrored into the page address so a bookmark or
   // shared link brings back exactly this figure, and the server renders that
   // same figure on first load. When the measures stop making a figure, the
   // last one that did stays on screen.
@@ -11,14 +12,19 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import Section from '$shared/Section.svelte'
-  import MathInput from '$lib/shared/MathInput.svelte'
+  import MathInput from '$lib/shared/SelectableMathInput.svelte'
+  import PickLayer from '$lib/labeling/PickLayer.svelte'
+  import Popover from '$lib/labeling/Popover.svelte'
+  import type { Part as Picked } from '$lib/labeling/pick.js'
+  import FigureLabels from '$lib/shapes/FigureLabels.svelte'
   import LineStylePicker from '$lib/shapes/LineStylePicker.svelte'
-  import PartLabel from '$lib/shapes/PartLabel.svelte'
-  import { ROUND_NAMES, UNITS, pretty, roundTo, type RawSettings } from '$lib/shapes/parts.js'
+  import { INK, ROUND_NAMES, UNITS, pretty, roundTo, type RawSettings } from '$lib/shapes/parts.js'
   import { KINDS, kindOf, type KindId } from '$lib/shapes/quadrilateral/kinds.js'
   import { measuresOf } from './geometry.js'
   import { buildSimilar, typedFor } from './layout.js'
   import { LAYOUT_ABOUT, LAYOUT_NAMES, LAYOUTS, partsOf, triangleFirst, type AnglePart, type LayoutId, type LengthPart, type ShapeId } from './parts.js'
+  import PartOptions from './PartOptions.svelte'
+  import { partOfLabel, pickableOf } from './pick.js'
   import SimilarFigure from './SimilarFigure.svelte'
   import {
     DEFAULT_SETTINGS, MEASURES,
@@ -48,21 +54,11 @@
   const m = $derived(measuresOf(drawn.layout, drawn.shape, good.base, good.k, drawn.shared))
 
   const parts = $derived(partsOf(clean.layout, clean.shape, clean.shared))
-  const paired = $derived(parts.lengths.some((p) => p.copy))
   const ground = $derived(clean.layout === 'shadow' || clean.layout === 'mirror')
   const own = $derived(measureKeys(clean.layout, clean.shape))
 
-  // Each part of the first figure, beside the copy's part that matches it.
   type Part = LengthPart | AnglePart
   const isAngle = (p: Part) => 'at' in p
-  const rows = $derived.by(() => {
-    const all: Part[] = [...parts.lengths, ...parts.angles]
-    const first = all.filter((p) => !p.copy)
-    return [
-      ...first.map((a) => ({ a, b: all.find((p) => p.copy && p.match === a.id) ?? null })),
-      ...all.filter((p) => p.copy && !first.some((a) => a.id === p.match)).map((b) => ({ a: null, b })),
-    ]
-  })
 
   // Names as the teacher has them; a part with unnamed ends is named by what it is.
   const named = (p: string) => clean[`name${p}`]?.trim() ?? ''
@@ -98,11 +94,6 @@
     if (!angle && !m.sized) return null
     return `${typed ? pretty(typed) : value === undefined ? '?' : roundTo(value, clean.round)}${angle ? '°' : unitText}`
   }
-  const measureNote = (p: Part) =>
-    typedFor(clean, p.id)
-      ? 'Its measure, as you typed it.'
-      : `Its measure, ${p.copy && !isAngle(p) ? 'the first figure’s times the scale factor' : 'worked out'}, rounded to ${ROUND_NAMES[clean.round]}.`
-  const NO_LENGTHS = 'No side has a length, so the triangle has a shape but no size. Give a side to show lengths.'
   function solvedText(key: MeasureKey) {
     if (!read.base || read.base.kind !== 'triangle') return ''
     const t = read.base.triangle
@@ -154,43 +145,81 @@
     ].filter(Boolean).join(' · '),
   )
 
+  // Clicking a part on the figure: the popup open, for which part, and where.
+  let popup = $state<{ part: Picked; at: { x: number; y: number } } | null>(null)
+  const close = () => (popup = null)
+  const lengthOf = (key: string) => parts.lengths.find((l) => l.id === key)
+  const angleOf = (key: string) => parts.angles.find((a) => a.id === key)
+  const pointOf = (key: string) => parts.points.find((p) => p.id === key)
+  // A part the layout no longer has (another layout or shape was picked) closes its popup.
+  $effect(() => {
+    if (!popup) return
+    const { kind, key } = popup.part
+    if (!(kind === 'line' ? lengthOf(key) : kind === 'angle' ? angleOf(key) : pointOf(key))) close()
+  })
+
+  /** What a part is called, in its popup and to a screen reader. */
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1)
+  // "its shadow" says whose: on the ground, the copy's parts are the second object's.
+  const whose = (about: string, copy?: boolean) => (ground ? about.replace(/\bits /, `the ${copy ? 'second' : 'first'} object’s `) : about)
+  function pickedName(part: Picked) {
+    if (part.kind === 'point') {
+      const p = pointOf(part.key)
+      const about = p?.about ? whose(p.about, p.copy) : ''
+      if (!named(part.key)) return about ? cap(about) : 'Unnamed point'
+      return `Point ${named(part.key)}${about ? `, ${about}` : ''}`
+    }
+    const p = part.kind === 'line' ? lengthOf(part.key) : angleOf(part.key)
+    return p ? describe(p) : ''
+  }
+  function describe(p: Part) {
+    const name = partName(p)
+    const about = p.about ? whose(p.about, p.copy) : ''
+    if (name === p.about) return cap(about)
+    return `${isAngle(p) || ground ? name : `Side ${name}`}${about ? `, ${about}` : ''}`
+  }
+  /** A part's name inside a sentence: "the first object", "side AB". */
+  const inSentence = (name: string) => (/^(The|Side) /.test(name) ? name[0].toLowerCase() + name.slice(1) : name)
+  /** The matching part on the other figure, by name, for the popup to say. */
+  function matchOf(p: Part): Part | null {
+    const all: Part[] = [...parts.lengths, ...parts.angles]
+    return (p.copy ? all.find((q) => q.id === p.match) : all.find((q) => q.copy && q.match === p.id)) ?? null
+  }
+
+  // A measure's row in the settings, hovered or being typed in, lights its part on the figure.
+  let hinted = $state<MeasureKey | null>(null)
+  function partOfMeasure(key: MeasureKey): Picked | null {
+    if (key === 'h') return null
+    if (key.length === 1) {
+      const id = clean.layout === 'side' ? key : `a${key}`
+      return angleOf(id) ? { kind: 'angle', key: id } : null
+    }
+    return lengthOf(key) ? { kind: 'line', key } : null
+  }
+  const hint = $derived(hinted && !popup ? partOfMeasure(hinted) : null)
+
+  // While a label is dragged the frame holds still, so the figure doesn't rescale under the pointer.
+  let frozen = $state<{ x: number; y: number; w: number; h: number } | null>(null)
+  let dragged = false
+  const frame = $derived(frozen ?? drawing.frame)
+  const pickable = $derived(pickableOf(drawing, parts, m.angles, clean.round, pickedName, frame))
+  /** The part the open popup's part matches on the other figure, lit faintly. */
+  const partner = $derived.by(() => {
+    if (!popup || popup.part.kind === 'point') return null
+    const p = popup.part.kind === 'line' ? lengthOf(popup.part.key) : angleOf(popup.part.key)
+    const other = p ? matchOf(p) : null
+    if (!other) return null
+    return { side: pickable.segments.find((g) => g.id === other.id), angle: pickable.angles.find((a) => a.key === other.id) }
+  })
+  function clickLabel(event: MouseEvent, label: string) {
+    if (dragged) return
+    const part = partOfLabel(label, parts)
+    if (part) popup = { part, at: { x: event.clientX, y: event.clientY } }
+  }
+
   let svg = $state<SVGSVGElement>()
   const filename = $derived(clean.layout === 'side' ? `similar-${clean.shape === 'triangle' ? 'triangles' : clean.shape}` : `similar-triangles-${clean.layout}`)
 </script>
-
-{#snippet cell(p: Part | null)}
-  {#if p}
-    {@const angle = isAngle(p)}
-    {@const id = p.id}
-    <span class="pname" title={p.about}>{partName(p)}</span>
-    {#if angle}
-      <PartLabel
-        name={partName(p)} id="l-{id}" given measure={measureText(p)} note={measureNote(p)} markKind="arcs"
-        bind:mode={s[`${id}Label` as `${string}Label`]} bind:text={s[`${id}Text` as `${string}Text`]} bind:marks={s[`${id}Arcs` as `${string}Arcs`]}
-      />
-    {:else if (p as LengthPart).arrows}
-      <PartLabel
-        name={partName(p)} id="l-{id}" given measure={measureText(p)} note={measureNote(p)} unavailable={NO_LENGTHS} markKind="ticks"
-        bind:mode={s[`${id}Label` as `${string}Label`]} bind:text={s[`${id}Text` as `${string}Text`]}
-        bind:marks={s[`${id}Ticks` as `${string}Ticks`]} bind:arrows={s[`${id}Arrows` as `${string}Arrows`]}
-      />
-    {:else}
-      <PartLabel
-        name={partName(p)} id="l-{id}" given measure={measureText(p)} note={measureNote(p)} unavailable={NO_LENGTHS} markKind="ticks"
-        bind:mode={s[`${id}Label` as `${string}Label`]} bind:text={s[`${id}Text` as `${string}Text`]} bind:marks={s[`${id}Ticks` as `${string}Ticks`]}
-      />
-    {/if}
-  {:else}
-    <span></span><span></span>
-  {/if}
-{/snippet}
-
-{#snippet nameInput(id: string, about: string)}
-  <input
-    class="vname" type="text" maxlength="4" placeholder={id} title={about || undefined}
-    aria-label="Name of point {id}{about ? `, ${about}` : ''}" bind:value={s[`name${id}` as `name${string}`]}
-  />
-{/snippet}
 
 <GeneratorPage name="Similar Figures Generator" {filename} gen={page} {svg} bind:labelSize={s.labelSize} printWidth={6.5}>
   {#snippet inputs()}
@@ -199,7 +228,8 @@
         <h2 class="card-head">Figures</h2>
         <HelpTip id="similar-tip" label="How the figures are made">
           Give the first figure's measures and a scale factor; the copy is that many times its size, so 2 doubles it, 1/2
-          halves it and 1 makes the two congruent. Type sqrt for √, / for a fraction and pi for π.
+          halves it and 1 makes the two congruent. Type sqrt for √, / for a fraction and pi for π. Click any side, angle or
+          point on either figure to label it, mark it or rename it.
         </HelpTip>
       </div>
 
@@ -231,9 +261,16 @@
 
       <h3 class="sub">{triangleFirst(clean.layout, clean.shape) ? 'The first triangle: any three measures' : 'The first figure'}</h3>
       {#each own as key}
-        <div class="row">
-          <span class="sname wide" title={measureAbout[clean.layout]?.[key]}>
-            {measureName(key)}{#if measureAbout[clean.layout]?.[key] && measureName(key) !== measureAbout[clean.layout]?.[key]}<span class="hint inline"> {measureAbout[clean.layout]?.[key]}</span>{/if}
+        {@const name = measureName(key)}
+        {@const about = measureAbout[clean.layout]?.[key]}
+        {@const unnamed = name === lengthOf(key)?.about}
+        <div
+          class="row" role="group" data-measure={key} onpointerenter={() => (hinted = key)}
+          onpointerleave={() => hinted === key && !document.activeElement?.closest(`.row[data-measure="${key}"]`) && (hinted = null)}
+          onfocusin={() => (hinted = key)} onfocusout={() => hinted === key && (hinted = null)}
+        >
+          <span class="sname wide" class:words={unnamed} title={about}>
+            {#if unnamed}{cap(about ?? name)}{:else}{name}{#if about}<span class="hint inline"> {about}</span>{/if}{/if}
           </span>
           <MathInput
             id="m-{key}" aria-label={measureAbout[clean.layout]?.[key] ?? measureName(key)} placeholder={clean[key].trim() ? '' : solvedText(key)}
@@ -252,36 +289,7 @@
       {#if fieldProblem}<p class="help problem">{fieldProblem}</p>
       {:else if read.problem}<p class="help problem">{read.problem}</p>
       {:else if tiny}<p class="help">At this scale factor one figure is very small. Untick Drawn to scale under Drawing to draw it bigger, with a note.</p>{/if}
-    </section>
-
-    <section class="card-body labels">
-      <div class="head-row">
-        <h2 class="card-head">Labels</h2>
-        <HelpTip id="labels-tip" label="Labeling the figures">
-          Each part can show its measure, math you type like x or 2x + 3, or nothing, with congruence ticks, arcs or
-          parallel arrows. {paired ? 'Matching parts sit side by side: the first figure on the left, the copy on the right.' : ''}
-          Rename a point in its box, or clear it to leave the point unnamed.
-        </HelpTip>
-      </div>
-
-      {#if paired}
-        <div class="names two-col">
-          <div>{#each parts.points.filter((p) => !p.copy) as p}{@render nameInput(p.id, p.about)}{/each}</div>
-          <div>{#each parts.points.filter((p) => p.copy) as p}{@render nameInput(p.id, p.about)}{/each}</div>
-        </div>
-        <div class="grid">
-          <span class="col-head">First</span><span></span><span class="col-head">Copy</span><span></span>
-          {#each rows as row (`${row.a?.id}-${row.b?.id}`)}
-            {@render cell(row.a)}
-            {@render cell(row.b)}
-          {/each}
-        </div>
-      {:else}
-        <div class="names">{#each parts.points as p}{@render nameInput(p.id, p.about)}{/each}</div>
-        <div class="grid one">
-          {#each rows as row (row.a?.id ?? row.b?.id)}{@render cell(row.a ?? row.b)}{/each}
-        </div>
-      {/if}
+      <p class="hint on-figure">On the figure, click a side, angle or point of either figure to label it, mark it or rename it.</p>
     </section>
   {/snippet}
 
@@ -344,7 +352,7 @@
           </select>
         </label>
         <label class="field">
-          Round to
+          Round measures to
           <select bind:value={s.round}>
             <option value={0}>Whole numbers</option>
             <option value={1}>Tenths</option>
@@ -363,40 +371,98 @@
         <span>Right-angle squares <span class="hint">at 90° angles{ground ? ', where each object meets the ground' : clean.layout === 'altitude' ? ' and where the altitude meets the hypotenuse' : ''}</span></span>
       </label>
       <div class="reset-row">
-        <p class="hint">Drag any label on the figure to move it.</p>
+        <p class="hint">Drag a label on the figure to move it.</p>
         <button class="btn-ghost small" disabled={!clean.moved} onclick={() => (s.moved = '')}>Reset label positions</button>
       </div>
     </Section>
   {/snippet}
 
   {#snippet figure()}
-    <SimilarFigure figure={drawing} label="Similar figures" bind:svg onmove={moveLabel} />
+    <div class="stage">
+      <SimilarFigure figure={drawing} {frame} label="Similar figures" bind:svg />
+      <PickLayer
+        figure={pickable} ghost={hint?.kind === 'angle' ? hint.key : null} selected={popup?.part ?? (hint?.kind === 'line' ? hint : null)}
+        onpick={(part, at) => (popup = { part, at })}
+      >
+        {#if partner?.side}
+          {@const g = partner.side}
+          <line x1={g.from[0]} y1={g.from[1]} x2={g.to[0]} y2={g.to[1]} stroke="#2563eb" stroke-opacity="0.15" stroke-width="9" stroke-linecap="round" pointer-events="none" />
+        {:else if partner?.angle}
+          <path d={partner.angle.wedge} fill="#2563eb" fill-opacity="0.09" pointer-events="none" />
+        {/if}
+        <!-- The labels again, unseen, over everything, so they can be dragged, or clicked to open their part's popup. -->
+        <g opacity="0">
+          {#each drawing.pieces as { dx, dy, piece }}
+            <g transform="translate({dx.toFixed(1)} {dy.toFixed(1)})">
+              {#each piece.labels as l (l.part)}
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                <g onclick={(e) => clickLabel(e, l.part)}>
+                  <FigureLabels
+                    labels={[l]} ink={INK} onmove={(part, offset) => ((dragged = true), moveLabel(part, offset))}
+                    ondrag={(on) => {
+                      if (on) dragged = false
+                      frozen = on ? drawing.frame : null
+                    }}
+                  />
+                </g>
+              {/each}
+            </g>
+          {/each}
+        </g>
+      </PickLayer>
+    </div>
   {/snippet}
 </GeneratorPage>
+
+{#if popup}
+  {@const part = popup.part}
+  {@const length = part.kind === 'line' ? lengthOf(part.key) : undefined}
+  {@const angle = part.kind === 'angle' ? angleOf(part.key) : undefined}
+  {@const point = part.kind === 'point' ? pointOf(part.key) : undefined}
+  <Popover at={popup.at} onclose={close} label="Settings for {pickedName(part)}">
+    {#if length || angle}
+      {@const p = (length ?? angle)!}
+      {@const match = matchOf(p)}
+      {@const value = measureText(p)}
+      <div class="pop-head">
+        <span>{pickedName(part)}</span>
+        {#if value}<span class="measure">{value}</span>{/if}
+      </div>
+      {#if match}
+        <p class="hint">Matches {inSentence(describe(match))}{ground ? '' : ` on the ${match.copy ? 'copy' : 'first figure'}`}.</p>
+      {/if}
+      <PartOptions
+        {s} id={p.id} angle={!!angle} arrows={!!length?.arrows} measure={!!angle || m.sized}
+        squared={!!angle && clean.square && Math.abs((m.angles[p.id] ?? 0) - 90) < 1e-6}
+      />
+    {:else if point}
+      <div class="pop-head"><span>{pickedName(part)}</span></div>
+      <label class="group">
+        <span class="name">Name</span>
+        <input type="text" maxlength="4" placeholder={point.id} bind:value={s[`name${point.id}` as `name${string}`]} />
+      </label>
+      <p class="hint">Leave it empty for an unnamed point.</p>
+    {/if}
+  </Popover>
+{/if}
 
 <style>
   .card-head { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .card-body { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; }
-  .card-body.labels { border-top: 1px solid var(--border); }
   .head-row { display: flex; align-items: center; justify-content: space-between; }
   .sub { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 0.3rem; }
   .row { display: flex; align-items: center; gap: 0.3rem; }
-  .row > :global(.caret-field) { flex: 1; min-width: 0; }
+  .row :global(.caret-field) { flex: 1; min-width: 0; }
   .sname { width: 3.5rem; flex: none; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.1rem; padding-left: 0.3rem; }
   .sname.wide { width: 7.5rem; font-size: 1rem; line-height: 1.15; }
+  .sname.words { font-family: inherit; font-style: normal; font-size: 0.88rem; }
   label.sname { font-family: inherit; font-style: normal; font-weight: 600; font-size: 0.88rem; padding-left: 0; }
   .suffix { width: 1.6rem; flex: none; font-family: 'Times New Roman', Times, serif; font-size: 0.95rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hint { font-weight: 400; color: var(--muted); font-size: 0.84rem; margin: 0; }
   .hint.inline { display: block; font-family: system-ui, sans-serif; font-style: normal; font-size: 0.75rem; }
 
-  .names { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.3rem; }
-  .names.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-  .names.two-col > div { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-  .vname { width: 2.6rem; flex: none; text-align: center; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.05rem; padding-left: 0.2rem; padding-right: 0.2rem; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 0.4rem; }
-  .grid.one { grid-template-columns: minmax(0, 1fr) auto; }
-  .col-head { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
-  .pname { font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage { position: relative; }
+  .on-figure { margin-top: 0.35rem; }
 
   .help { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
   .help.problem { color: var(--red); font-weight: 600; }
