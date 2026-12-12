@@ -13,11 +13,11 @@
 // letters and angle labels follow the label size.
 
 import { LABEL_SCALE } from '$shared/labelSize'
-import { angleMark } from '$lib/labeling/marks.js'
+import { angleMark, sectorPath } from '$lib/labeling/marks.js'
 import type { PlacedLabel } from '$lib/shapes/layout.js'
 import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
 import { add, mul, perp, r1, reach, type Vec } from '$lib/shapes/vec.js'
-import { hasNext, rayDirections, singleFromLeft, type ProtractorSettings } from './settings'
+import { angleStyle, hasNext, rayDirections, singleFromLeft, type ProtractorSettings } from './settings'
 
 export type { Vec }
 
@@ -41,6 +41,7 @@ const HEAD_W = 5.5 // half its width
 export const DOT = 3.5
 const PAD = 12
 const RAD = Math.PI / 180
+const RAY_NAMES = ['first', 'second', 'third']
 
 /** Where a number on the protractor goes: its center, how far it's turned
  *  (degrees clockwise, for SVG's rotate) and which row it's in. */
@@ -152,9 +153,10 @@ export function buildProtractor(s: ProtractorSettings) {
     const mid = toward((a + b) / 2)
     // Clockwise on the page, from the ray further counterclockwise.
     const [e1, e2] = [toward(Math.max(a, b)), toward(Math.min(a, b))]
-    const outer = s.arc ? angleMark(marks, v, e1, e2, '1', false, false, { arc: ARC + i * ARC_STEP, arcGap: 0, square: 0 }) : 0
-    const text = s.label === 'text' ? (i === 0 ? s.text1 : s.text2).trim() : s.label === 'measure' ? String(measure) : ''
-    const box = s.arc && text ? layoutMath(text, FS, { suffix: s.label === 'measure' ? '°' : '' }) : null
+    const style = angleStyle(s, i)
+    const outer = style.arc ? angleMark(marks, v, e1, e2, '1', false, false, { arc: ARC + i * ARC_STEP, arcGap: 0, square: 0 }) : 0
+    const text = style.label === 'text' ? style.text.trim() : style.label === 'measure' ? String(measure) : ''
+    const box = style.arc && text ? layoutMath(text, FS, { suffix: style.label === 'measure' ? '°' : '' }) : null
     if (box) {
       // Out past the arc, and far enough to fit between the two rays, though
       // never out among the numbers: a very thin angle's label overlaps a ray.
@@ -164,7 +166,7 @@ export function buildProtractor(s: ProtractorSettings) {
       if (toSide <= most) place(`angle:${i + 1}`, box, mul(mid, Math.max(outer + 6 + reach(box, mid), toSide)), mid)
       else thin.push({ i, box, outer })
     }
-    return { from: a, to: b, measure }
+    return { from: a, to: b, measure, e1, e2, mid }
   })
 
   // An angle too thin to fit its label between its rays has it beside them
@@ -226,6 +228,28 @@ export function buildProtractor(s: ProtractorSettings) {
     }
   }
 
+  // What the teacher can click, for PickLayer: each angle's wedge, out past
+  // its arc and label (and around a label beside a thin angle), and a place
+  // for a point on each ray and at the vertex, shown or not.
+  const pickAngles = angles.map((g, i) => {
+    const label = labels.find((l) => l.part === `angle:${i + 1}`)
+    const inside = label && !thin.some((t) => t.i === i)
+    let r = Math.max(ARC + i * ARC_STEP + 26, 90)
+    if (label && inside) r = Math.max(r, Math.hypot(label.cx, label.cy) + reach(label.box, g.mid) + 6)
+    r = Math.min(r, innerEdge - 2)
+    let wedge = sectorPath(v, g.e1, g.e2, r, true, false)
+    if (label && !inside) {
+      const [x0, y0, w, h] = [label.cx - label.box.w / 2 - 4, label.y - label.box.asc - 4, label.box.w + 8, label.box.asc + label.box.desc + 8]
+      wedge += ` M${r1(x0)},${r1(y0)} h${r1(w)} v${r1(h)} h${r1(-w)} Z`
+    }
+    const anchor: Vec = label ? [label.cx, label.cy] : mul(g.mid, Math.min(r, ARC + i * ARC_STEP + 14))
+    return { key: String(i + 1), wedge, anchor, measure: g.measure }
+  })
+  const pickSpots = [
+    { key: 'v', at: v, line: null, name: 'The vertex' },
+    ...directions.map((d, i) => ({ key: `p${i + 1}`, at: at(d, pointR), line: null, name: `A point on the ${RAY_NAMES[i]} ray` })),
+  ]
+
   // The frame holds the protractor, the rays and every label.
   const points: Vec[] = [stripL, stripR, ...rays.map((r) => r.tip), ...heads.flat(), ...openHeads.flat()]
   for (let d = 0; d <= 180; d += 5) points.push(at(d, R))
@@ -237,5 +261,9 @@ export function buildProtractor(s: ProtractorSettings) {
   const maxY = Math.max(...points.map((q) => q[1])) + PAD
   const frame = { x: r1(minX), y: r1(minY), w: r1(maxX - minX), h: r1(maxY - minY) }
 
-  return { frame, body, baseline, centerMark, innerArc, ticks, numbers, rays, heads, openHeads, dots, arcs, labels, angles, pointSpots, second: hasNext(s) }
+  return {
+    frame, body, baseline, centerMark, innerArc, ticks, numbers, rays, heads, openHeads, dots, arcs, labels,
+    angles: angles.map(({ from, to, measure }) => ({ from, to, measure })), pointSpots, second: hasNext(s),
+    pick: { angles: pickAngles, spots: pickSpots as { key: string; at: Vec; line: string | null; name: string }[] },
+  }
 }

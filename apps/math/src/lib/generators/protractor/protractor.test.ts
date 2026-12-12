@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { R, buildProtractor, protractorRows, protractorTicks, type Vec } from './layout'
-import { answerLine, protractorSettings, randomAngle, rayDirections, type ProtractorSettings } from './settings'
+import { angleStyle, answerLine, protractorSettings, randomAngle, rayDirections, styleAngle, type ProtractorSettings } from './settings'
 
 const make = (patch: Partial<ProtractorSettings> = {}) => protractorSettings.tidy({ ...protractorSettings.defaults, ...patch })
 
@@ -211,5 +211,68 @@ describe('labels on thin angles', () => {
   it('keeps the names of points on rays close together apart', () => {
     const { labels } = buildProtractor(make({ angle: 6, next: 2, points: true, p1: 'A', vertex: 'B', p2: 'C', p3: 'D' }))
     expect(clashes(labels)).toEqual([])
+  })
+})
+
+describe('each angle’s arc and label', () => {
+  const angleLabels = (s: ProtractorSettings) => buildProtractor(s).labels.filter((l) => l.part.startsWith('angle:')).map((l) => l.part)
+
+  it('follow the first angle’s in an old link', () => {
+    const s = protractorSettings.fromParams(new URLSearchParams('next=40&label=text'))
+    expect(angleStyle(s, 1)).toEqual({ arc: true, label: 'text', text: 'y' })
+    expect(angleLabels(s)).toEqual(['angle:1', 'angle:2'])
+    expect(answerLine(s)).toBe('x = 65°, on the inner scale · y = 40° · x + y = 105°')
+  })
+
+  it('are set apart when the first angle changes', () => {
+    const s = make({ next: 40, label: 'text' })
+    const changed = make({ ...s, ...styleAngle(s, 0, { label: 'measure' }) })
+    expect(angleStyle(changed, 0).label).toBe('measure')
+    expect(angleStyle(changed, 1)).toEqual({ arc: true, label: 'text', text: 'y' })
+    // With no second angle, nothing else goes in the address.
+    expect(styleAngle(make(), 0, { label: 'measure' })).toEqual({ arc: true, label: 'measure' })
+  })
+
+  it('are each their own', () => {
+    const s = make({ next: 40, ...styleAngle(make({ next: 40 }), 1, { label: 'measure' }) })
+    expect(angleStyle(s, 0).label).toBe('none')
+    expect(angleLabels(s)).toEqual(['angle:2'])
+    const back = protractorSettings.fromParams(new URLSearchParams(protractorSettings.toQuery(s)))
+    expect(back).toEqual(s)
+  })
+
+  it('bring the arc with a label, and take the label with the arc', () => {
+    const s = make({ arc: false })
+    expect(styleAngle(s, 0, { label: 'text' })).toMatchObject({ arc: true, label: 'text' })
+    expect(styleAngle(make({ label: 'measure' }), 0, { arc: false })).toMatchObject({ arc: false, label: 'none' })
+    expect(styleAngle(s, 1, { arc: false })).toEqual({ arc2: 'off', label2: 'none' })
+  })
+})
+
+describe('what can be clicked', () => {
+  const pick = (s: ProtractorSettings) => buildProtractor(s).pick
+
+  it('is each angle, and a place for a point on each ray and at the vertex', () => {
+    expect(pick(make({ next: 40 })).angles.map((a) => [a.key, a.measure])).toEqual([['1', 65], ['2', 40]])
+    expect(pick(make({ next: 40 })).spots.map((p) => p.key)).toEqual(['v', 'p1', 'p2', 'p3'])
+    expect(pick(make({ mode: 'draw' })).angles).toEqual([])
+    expect(pick(make({ mode: 'draw' })).spots.map((p) => p.key)).toEqual(['v', 'p1'])
+  })
+
+  it('takes in a label beside a thin angle, and opens its popup there', () => {
+    const s = make({ angle: 3, next: 5, label: 'measure' })
+    const f = buildProtractor(s)
+    for (const [i, a] of f.pick.angles.entries()) {
+      const label = f.labels.find((l) => l.part === `angle:${i + 1}`)!
+      expect(a.anchor).toEqual([label.cx, label.cy])
+      expect(a.wedge).toContain(' M')
+    }
+    // A label between the rays is inside the wedge already.
+    expect(buildProtractor(make({ label: 'measure' })).pick.angles[0].wedge).not.toContain(' M')
+  })
+
+  it('puts a point’s place where its point is drawn', () => {
+    const f = buildProtractor(make({ points: true }))
+    expect(f.pick.spots.slice(1).map((p) => p.at)).toEqual(f.pointSpots)
   })
 })

@@ -34,10 +34,15 @@ export type Marks = (typeof MARKS)[number]
 export const NUMBERS = ['10', '30', '90'] as const
 export type Numbers = (typeof NUMBERS)[number]
 
-/** What's written in each angle's arc. */
-export const ANGLE_LABELS = ['none', 'text', 'measure'] as const
+/** What's written in each angle: nothing, its measure or typed text. */
+export const ANGLE_LABELS = ['none', 'measure', 'text'] as const
 export type AngleLabel = (typeof ANGLE_LABELS)[number]
-export const ANGLE_LABEL_NAMES: Record<AngleLabel, string> = { none: 'Nothing', text: 'Letter', measure: 'Measure' }
+
+/** The second angle's arc and label: its own, or the same as the first's
+ *  (as every angle had before each could be set apart, so old links keep
+ *  their look). */
+const ARCS2 = ['same', 'on', 'off'] as const
+const LABELS2 = ['same', ...ANGLE_LABELS] as const
 
 export const protractorSettings = defineSettings(
   {
@@ -63,9 +68,13 @@ export const protractorSettings = defineSettings(
     vertex: text('B', 3),
     p2: text('C', 3),
     p3: text('D', 3),
+    /** the first angle's arc and label */
     arc: bool(true),
     label: choice(ANGLE_LABELS, 'none'),
     text1: text('x', 12),
+    /** the second angle's, `same` as the first's until it's set apart */
+    arc2: choice(ARCS2, 'same'),
+    label2: choice(LABELS2, 'same'),
     text2: text('y', 12),
     labelSize: choice(Object.keys(LABEL_SIZES) as LabelSize[], 'medium'),
     ...figureTextFields(),
@@ -83,6 +92,42 @@ export type ProtractorSettings = typeof protractorSettings.defaults
 
 /** Whether a second angle is drawn beside the first. */
 export const hasNext = (s: ProtractorSettings) => s.mode === 'measure' && s.next > 0
+
+/** How an angle (0 the first, 1 the second) is drawn: whether it has an
+ *  arc, what's written in it, and the text when that's typed. A label is
+ *  written in the arc, so it's only drawn with one. */
+export function angleStyle(s: ProtractorSettings, i: number): { arc: boolean; label: AngleLabel; text: string } {
+  if (i === 0) return { arc: s.arc, label: s.label, text: s.text1 }
+  return {
+    arc: s.arc2 === 'same' ? s.arc : s.arc2 === 'on',
+    label: s.label2 === 'same' ? s.label : s.label2,
+    text: s.text2,
+  }
+}
+
+/** The settings that give an angle this arc, label or text. A label brings
+ *  its arc, and taking the arc away takes the label with it. Setting the
+ *  first angle sets a second one apart first, so it keeps its look. */
+export function styleAngle(s: ProtractorSettings, i: number, change: Partial<ReturnType<typeof angleStyle>>): Partial<ProtractorSettings> {
+  const patch = { ...change }
+  if (patch.label && patch.label !== 'none') patch.arc = true
+  if (patch.arc === false) patch.label = 'none'
+  if (i === 0) {
+    const out: Partial<ProtractorSettings> = {}
+    if (patch.arc !== undefined) out.arc = patch.arc
+    if (patch.label !== undefined) out.label = patch.label
+    if (patch.text !== undefined) out.text1 = patch.text
+    // Without a second angle there's nothing to keep: one added later starts out like the first.
+    if ((patch.arc === undefined && patch.label === undefined) || !hasNext(s)) return out
+    const second = angleStyle(s, 1)
+    return { arc2: second.arc ? 'on' : 'off', label2: second.label, ...out }
+  }
+  const out: Partial<ProtractorSettings> = {}
+  if (patch.arc !== undefined) out.arc2 = patch.arc ? 'on' : 'off'
+  if (patch.label !== undefined) out.label2 = patch.label
+  if (patch.text !== undefined) out.text2 = patch.text
+  return out
+}
 
 /** Each ray's direction, counterclockwise from the right-hand 0: the first
  *  ray, the second (only in measure mode), then the third of a second angle. */
@@ -124,8 +169,9 @@ function letters(s: ProtractorSettings) {
 export function angleNames(s: ProtractorSettings): { names: [string, string, string]; own: boolean } {
   const l = letters(s)
   if (l) return { names: [`∠${l[0]}${l[1]}${l[2]}`, `∠${l[2]}${l[1]}${l[3]}`, `∠${l[0]}${l[1]}${l[3]}`], own: true }
-  const [t1, t2] = [s.text1.trim(), s.text2.trim()]
-  if (s.arc && s.label === 'text' && t1 && (!hasNext(s) || t2)) return { names: [t1, t2, `${t1} + ${t2}`], own: true }
+  const [a, b] = [angleStyle(s, 0), angleStyle(s, 1)]
+  const [t1, t2] = [a.text.trim(), b.text.trim()]
+  if (a.arc && a.label === 'text' && t1 && (!hasNext(s) || (b.arc && b.label === 'text' && t2))) return { names: [t1, t2, `${t1} + ${t2}`], own: true }
   return { names: [hasNext(s) ? 'First angle' : 'Angle', 'Second angle', 'Both together'], own: false }
 }
 

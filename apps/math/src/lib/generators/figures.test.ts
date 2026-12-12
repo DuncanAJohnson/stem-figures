@@ -801,7 +801,8 @@ const PROTRACTOR = [
 describe('protractor', () => {
   test.each(PROTRACTOR)('%s', (q) => {
     const s = protractorSettings.fromParams(params(q))
-    const figure = buildProtractor(s)
+    // What can be clicked is left to the protractor's own tests.
+    const { pick: _, ...figure } = buildProtractor(s)
     // The marks and numbers by count and text, as their places follow from the protractor's own tests.
     const numbers = figure.numbers.map((n) => `${n.row} ${n.text} ${n.rotate}°`)
     expect({ query: protractorSettings.toQuery(s), answer: protractorAnswer(s), figure: { ...figure, ticks: figure.ticks.length, numbers } }).toMatchSnapshot()
