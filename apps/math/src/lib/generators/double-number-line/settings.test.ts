@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  DEFAULT_SETTINGS, answerLines, cleanSettings, cleanShows, readLines, sameFigure, settingsFromParams, settingsToQuery, typedParts, valueText,
+  DEFAULT_SETTINGS, answerLines, cleanSettings, cleanShows, readLines, sameFigure, settingsFromParams, settingsToQuery, typedParts, valueLabel, valueText, withCommas,
 } from './settings.js'
 
 const roundTrip = (raw: Record<string, unknown>) => {
@@ -104,6 +104,24 @@ describe('reading the lines', () => {
     expect(valueText(7, 'money', 'decimal')).toBe('$7')
     expect(valueText(3.5, 'money', 'decimal')).toBe('$3.50')
     expect(valueText(0.1 + 0.2, 'number', 'decimal')).toBe('0.3')
+  })
+
+  test('numbers of 1000 or more get thousands commas, decimals and signs left as they are', () => {
+    expect(valueText(1000, 'money', 'decimal')).toBe('$1,000')
+    expect(valueText(1234.5, 'money', 'decimal')).toBe('$1,234.50')
+    expect(valueText(-2500, 'money', 'decimal')).toBe('−$2,500')
+    expect(valueText(12500, 'percent', 'decimal')).toBe('12,500%')
+    expect(valueText(1000000, 'number', 'decimal')).toBe('1,000,000')
+    expect(valueText(-1234.5678, 'number', 'decimal')).toBe('−1,234.5678')
+    expect(valueText(999, 'number', 'decimal')).toBe('999')
+    expect(valueText(0.00012345, 'number', 'decimal')).toBe('0.00012345')
+    expect(valueLabel(2501 / 2, 'number', 'fraction')).toEqual({ sign: '', num: '2,501', den: '2' })
+    expect(withCommas('1000π')).toBe('1,000π')
+  })
+
+  test('the answer key writes big numbers with commas too; the line labels are left as typed', () => {
+    const s = cleanSettings({ lines: [{ label: 'cost 1000', start: '0', step: '1000', format: 'money', shows: 'nnb' }, { label: 'tickets', step: '1' }], intervals: 2 })
+    expect(answerLines(s)).toEqual(['cost 1000: $2,000, lined up with 2 on tickets'])
   })
 
   test('a line that can’t be read says why, and counts 0, 1, 2…', () => {

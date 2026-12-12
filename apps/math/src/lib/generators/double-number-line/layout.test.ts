@@ -83,6 +83,28 @@ describe('laying out a double number line', () => {
     expect(xs[20] - xs[0]).toBeGreaterThan(LINE)
   })
 
+  test('long numbers on 20 parts are staggered on two rows instead of shrinking the figure', () => {
+    const g = layout({ lines: [{ start: '0', step: '1250', format: 'money' }, { start: '0', step: '1' }], intervals: 20 })
+    const xs = g.ticks.slice(0, 21).map((t) => t.x)
+    // the lines stay about their usual length, so the numbers keep their size on the page
+    expect(xs[20] - xs[0]).toBeLessThan(LINE * 1.5)
+    const top = g.cells.filter((c) => c.line === 0)
+    // every other number sits a row further out, and neighbours in a row don't touch
+    for (let k = 1; k <= 20; k++) expect(top[k].bottom).not.toBe(top[k - 1].bottom)
+    expect(top[1].bottom).toBeLessThan(top[0].top)
+    const width = (k: number) => g.numbers.find((n) => n.x === xs[k] && n.text?.startsWith('$'))!.text!.length * g.fs * 0.6
+    for (let k = 2; k <= 20; k++) expect(xs[k] - xs[k - 2]).toBeGreaterThan((width(k) + width(k - 2)) / 2)
+    // the short numbers on the other line still sit on one row
+    const bottom = g.cells.filter((c) => c.line === 1)
+    expect(new Set(bottom.map((c) => c.top)).size).toBe(1)
+    expect(Math.min(...bottom.map((c) => c.top))).toBeGreaterThan(g.axes[1].y)
+  })
+
+  test('numbers that only just don’t fit stretch the lines a little instead of staggering', () => {
+    const g = layout({ lines: [{ start: '0', step: '10' }, {}], intervals: 20 })
+    expect(new Set(g.cells.filter((c) => c.line === 0).map((c) => c.top)).size).toBe(1)
+  })
+
   test('a dashed mark runs between the lines at its tick; a ring goes round the whole column', () => {
     const dashed = layout({ marked: [2] })
     const [mark] = dashed.marks
