@@ -16,6 +16,7 @@ import type { Settings as NetSettings } from '$lib/generators/net/settings'
 import type { Settings as NormalCurveSettings } from '$lib/generators/normal-curve/settings'
 import type { Settings as NumberLineSettings } from '$lib/generators/number-line/settings'
 import type { Settings as PieChartSettings } from '$lib/generators/pie-chart/settings'
+import type { ProtractorSettings } from '$lib/generators/protractor/settings'
 import type { Settings as PolygonSettings } from '$lib/generators/regular-polygon/settings'
 import type { Settings as ScatterPlotSettings } from '$lib/generators/scatter-plot/settings'
 import type { Settings as SegmentAdditionSettings } from '$lib/generators/segment-addition/settings'
@@ -59,6 +60,7 @@ export interface SettingsById {
   'mapping-diagram': MappingSettings
   'table-of-values': TableOfValuesSettings
   'length-reading': LengthSettings
+  'protractor': ProtractorSettings
   'circle': CircleSettings
 }
 

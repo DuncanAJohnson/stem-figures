@@ -386,6 +386,24 @@ _Avoid_: Heading, bearing, rotation
 The angle over 180° that wraps around the outside, such as the 300° beside a 60° angle. It's an angle like any other, so it can be labeled, marked and shaded.
 _Avoid_: Exterior angle (a shape's is different), outside angle
 
+### Protractors
+
+**Protractor** (the figure):
+An angle with a 180° protractor laid over it, its center on the vertex and its baseline along the right-hand 0, for students to read the angle, or, in draw mode, just the first ray with the protractor already on it, for them to draw the angle. Its generator is the Protractor Generator, Length Reading's partner for angles. It has no full-circle protractor, reflex angles or bearings.
+_Avoid_: Angle reading, angle measurer, protractor diagram
+
+**Scale** (on a protractor):
+A row of numbers from 0 to 180 around the protractor. With two scales, the **inner scale** counts from 0 on the right and the **outer scale** from 0 on the left, so a ray's two readings add up to 180°; with one, its single row counts from the 0 the first ray is on.
+_Avoid_: Row, ring, inner and outer numbers
+
+**Reading** (on a protractor):
+The number on a scale where a ray crosses it. An angle is the difference of its two rays' readings on one scale, which is one reading when the first ray is on 0.
+_Avoid_: Value, measurement
+
+**First ray**:
+The ray the angle is measured from, lying on the right-hand 0, the left-hand 0 or any reading; the angle opens from it away from its 0 (counterclockwise from any reading). A second angle beside the first shares its second ray and opens on the same way.
+_Avoid_: Base ray, initial side (fine in teaching)
+
 ### Segment addition
 
 **Segment Addition**:

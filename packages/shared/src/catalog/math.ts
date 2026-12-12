@@ -539,4 +539,19 @@ export const MATH: CatalogEntry[] = [
       'object', 'estimated', 'digit', 'units', 'printable',
     ],
   },
+  {
+    id: 'protractor',
+    site: 'math',
+    name: 'Protractor Generator',
+    path: '/protractor',
+    blurb: 'An angle with a protractor over it, to measure or to draw.',
+    description:
+      'Make a printable protractor figure for your class. Type an angle and students read it off a 180° protractor, from the right-hand 0, the left-hand 0 or neither, or draw it from a ray with the protractor already in place, then copy it into a worksheet or test.',
+    keywords: [
+      'protractor', 'protractors', 'angle', 'angles', 'measure', 'measuring', 'measuring angles', 'measure angles', 'reading a protractor',
+      'read a protractor', 'degrees', 'inner scale', 'outer scale', 'draw an angle', 'drawing angles', 'construct', 'acute', 'obtuse',
+      'right angle', 'adjacent angles', 'angle addition', 'vertex', 'ray', 'rays', 'angle abc', 'estimate', 'nearest degree', '4th grade',
+      'geometry', 'measurement', 'printable',
+    ],
+  },
 ]

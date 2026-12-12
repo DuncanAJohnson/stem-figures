@@ -117,6 +117,11 @@ and `docs/adr/` for decisions.
   own label can be a blank line or a letter), with a key and color or
   black-and-white fills. A value left empty leaves its share as one empty
   sector; a table with no values draws a blank circle.
+- `/protractor` **Protractor Generator**: an angle in whole degrees with a 180°
+  protractor over it (two scales or one, marked every 1°, 5° or 10°), its first
+  ray on the right-hand 0, the left-hand 0 or any reading, a second angle
+  beside it, a turn, rays to or past the edge, lettered points, arcs with a
+  letter or the measure, and an answer key; or, to draw, just the first ray.
 - `/<generator>/examples/<slug>` **Example figures** (see below), and
   `/reuse`, how teachers may reuse them.
 - `/about`, `/privacy`, `/sitemap.xml`, `/robots.txt`
