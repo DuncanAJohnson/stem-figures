@@ -35,6 +35,9 @@ import { buildDiagram } from './mapping-diagram/layout.js'
 import * as mapping from './mapping-diagram/settings.js'
 import { buildTable } from './two-way-table/layout.js'
 import * as twoWay from './two-way-table/settings.js'
+import { buildUnitCircle } from './unit-circle/layout.js'
+import { readAngle } from './unit-circle/read.js'
+import * as unitCircle from './unit-circle/settings.js'
 import { buildTable as buildValues } from './table-of-values/layout.js'
 import * as values from './table-of-values/settings.js'
 import { buildPieChart } from './pie-chart/layout.js'
@@ -57,6 +60,8 @@ import * as parallel from './parallel-lines/settings.js'
 import { buildPolygon } from './regular-polygon/layout.js'
 import * as polygon from './regular-polygon/settings.js'
 import { family as trapezoid } from './trapezoid/family.js'
+import { buildSimilar } from './similar-figures/layout.js'
+import * as similar from './similar-figures/settings.js'
 import { buildTriangle } from './triangle/layout.js'
 import { buildCenters } from './triangle-centers/layout.js'
 import * as centers from './triangle-centers/settings.js'
@@ -254,6 +259,40 @@ const ANGLES = [
   lines(['r', 'r1|dir=0'], ['r', 'r2|dir=180'], ['a', 'r1+~r2+|label=measure']),
   lines(['r', 'r1|dir=0|twoSided=1'], ['r', 'r2|dir=180']),
 ]
+
+const UNIT_CIRCLE = [
+  '',
+  'family=fifteen&tan=show&labelSize=large',
+  'family=fourths&quadrant=2&radians=hide&spokes=0&triangles=1',
+  'degrees=blank&radians=blank&coords=blank&switch=d0|r0|c0|d90',
+  'quadrant=4&family=sixths&coords=hide&axisLabels=0',
+  'view=angle&refLabel=measure&triangle=shaded&otherAngle=1',
+  'view=angle&from=point&angleLabel=text&pointLabel=both&triangle=outline&ticks=1&sides=letters',
+  'view=angle&theta=13pi%2F6&circle=0&sideNames=1&pointLabel=none',
+  'view=angle&theta=-120&quadrantNames=1&refLabel=text&pointLabel=blank&radius=2',
+  'view=angle&theta=90&refLabel=measure&triangle=shaded',
+  'view=angle&theta=abc',
+]
+
+/** A unit circle drawing with numbers to a tenth and each label as its text, so its snapshot stays readable. */
+function briefCircle(q: string) {
+  const s = unitCircle.settingsFromParams(params(q))
+  const d = buildUnitCircle(s)
+  const round = (v: unknown): unknown => (typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.map(round) : v)
+  const text = (items: { kind: string; text?: string }[]) => items.map((i) => (i.kind === 'text' ? i.text : i.kind === 'line' ? '_' : '√')).join('')
+  return {
+    query: unitCircle.settingsToQuery(s),
+    problems: s.view === 'angle' ? readAngle(s).problems : {},
+    frame: d.frame,
+    circle: d.circle,
+    lines: { axes: round(d.axes), spokes: round(d.spokes), strong: round(d.strong), dashed: round(d.dashed), ticks: d.ticks.length },
+    marks: { arcs: d.arcs, squares: round(d.squares), shades: d.shades, turn: d.turn && round(d.turn.points.at(-1)) },
+    dots: round(d.dots),
+    labels: d.labels.map((l) => [l.part, text(l.box.items), round(l.cx), round(l.cy)]),
+    picks: d.picks.map((p) => p.key),
+    alt: d.alt,
+  }
+}
 
 const data = (...rows: string[]) => rows.map((r) => `data=${encodeURIComponent(r)}`).join('&')
 
@@ -697,6 +736,31 @@ describe('triangle centers', () => {
   })
 })
 
+const SIMILAR = [
+  '',
+  'copyFlip=1&copyTurn=30&swap=1&labelSize=large',
+  'shape=trapezoid&k=3&toScale=0',
+  'shape=rectangle&k=1&PQTicks=1&ABTicks=1',
+  'layout=nested',
+  'layout=nested&k=2%2F5&ADLabel=measure&ABLabel=measure&BDLabel=measure&CALabel=text&CAText=2x%2B3&moved=AB%3A4%2C-6',
+  'layout=bowtie&rotate=90&aBLabel=text&aBText=y',
+  'layout=altitude&toScale=0&AD=1&BD=20&aALabel=measure',
+  'layout=shadow&flip=1&rayStyle=solid',
+  'layout=shadow&shared=1&SRLabel=measure&SPLabel=measure&aRLabel=measure',
+  'layout=mirror&unit=m&round=2',
+  'layout=nested&k=1',
+  'AB=1&BC=1&CA=5',
+]
+
+describe('similar figures', () => {
+  test.each(SIMILAR)('%s', (q) => {
+    const s = similar.settingsFromParams(params(q))
+    const read = similar.readSimilar(s)
+    const figure = read.base && read.k ? buildSimilar(s, read.base, read.k) : null
+    expect({ query: similar.settingsToQuery(s), read, figure }).toMatchSnapshot()
+  })
+})
+
 describe('regular polygon', () => {
   test.each(POLYGON)('%s', (q) => {
     const s = polygon.settingsFromParams(params(q))
@@ -741,6 +805,12 @@ describe('protractor', () => {
     // The marks and numbers by count and text, as their places follow from the protractor's own tests.
     const numbers = figure.numbers.map((n) => `${n.row} ${n.text} ${n.rotate}°`)
     expect({ query: protractorSettings.toQuery(s), answer: protractorAnswer(s), figure: { ...figure, ticks: figure.ticks.length, numbers } }).toMatchSnapshot()
+  })
+})
+
+describe('unit circle', () => {
+  test.each(UNIT_CIRCLE)('%s', (q) => {
+    expect(briefCircle(q)).toMatchSnapshot()
   })
 })
 

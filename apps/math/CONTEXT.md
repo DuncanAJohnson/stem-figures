@@ -388,6 +388,32 @@ _Avoid_: Type, shape (alone), category
 A quadrilateral with exactly one pair of parallel sides, its **bases**; the other two are its **legs**. A right trapezoid has a leg at right angles to both bases.
 _Avoid_: Trapezium (what UK teachers call it; fine as a search word)
 
+### Similar figures
+
+**Similar figures**:
+Two figures of the same shape at different sizes, drawn together from the first figure's measures and a scale factor in the Similar Figures Generator. A scale factor of 1 makes them congruent.
+_Avoid_: Scaled shapes, matching figures
+
+**Scale factor**:
+How many times the size of the first figure the copy is, typed as a number or fraction: 2 doubles it, 1/2 halves it. It always runs from the first figure to the copy.
+_Avoid_: Ratio, multiplier, dilation factor (fine as a search word)
+
+**Copy**:
+The second of two similar figures, worked out from the first and the scale factor. Each of its parts matches the first figure's part in the same place (A with D), and the settings list matching parts side by side.
+_Avoid_: Image (that's a transformation's), second figure, duplicate
+
+**Layout**:
+How a pair of similar figures is arranged: side by side; nested triangles, where a line parallel to one side cuts off the copy at a shared corner; a bowtie, where the copy meets the first triangle at a point between parallel sides; the altitude to the hypotenuse of a right triangle; shadows; or a mirror. Shadows and a mirror are drawn as plain geometry: upright segments on a ground line, with the sun's rays or the path of the light.
+_Avoid_: Arrangement, type, template
+
+**Whole side**:
+A side that other points split into pieces, such as AD with B on it in nested triangles, labeled past a dimension line (a thin line with a bar at each end) so its label can't be mistaken for a piece's.
+_Avoid_: Full length, total
+
+**Not drawn to scale**:
+A figure whose copy is drawn only somewhat bigger or smaller than the first figure (1.25 to 2 times, or 0.5 to 0.8), whatever the scale factor, with a note under it, typed or left off. Its labels still come from the measures, or are typed.
+_Avoid_: Sketch, approximate
+
 ### Regular polygons
 
 **Regular polygon**:

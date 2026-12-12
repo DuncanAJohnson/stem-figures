@@ -174,6 +174,23 @@ export const MATH: CatalogEntry[] = [
     ],
   },
   {
+    id: 'similar-figures',
+    site: 'math',
+    name: 'Similar Figures Generator',
+    path: '/similar-figures',
+    blurb: 'Two similar figures at the scale factor you type, side by side, nested or as a bowtie.',
+    description:
+      'Make printable similar figures for your class. Type a scale factor and draw two triangles or quadrilaterals side by side, nested triangles, a bowtie, a right triangle with its altitude, or a shadow or mirror problem. Label sides with lengths or x, mark matching angles, then copy it into a worksheet or test.',
+    keywords: [
+      'similar figures', 'similar triangles', 'similar polygons', 'similar shapes', 'similarity', 'scale factor', 'scale drawing',
+      'scaled copy', 'scaled copies', 'enlargement', 'dilation', 'congruent', 'congruent triangles', 'corresponding sides',
+      'corresponding angles', 'proportion', 'proportional', 'missing side', 'aa similarity', 'sss similarity', 'sas similarity',
+      'triangle proportionality', 'side splitter', 'parallel line', 'nested triangles', 'bowtie', 'hourglass', 'vertical angles',
+      'altitude to the hypotenuse', 'geometric mean', 'right triangle similarity', 'indirect measurement', 'shadow problem',
+      'mirror problem', 'not drawn to scale', 'geometry', '7th grade', '8th grade', 'printable',
+    ],
+  },
+  {
     id: 'rectangle',
     site: 'math',
     name: 'Rectangle Generator',
@@ -304,6 +321,22 @@ export const MATH: CatalogEntry[] = [
       'arc', 'arcs', 'intercepted arc', 'arc measure', 'arc length', 'central angle', 'inscribed angle', 'inscribed angles',
       'angle in a semicircle', 'angles in the same segment', 'cyclic quadrilateral', 'alternate segment theorem', 'tangent and radius',
       'intersecting chords', 'inscribed polygon', 'inscribed hexagon', 'sector', 'segment', 'geometry', 'diagram', 'labels', 'printable',
+    ],
+  },
+  {
+    id: 'unit-circle',
+    site: 'math',
+    name: 'Unit Circle Generator',
+    path: '/unit-circle',
+    blurb: 'A unit circle chart in degrees, radians and coordinates, a blank one to fill in, or one angle in standard position.',
+    description:
+      'Make a printable unit circle for your class: the full chart with degrees, radians and (cos θ, sin θ), one quadrant, or a fill-in version with any label left blank. Or draw one angle in standard position with its reference angle and triangle, a negative or coterminal angle with its turn arrow, or a point P(x, y) on a circle of radius r, and copy it into a worksheet or test.',
+    keywords: [
+      'unit circle', 'unit circle chart', 'blank unit circle', 'unit circle worksheet', 'fill in unit circle', 'special angles', 'radians',
+      'degrees', 'radian measure', 'exact values', 'cos', 'sin', 'tan', 'cosine', 'sine', 'tangent', 'trig', 'trigonometry',
+      'standard position', 'initial side', 'terminal side', 'reference angle', 'reference triangle', 'coterminal angles',
+      'negative angles', '30-60-90 triangle', '45-45-90 triangle', 'special right triangles', 'quadrants', 'circle of radius r',
+      'precalculus', 'AP Precalculus', 'algebra 2', 'printable',
     ],
   },
   {

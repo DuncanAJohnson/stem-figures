@@ -105,6 +105,8 @@ export type ShapeSpec = {
   rotate: number
   moved: string
   labelSize: LabelSize
+  /** Figure units per unit of length, for a shape drawn to a set scale (beside another, say) instead of fitted to the usual box. */
+  scale?: number
 }
 
 /** A label placed on the figure. `part` is what it labels (see the ids above). */
@@ -136,7 +138,7 @@ export function layoutShape(spec: ShapeSpec) {
   const extra = (spec.fit ?? []).map(turned)
   const xs = [...ids.map((v) => pts[v][0]), ...extra.map((p) => p[0])]
   const ys = [...ids.map((v) => pts[v][1]), ...extra.map((p) => p[1])]
-  const scale = Math.min(FIT_W / (Math.max(...xs) - Math.min(...xs) || 1), FIT_H / (Math.max(...ys) - Math.min(...ys) || 1))
+  const scale = spec.scale ?? Math.min(FIT_W / (Math.max(...xs) - Math.min(...xs) || 1), FIT_H / (Math.max(...ys) - Math.min(...ys) || 1))
   const [x0, y0] = [Math.min(...xs), Math.min(...ys)]
   const fitted = ([x, y]: Vec): Vec => [(x - x0) * scale, (y - y0) * scale]
   for (const v of ids) pts[v] = fitted(pts[v])

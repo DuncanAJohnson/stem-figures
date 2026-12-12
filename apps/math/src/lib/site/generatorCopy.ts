@@ -300,6 +300,46 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Middle school', 'High school', 'Geometry'],
   },
 
+  'similar-figures': {
+    heading: 'Similar figures at the scale factor you type',
+    intro: [
+      'The Similar Figures Generator draws two similar figures from one set of measures and a scale factor. Give the first figure as you would in the Triangle Generator, or as a rectangle, parallelogram, rhombus, trapezoid or kite, type a scale factor like 3/2, and the copy is drawn 3/2 times its size, with every side worked out. A scale factor of 1 gives two congruent figures.',
+      'Six layouts cover the similar figures students meet from 7th grade through geometry: two figures side by side, the copy reflected or turned; nested triangles cut by a line parallel to one side; a bowtie, where two triangles meet between parallel sides; a right triangle split by the altitude to its hypotenuse; and shadow and mirror problems drawn as plain lines on the ground. Both figures keep the same line weight and label size, however different their sizes.',
+    ],
+    settings: [
+      'The layout: side by side, nested triangles, a bowtie, the altitude to the hypotenuse, shadows (apart, or ending at the same point) or a mirror',
+      'The first figure: a triangle from any three sides and angles, or a quadrilateral from its kind’s measures; the two parts of the hypotenuse; or an object’s height and its shadow or distance to the mirror',
+      'A scale factor typed as a whole number, decimal or fraction, with 1 for congruent figures',
+      'A label on every side, angle and piece of a side: its measure, math like x or 2x + 3, or nothing; in nested triangles a whole side is labeled past a dimension line, apart from its pieces',
+      'Congruence ticks, angle arcs, parallel arrows, right-angle squares and point names, set beside the matching part of the other figure',
+      'Drawn to scale, or not, with a note such as Not drawn to scale; the copy reflected, turned or on the left; a unit, rounding, and labels dragged where you want them',
+    ],
+    faqs: [
+      {
+        q: 'Which way does the scale factor go?',
+        a: 'From the first figure to the copy. A scale factor of 2 draws the copy twice as big, and 1/2 draws it half the size. In nested triangles and a bowtie the copy shares a corner with the first triangle, so a scale factor bigger than 1 puts it outside.',
+      },
+      {
+        q: 'How do I label a side x for students to find?',
+        a: 'In the Labels list, open the label button beside that side, pick Text and type x, or any math like 2x + 3. Every other side shows its measure if you pick Measure, worked out from the first figure and the scale factor.',
+      },
+      {
+        q: 'What does not drawn to scale change?',
+        a: 'The copy is still drawn bigger or smaller, so the picture never contradicts the labels, but only by between 1.25 and 2 times (or 0.5 to 0.8 times), so a scale factor of 10 doesn’t leave one figure tiny. A note under the figure says it isn’t to scale; change its words or clear it.',
+      },
+      {
+        q: 'Can I label a piece of a side or the whole side in nested triangles?',
+        a: 'Both. Each piece has its own label, written just outside it, and the whole side has one too, written past a thin dimension line with a bar at each end, so students can tell AD from DB.',
+      },
+      {
+        q: 'Why are the text and lines the same size on both figures?',
+        a: 'Both figures are drawn in one picture at one scale, so their lines and labels match whatever the scale factor. Resizing a picture of one figure in a document shrinks its text too; here the label size is one setting for the whole figure.',
+      },
+    ],
+    imageAlt: 'Two similar triangles side by side, ABC with sides 6, 4 and 5 and a reflected copy DEF at scale factor 3/2 with sides 9, 6 and x, made with the Similar Figures Generator',
+    educationalLevel: ['Middle school', 'High school', 'Geometry'],
+  },
+
   'congruent-triangles': {
     heading: 'Congruent triangle pairs for proofs, marked for students',
     intro: [
@@ -1499,6 +1539,47 @@ export const COPY: Record<string, GeneratorCopy> = {
     ],
     imageAlt: 'A printable circle with center O, a central angle of 120° and an inscribed angle x on the same arc, made with the Circle Generator',
     educationalLevel: ['High school', 'Geometry'],
+  },
+  'unit-circle': {
+    heading: 'Unit circle charts, blank unit circles and angles in standard position',
+    intro: [
+      'The Unit Circle Generator draws the unit circle with a point at each special angle, labeled with its degrees, its radians and its coordinates (cos θ, sin θ), plus tan θ if you want it. Show the multiples of π/6, of π/4, both, or every 15°, all the way round or one quadrant at a time. Degrees and radians go inside the circle and coordinates outside, and the circle grows when the labels need more room, so a full chart stays readable.',
+      'For a quiz, make any kind of label blank, then click single labels on the figure to give some back, such as the four on the axes. Or switch to one angle and draw it in standard position: type it in degrees or in radians with π, negative to turn clockwise or past 360° for a spiral that makes the extra turns, and add its reference angle, its reference triangle with the side lengths, or the point where it meets a circle of any radius. You can also start from a point like (−3, 4) and the circle is drawn through it.',
+    ],
+    settings: [
+      'The full unit circle or one angle in standard position',
+      'Which special angles: multiples of π/6, multiples of π/4, both, or every 15°, in all four quadrants or one',
+      'Degrees, radians, coordinates and tan θ, each shown, blank or hidden, and any single label switched by clicking it',
+      'Spokes out to each point, and the reference triangles down to the x-axis',
+      'One angle typed in degrees or radians, or drawn through a point (x, y), on a circle of radius 1 or any radius, or on axes with no circle',
+      'The angle, its reference angle and the point labeled with a measure, a letter like θ, a blank or nothing',
+      'The reference triangle as an outline or shaded, its sides labeled with lengths, x, y and r, or blanks, and its other angle',
+      'Axis names, a tick at every whole number, quadrant numbers I to IV, the words initial side and terminal side, and small, medium or large labels',
+    ],
+    faqs: [
+      {
+        q: 'How do I make a blank unit circle for students to fill in?',
+        a: 'Set Degrees, Radians and Coordinates to Blank under Labels. Each label becomes a blank line, and each pair of coordinates becomes ( ___ , ___ ). To give students a few to start from, click those labels on the figure, like the ones at 0°, 90°, 180° and 270°, and they’re written in again.',
+      },
+      {
+        q: 'Can I show only the π/4 angles, or only one quadrant?',
+        a: 'Yes. Under Angles pick π/6, π/4, both, or every 15°, and under Quadrants pick one quadrant. A single quadrant with Reference triangles turned on shows how the 30-60-90 and 45-45-90 triangles give the coordinates.',
+      },
+      {
+        q: 'How do I draw a negative angle or an angle bigger than 360°?',
+        a: 'Choose One angle and type it, like −120 or 405, or 13π/6 in radians. A negative angle’s arrow turns clockwise, and an angle past a full turn gets a spiral arrow that makes every turn, so students can see it’s coterminal with the angle under 360°.',
+      },
+      {
+        q: 'Can the circle have a radius other than 1?',
+        a: 'Yes. Type any radius, and the point on the terminal side is labeled with its coordinates, worked out exactly where they can be, like (5√3/2, 5/2). Or choose A point and type its x and y, like −3 and 4: the circle goes through it, with a radius of 5.',
+      },
+      {
+        q: 'How is tan θ written where it’s undefined?',
+        a: 'At 90° and 270° tan θ is written as undefined. Everywhere else it’s an exact value with the root in the numerator, like √3/3 rather than 1/√3.',
+      },
+    ],
+    imageAlt: 'A printable unit circle chart with every special angle in degrees and radians and its coordinates, made with the Unit Circle Generator',
+    educationalLevel: ['High school', 'Algebra 2', 'Precalculus', 'Trigonometry'],
   },
   'length-reading': {
     heading: 'Ruler figures for measuring length',

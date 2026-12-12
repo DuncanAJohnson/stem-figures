@@ -463,6 +463,57 @@ export const EXAMPLES: Example[] = [
     },
   ]),
 
+  ...examplesOf('similar-figures', [
+    {
+      slug: 'similar-triangles-scale-factor-3-2-find-x',
+      title: 'Similar triangles at scale factor 3/2: find x',
+      alt: 'Triangle ABC with sides 6, 4 and 5 beside a reflected copy DEF with sides 9, 6 and x, matching angles marked with one and two arcs',
+      caption:
+        'Two similar triangles drawn to scale, ABC with sides AB = 6, BC = 4 and CA = 5, and a copy DEF one and a half times its size, reflected so it faces the other way. The copy’s sides DE and EF are labeled 9 and 6, and FD is labeled x. Angles A and D have one arc and angles B and E two, so students can match the corresponding parts.',
+      settings: { copyFlip: true },
+    },
+    {
+      slug: 'nested-triangles-parallel-line-find-x',
+      title: 'Nested triangles with a line parallel to one side',
+      alt: 'Triangle ADE with B on AD and C on AE, BC parallel to DE with arrows, AB labeled 6, BD labeled 3, BC labeled 7 and DE labeled x',
+      caption:
+        'A triangle ADE cut by segment BC, parallel to DE, with a parallel arrow on each. Side AD is split at B into AB = 6 and BD = 3, BC is 7 and DE is labeled x. Students use the triangle proportionality theorem, or similar triangles ABC and ADE, to find x, and have to take care that DE goes with the whole side AD, not with BD.',
+      settings: { layout: 'nested' },
+    },
+    {
+      slug: 'bowtie-similar-triangles-vertical-angles',
+      title: 'Bowtie triangles between parallel sides',
+      alt: 'Two triangles meeting at A, BC at the bottom labeled 4 and DE at the top labeled x, both with parallel arrows, AB labeled 6 and AD labeled 9, vertical angles at A marked with arcs',
+      caption:
+        'An hourglass of two triangles that meet at point A, with BC at the bottom and DE at the top marked parallel. AB is 6 and AD, on the same line through A, is 9; BC is 4 and DE is labeled x. The vertical angles at A each have one arc, so students can argue AA similarity before solving for x.',
+      settings: { layout: 'bowtie' },
+    },
+    {
+      slug: 'altitude-to-the-hypotenuse-geometric-mean',
+      title: 'Altitude to the hypotenuse: the geometric mean',
+      alt: 'Right triangle ABC with the right angle at C and altitude CD to the hypotenuse AB, AD labeled 4, DB labeled 9 and CD labeled x, with right-angle squares at C and D',
+      caption:
+        'A right triangle ABC with its hypotenuse AB along the bottom and the altitude from C meeting it at D, with right-angle squares at C and at D. The hypotenuse is split into AD = 4 and DB = 9, and the altitude CD is labeled x. The three triangles are similar, so x is the geometric mean of 4 and 9.',
+      settings: { layout: 'altitude' },
+    },
+    {
+      slug: 'shadow-problem-indirect-measurement',
+      title: 'Shadow problem: how tall is the second object?',
+      alt: 'Two upright segments on a ground line, the first 6 ft tall with a 4 ft shadow and the second labeled x with a 20 ft shadow, dashed parallel sun rays and equal angle arcs at the shadow tips',
+      caption:
+        'Indirect measurement drawn as plain geometry: a ground line with two upright segments, each with a right-angle square at its foot. The first is 6 ft tall and casts a 4 ft shadow; the second casts a 20 ft shadow and its height is labeled x. Dashed sun rays from each top to the end of its shadow are parallel, and the equal angles they make with the ground are marked with arcs.',
+      settings: { layout: 'shadow' },
+    },
+    {
+      slug: 'similar-rectangles-not-drawn-to-scale-expression',
+      title: 'Similar rectangles not drawn to scale, with 2x + 3',
+      alt: 'Rectangle ABCD 10 by 6 beside a larger rectangle EFGH with EF labeled 30 and FG labeled 2x + 3, and the note Not drawn to scale',
+      caption:
+        'Two similar rectangles side by side: ABCD with AB = 10 and BC = 6, and a copy EFGH three times its size with EF = 30 and FG labeled 2x + 3. The copy is drawn only twice as big, with Not drawn to scale written under the figure. Students set up a proportion and solve for x.',
+      settings: { shape: 'rectangle', k: '3', toScale: false, QRText: '2x+3' },
+    },
+  ]),
+
   ...examplesOf('rectangle', [
     {
       slug: 'rectangle-12-cm-by-5-cm-area-and-perimeter',
@@ -2743,6 +2794,62 @@ export const EXAMPLES: Example[] = [
         ],
         angles: {},
       },
+    },
+  ]),
+
+  ...examplesOf('unit-circle', [
+    {
+      slug: 'unit-circle-chart-with-degrees-radians-and-coordinates',
+      title: 'Unit circle chart with degrees, radians and coordinates',
+      alt: 'A unit circle with points at the 16 special angles, each labeled inside the circle with its degrees and radians and outside it with its coordinates (cos θ, sin θ)',
+      caption:
+        'The full unit circle, with a point and a spoke at every multiple of 30° and 45°. Each angle is written in degrees and radians just inside the circle, like 150° and 5π/6, and its coordinates are written just outside it, like (−√3/2, 1/2). Use it as a reference sheet for exact trig values.',
+      settings: {},
+    },
+    {
+      slug: 'blank-unit-circle-to-fill-in',
+      title: 'Blank unit circle to fill in',
+      alt: 'A unit circle with blank lines for the degrees, radians and coordinates of 12 special angles, with only the four angles on the axes filled in: 0°, 90°, 180° and 270°',
+      caption:
+        'A fill-in unit circle with a point at each of the 16 special angles. The four angles on the axes are given, with their degrees, radians and coordinates; at the other 12 points, the degrees and radians are blank lines inside the circle and the coordinates are ( ___ , ___ ) outside it. Students fill in the rest.',
+      settings: {
+        degrees: 'blank',
+        radians: 'blank',
+        coords: 'blank',
+        switched: ['d0', 'r0', 'c0', 'd90', 'r90', 'c90', 'd180', 'r180', 'c180', 'd270', 'r270', 'c270'],
+      },
+    },
+    {
+      slug: 'first-quadrant-of-the-unit-circle-with-special-right-triangles',
+      title: 'First quadrant of the unit circle with special right triangles',
+      alt: 'The first quadrant of the unit circle with points at 0°, 30°, 45°, 60° and 90°, each with its degrees, radians and coordinates, and a dashed leg from each of 30°, 45° and 60° down to the x-axis with a right angle',
+      caption:
+        'A quarter of the unit circle, from 0° to 90°, with points at 30°, 45° and 60° labeled with their degrees, radians and coordinates. A dashed leg drops from each point to the x-axis, making the 30-60-90 and 45-45-90 triangles with a hypotenuse of 1 that the coordinates come from.',
+      settings: { quadrant: '1', triangles: true },
+    },
+    {
+      slug: '150-degrees-in-standard-position-with-reference-angle-and-triangle',
+      title: '150° in standard position with its reference angle and triangle',
+      alt: 'An angle of 150° in standard position on a unit circle, with a turn arrow from the positive x-axis, its 30° reference angle, a shaded reference triangle with sides √3/2, 1/2 and 1, and the point (−√3/2, 1/2)',
+      caption:
+        'An angle of 150° drawn in standard position on the unit circle, with an arrow turning counterclockwise from the positive x-axis to the terminal side in quadrant II. The reference angle of 30° is marked against the negative x-axis, and the shaded reference triangle has legs √3/2 and 1/2 and hypotenuse 1. The point where the terminal side meets the circle is labeled (−√3/2, 1/2).',
+      settings: { view: 'angle', theta: '150', refLabel: 'measure', triangle: 'shaded' },
+    },
+    {
+      slug: 'point-p-minus-3-4-on-a-circle-of-radius-5',
+      title: 'Point P(−3, 4) on a circle of radius 5',
+      alt: 'A circle of radius 5 centered at the origin with ticks at every whole number, the point P(−3, 4) on it, the angle θ from the positive x-axis, and a reference triangle with sides 3, 4 and 5',
+      caption:
+        'A circle of radius 5 on axes with a tick at every whole number, and the point P(−3, 4) where the terminal side of the angle θ meets it. The reference triangle drops from P to the x-axis, with legs 3 and 4 and hypotenuse 5. Students find all six trig values of θ from the point.',
+      settings: { view: 'angle', from: 'point', x: '-3', y: '4', angleLabel: 'text', pointLabel: 'both', triangle: 'outline', ticks: true },
+    },
+    {
+      slug: 'coterminal-angle-405-degrees-with-a-spiral-arrow',
+      title: 'Coterminal angle of 405° with a spiral arrow',
+      alt: 'An angle of 405° on axes with no circle, its spiral arrow making one full turn and 45° more, with the initial side and terminal side named',
+      caption:
+        'An angle of 405° in standard position on axes, with a spiral arrow that makes one full counterclockwise turn and then 45° more, ending at the terminal side in quadrant I. The initial side and terminal side are named. Use it to show that 405° is coterminal with 45°.',
+      settings: { view: 'angle', theta: '405', circle: false, pointLabel: 'none', sideNames: true },
     },
   ]),
 ]

@@ -23,6 +23,7 @@ import type { Settings as PolarGraphSettings } from '$lib/generators/polar-graph
 import type { Settings as PolygonSettings } from '$lib/generators/regular-polygon/settings'
 import type { Settings as ScatterPlotSettings } from '$lib/generators/scatter-plot/settings'
 import type { Settings as SegmentAdditionSettings } from '$lib/generators/segment-addition/settings'
+import type { Settings as SimilarFiguresSettings } from '$lib/generators/similar-figures/settings'
 import type { Settings as StemAndLeafSettings } from '$lib/generators/stem-and-leaf/settings'
 import type { Settings as TableOfValuesSettings } from '$lib/generators/table-of-values/settings'
 import type { Settings as TapeDiagramSettings } from '$lib/generators/tape-diagram/settings'
@@ -48,6 +49,7 @@ export interface SettingsById {
   'trapezoid': QuadrilateralSettings
   'kite': QuadrilateralSettings
   'regular-polygon': PolygonSettings
+  'similar-figures': SimilarFiguresSettings
   'prism': ShapeSettings
   'unit-cubes': UnitCubesSettings
   'cylinder': ShapeSettings
