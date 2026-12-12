@@ -6,7 +6,7 @@
   // Settings are mirrored into the page address, like the Triangle
   // Generator's, and when the measures stop making a triangle the last one
   // that did stays on screen.
-  import { RotateCw, Tag } from '@lucide/svelte'
+  import { PenLine, RotateCw, Tag } from '@lucide/svelte'
   import { tick } from 'svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
@@ -22,15 +22,15 @@
   import MathInput from '$lib/shared/MathInput.svelte'
   import FigureLabels from '$lib/shapes/FigureLabels.svelte'
   import LineStylePicker from '$lib/shapes/LineStylePicker.svelte'
-  import { INK, ROUND_NAMES, UNITS, pretty, roundTo, type LabelMode } from '$lib/shapes/parts.js'
+  import { INK, LINE_STYLES, ROUND_NAMES, UNITS, pretty, roundTo, type LabelMode } from '$lib/shapes/parts.js'
   import ShapeFigure from '$lib/shapes/ShapeFigure.svelte'
   import type { TriangleRead } from '../triangle/settings.js'
   import { OPPOSITE, type Part, type Side, type Solved, type Vertex } from '../triangle/solve.js'
   import { buildCenters } from './layout.js'
-  import { partOfLabel, pickableOf, stillThere } from './pick.js'
+  import { partOfLabel, pickableOf, squaresToClick, stillThere } from './pick.js'
   import {
     ANGLES, CENTERS, CENTER_NAME, DEFAULT_SETTINGS, SIDES,
-    centerName, cleanSettings, readMoved, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesInParts, writeMoved,
+    centerName, cleanSettings, readMoved, readTriangle, segmentsOf, settingsFromParams, settingsToQuery, sidesInParts, toggleSquare, writeMoved,
     type Center, type Offset, type RawSettings, type Segment, type Settings,
   } from './settings.js'
 
@@ -63,8 +63,7 @@
     circumcenter: 'The perpendicular bisectors of the sides meet at the circumcenter, the same distance from every corner.',
     incenter: 'The angle bisectors meet at the incenter, the same distance from every side.',
     centroid: 'The medians, from each corner to the middle of the side across, meet at the centroid, two thirds of the way along each.',
-    orthocenter:
-      'The altitudes, from each corner straight to the side across, meet at the orthocenter. In an obtuse triangle that’s outside, so sides and altitudes run on in dashes; in a right triangle it’s the right angle’s corner.',
+    orthocenter: 'The altitudes, from each corner straight to the side across, meet at the orthocenter. In an obtuse triangle it’s outside, reached by dashed lines.',
     midsegment: 'A midsegment joins the middles of two sides. It’s parallel to the third side and half as long.',
   }
   const REACH: Partial<Record<Center, [string, string]>> = {
@@ -177,6 +176,14 @@
     if (patch.text !== undefined) s[`${v}Text`] = patch.text
     if (patch.mark) s[`${v}Arcs`] = patch.mark === 'none' || patch.mark === 'right' ? 0 : Number(patch.mark)
   }
+  // Right-angle squares: one where a line meets a side is clicked on the
+  // figure to hide it or bring it back; a right angle's own is set in its popup.
+  const squares = $derived(clean.marks ? squaresToClick(shown) : [])
+  let litSquare = $state<Side | null>(null)
+  const hasSquare = (id: Side | Vertex) => drawing.rightAngles.some((r) => r.id === id)
+  const squareShown = (id: Side | Vertex) => drawing.rightAngles.some((r) => r.id === id && r.shown)
+  const flipSquare = (id: Side | Vertex) => (s.noSquares = toggleSquare(clean.noSquares, id))
+
   /** The ticks a segment shows: the teacher's, else the construction's own. */
   const ticksShown = (id: Segment) => drawing.segmentTicks[id] ?? 0
 
@@ -187,6 +194,10 @@
     [labeled ? `${labeled} labeled` : 'no labels', clean.unit.trim(), `to ${ROUND_NAMES[clean.round]}`, clean.moved ? 'labels moved' : '']
       .filter(Boolean)
       .join(' · '),
+  )
+  const hasSpokes = $derived(clean.spokes && (clean.center === 'circumcenter' || clean.center === 'incenter'))
+  const styleSummary = $derived(
+    [LINE_STYLES[clean.style], hasSpokes ? `segments ${LINE_STYLES[clean.spokeStyle].toLowerCase()}` : ''].filter(Boolean).join(' · '),
   )
   const positionSummary = $derived(
     [`${sideName(clean.base)} at the bottom`, clean.flip ? 'flipped' : '', clean.rotate ? `turned ${clean.rotate}°` : ''].filter(Boolean).join(' · '),
@@ -263,8 +274,6 @@
         </div>
       {/if}
 
-      <LineStylePicker id="style" label={clean.center === 'midsegment' ? 'Line' : 'Lines'} bind:value={s.style} />
-
       {#if clean.center === 'circumcenter' || clean.center === 'incenter'}
         {@const inner = clean.center === 'incenter'}
         <label class="check">
@@ -278,14 +287,11 @@
             <span class="hint">{inner ? 'from the incenter, at right angles, all the same length' : 'from the circumcenter, all the same length'}</span>
           </span>
         </label>
-        {#if clean.spokes}
-          <div class="indent"><LineStylePicker id="spoke-style" label="Their line" bind:value={s.spokeStyle} /></div>
-        {/if}
       {/if}
 
       <label class="check">
         <input type="checkbox" bind:checked={s.marks} />
-        <span>Marks <span class="hint">right-angle squares, ticks on equal parts, arcs on bisected angles and parallel arrows</span></span>
+        <span>Marks <span class="hint">squares, ticks, arcs and arrows; click one square on the figure to hide just it</span></span>
       </label>
     </section>
 
@@ -326,10 +332,7 @@
           <span>Show the other triangle <span class="hint">These measures make two triangles.</span></span>
         </label>
       {/if}
-      <p class="hint on-figure">
-        On the figure, click a corner, an angle, a side, a segment, a point or the center to name, label or mark it, or click a label
-        to change it. Drag a label to move it.
-      </p>
+      <p class="hint on-figure">Click any part of the figure to name, label or mark it. Drag a label to move it.</p>
     </section>
   {/snippet}
 
@@ -365,6 +368,13 @@
       </div>
     </Section>
 
+    <Section title="Line style" icon={PenLine} summary={styleSummary}>
+      <LineStylePicker id="style" label={clean.center === 'midsegment' ? 'Midsegment' : 'Construction lines'} bind:value={s.style} />
+      {#if hasSpokes}
+        <LineStylePicker id="spoke-style" label={clean.center === 'incenter' ? 'Segments to the sides' : 'Segments to the corners'} bind:value={s.spokeStyle} />
+      {/if}
+    </Section>
+
     <Section title="Position" icon={RotateCw} summary={positionSummary}>
       <label class="field">
         Side at the bottom
@@ -390,6 +400,19 @@
     <div class="stage">
       <ShapeFigure figure={shown} label="Triangle with its {CENTERS[clean.center].toLowerCase()}" bind:svg />
       <PickLayer figure={pick} selected={popup?.part ?? null} onpick={open}>
+        <!-- Right-angle squares: a click hides one, or brings it back where it was. -->
+        {#each squares as q (q.id)}
+          {@const label = `${q.shown ? 'Hide' : 'Show'} the right-angle square at ${clean[`point${q.id}`].trim() || `side ${sideName(q.id)}`}`}
+          {#if litSquare === q.id}
+            <path d={q.outline} fill="none" stroke="#2563eb" stroke-opacity={q.shown ? 0.6 : 0.4} stroke-width="3" pointer-events="none" />
+          {/if}
+          <path
+            d={q.hit} fill="transparent" class="square-hit" role="button" tabindex="0" aria-label={label}
+            onclick={() => flipSquare(q.id)}
+            onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), flipSquare(q.id))}
+            onpointerenter={() => (litSquare = q.id)} onpointerleave={() => litSquare === q.id && (litSquare = null)}
+          ><title>{label}</title></path>
+        {/each}
         <!-- The labels again, unseen, over everything, so they can be dragged, or clicked to change them. -->
         <g opacity="0">
           <FigureLabels
@@ -413,7 +436,15 @@
       {@const right = isRight(v) && clean.marks}
       {@const bisected = clean.center === 'incenter' && clean.marks}
       <div class="pop-head"><span>{partName(popup.part)}</span><span class="measure">{angleText(v)}</span></div>
-      {#if right || bisected}
+      {#if right && hasSquare(v)}
+        <AngleOptions
+          value={{ ...angleStyle(v), mark: squareShown(v) ? 'right' : 'none' }} right={true} shading={false}
+          onchange={(patch) => {
+            if (patch.mark && (patch.mark === 'right') !== squareShown(v)) flipSquare(v)
+            setAngle(v, { ...patch, mark: undefined })
+          }}
+        />
+      {:else if right || bisected}
         {@render labelGroup(shownMode(clean[`${v}Label`], !!clean[v].trim()), true, (m) => (s[`${v}Label`] = m), clean[`${v}Text`], (t) => (s[`${v}Text`] = t))}
         <p class="hint">{right ? 'Its right-angle square shows while Marks is on.' : 'The angle bisector’s arcs mark its two halves while Marks is on.'}</p>
       {:else}
@@ -469,6 +500,12 @@
       {@const side = key.slice(1) as Side}
       <div class="pop-head"><span>{partName(popup.part)}</span></div>
       {@render nameGroup('Name', DEFAULT_SETTINGS[`point${side}`], clean[`point${side}`], (t) => (s[`point${side}`] = t), 'Clear it to leave the point unnamed.')}
+      {#if clean.marks && hasSquare(side)}
+        <label class="check">
+          <input type="checkbox" checked={squareShown(side)} onchange={() => flipSquare(side)} />
+          <span>Right-angle square</span>
+        </label>
+      {/if}
     {/if}
   </Popover>
 {/if}
@@ -498,7 +535,6 @@
   .check { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; font-size: 0.88rem; margin: 0.15rem 0 0.3rem; cursor: pointer; }
   .check input { width: 1.05rem; height: 1.05rem; margin: 0.08rem 0 0; accent-color: var(--blue); flex: none; }
   .check .hint { display: block; }
-  .indent { padding-left: 1.55rem; }
 
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.75rem; }
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
@@ -508,6 +544,8 @@
   .turn input { flex: 1; accent-color: var(--blue); }
 
   .stage { position: relative; }
+  .square-hit { cursor: pointer; outline: none; }
+  .square-hit:focus-visible { stroke: #2563eb; stroke-opacity: 0.5; }
 
   /* Inside a popup. */
   .soft { font-weight: 400; }

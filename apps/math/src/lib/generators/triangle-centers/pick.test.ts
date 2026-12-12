@@ -1,8 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import { buildCenters } from './layout.js'
-import { partOfLabel, pickableOf, stillThere } from './pick.js'
+import { partOfLabel, pickableOf, squaresToClick, stillThere } from './pick.js'
 import { cleanSettings, readTriangle, type RawSettings } from './settings.js'
 
+const layout = (raw: RawSettings) => {
+  const s = cleanSettings(raw)
+  const { triangle, given } = readTriangle(s)
+  return buildCenters(s, triangle!, given)
+}
 const pickable = (raw: RawSettings) => {
   const s = cleanSettings(raw)
   const { triangle, given } = readTriangle(s)
@@ -48,3 +53,12 @@ describe('what can be clicked on the figure', () => {
     expect(stillThere({ kind: 'line', key: 'hA' }, p)).toBe(true)
   })
 })
+
+describe('right-angle squares to click', () => {
+  test('each square where a line meets a side can be clicked, shown or not; a right angle’s own is left to its angle', () => {
+    expect(squaresToClick(layout({ noSquares: 'CA' })).map((q) => [q.id, q.shown])).toEqual([['AB', true], ['BC', true], ['CA', false]])
+    expect(squaresToClick(layout({ center: 'orthocenter', A: '', B: '90', AB: '3', BC: '4' })).map((q) => q.id)).toEqual(['CA'])
+    expect(squaresToClick(layout({ center: 'centroid' }))).toEqual([])
+  })
+})
+

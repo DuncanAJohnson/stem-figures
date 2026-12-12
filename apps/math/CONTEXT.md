@@ -371,7 +371,7 @@ The circumcenter's segments to the corners, or the incenter's segments to the si
 _Avoid_: Radii (they are, but the circle is optional)
 
 **Segment label**:
-A **Part label** on one piece of the construction: half a side, a corner to the center, the center to a point on a side, an altitude or a midsegment. Like an extra line's label, it's a length, typed math such as 3x + 8, or nothing. The teacher sets it by clicking the segment, or its label, on the figure, where its congruence ticks are set too: the construction's own (on the halves of a side split at its midpoint) until the teacher picks others. The triangle's corners, angles, sides and points are named, labeled and marked the same way, by clicking them.
+A **Part label** on one piece of the construction: half a side, a corner to the center, the center to a point on a side, an altitude or a midsegment. Like an extra line's label, it's a length, typed math such as 3x + 8, or nothing. The teacher sets it by clicking the segment, or its label, on the figure, where its congruence ticks are set too: the construction's own (on the halves of a side split at its midpoint) until the teacher picks others. The triangle's corners, angles, sides and points are named, labeled and marked the same way, by clicking them. A right-angle square where a line meets a side is hidden, or brought back, by clicking it; a right triangle's own square by clicking its angle. Marks off hides them all.
 _Avoid_: Side label (the triangle's own sides keep theirs)
 
 ### Quadrilaterals

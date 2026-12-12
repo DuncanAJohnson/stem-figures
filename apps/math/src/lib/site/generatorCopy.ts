@@ -392,7 +392,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       'Lines that run across the triangle or stop at the center, solid, dashed or dotted',
       'A circumscribed or inscribed circle, and segments from the center to the corners or to the sides',
       'Click any part of the figure to change it: rename a corner, the center or a point on a side (midpoints, feet or where the circle touches), or label a side, an angle or a segment with its measure or math like 2x + 3',
-      'Ticks on any segment or side and arcs on any angle, set by clicking it, with the construction’s own marks on or off; a unit and rounding',
+      'Ticks on any segment or side and arcs on any angle, set by clicking it, with the construction’s own marks on or off, and any one right-angle square hidden by clicking it; a unit and rounding',
       'Which side sits at the bottom, flip and turn, and labels dragged where you want them',
     ],
     faqs: [
