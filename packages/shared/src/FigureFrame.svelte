@@ -1,3 +1,18 @@
+<script lang="ts" module>
+  const PAD = 16
+  const TITLE_H = 40
+  const KEY_H = 36
+  const KEY_LINE = 24
+
+  /** Where the drawing sits in the frame (`left`, `top`) and the frame's
+   *  whole size, for anything laid over the figure, like a PickLayer. */
+  export function frameBox(width: number, height: number, title = '', answerKey = '') {
+    const top = PAD + (title ? TITLE_H : 0)
+    const keyLines = answerKey ? answerKey.split('\n').length : 0
+    return { left: PAD, top, w: width + 2 * PAD, h: top + height + (keyLines ? KEY_H + (keyLines - 1) * KEY_LINE : 0) + PAD }
+  }
+</script>
+
 <script lang="ts">
   // The outside of every figure: a white sheet sized to the drawing, with the
   // optional chart title across the top and the optional answer key under
@@ -17,15 +32,12 @@
   }
   let { width, height, title = '', answerKey = '', label, svg = $bindable(), children }: Props = $props()
 
-  const PAD = 16
-  const TITLE_H = 40
-  const KEY_H = 36
-  const KEY_LINE = 24
   const align = getFigureAlign()
-  const top = $derived(PAD + (title ? TITLE_H : 0))
-  const boxW = $derived(width + 2 * PAD)
+  const box = $derived(frameBox(width, height, title, answerKey))
+  const top = $derived(box.top)
+  const boxW = $derived(box.w)
+  const boxH = $derived(box.h)
   const keyLines = $derived(answerKey ? answerKey.split('\n') : [])
-  const boxH = $derived(top + height + (keyLines.length ? KEY_H + (keyLines.length - 1) * KEY_LINE : 0) + PAD)
 </script>
 
 <svg

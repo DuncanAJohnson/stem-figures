@@ -1637,7 +1637,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       'A second angle beside the first, sharing a ray, for adjacent angles',
       'Two scales (inner and outer) or one, marked every 1°, 5° or 10° and numbered every 10°, 30° or 90°',
       'Rays that stop at the edge or run past it, with arrows, dots or plain ends',
-      'Lettered points on the rays and at the vertex, and an arc in each angle with a letter or its measure',
+      'Click an angle on the figure to give it an arc with a letter, an expression or its measure, each angle its own, or click the vertex or a ray’s end for lettered points',
       'Small, medium or large labels, a chart title, and an answer key line',
     ],
     faqs: [
@@ -1655,7 +1655,7 @@ export const COPY: Record<string, GeneratorCopy> = {
       },
       {
         q: 'Is there an easier protractor for beginners?',
-        a: 'Yes. Choose One scale, with 5° or 10° marks, and keep the angle on a mark. The single row of numbers counts from the 0 the first ray is on, so there’s no second row to confuse.',
+        a: 'Yes. Under Protractor and rays, choose One scale with marks every 5° or 10°, and keep the angle on a mark. The single row of numbers counts from the 0 the first ray is on, so there’s no second row to confuse.',
       },
       {
         q: 'Are the angles exact?',
