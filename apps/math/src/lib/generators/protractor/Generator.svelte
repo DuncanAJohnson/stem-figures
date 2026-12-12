@@ -86,10 +86,8 @@
       <div class="head-row">
         <h2 class="card-head">Angle</h2>
         <HelpTip id="protractor-tip" label="How the figure works">
-          Measure draws both rays, for students to read the angle; Draw shows only the first ray with the protractor on it,
-          for students to draw the second. The first ray lies on the right-hand 0, the left-hand 0 (so the angle is read on
-          the outer scale) or any reading (so students read both rays and subtract). Click an angle on the figure to give it
-          an arc, its measure or a letter, or click the vertex or a ray's end for lettered points that name it, like ∠ABC.
+          Measure draws both rays for students to read; Draw shows only the first ray, for them to draw the second. Left 0
+          makes them read the outer scale; Any reading makes them read both rays and subtract.
         </HelpTip>
       </div>
       <div class="segmented" role="radiogroup" aria-label="Students">
@@ -136,7 +134,7 @@
           <input type="checkbox" checked={s.next > 0} onchange={(e) => set({ next: e.currentTarget.checked ? Math.max(1, Math.min(40, 180 - s.angle)) : 0 })} />
           <span>
             <strong>A second angle beside it</strong>
-            <small>Sharing the second ray, for adding adjacent angles.</small>
+            <small>Shares the second ray, for adding angles.</small>
           </span>
         </label>
         {#if second}
@@ -149,7 +147,7 @@
         <p class="note">A ray falls between the {s.marks}° marks, so students estimate its reading.</p>
       {/if}
       <p class="note on-figure">
-        On the figure, click {draw ? 'the vertex or the ray’s end' : `${second ? 'an angle' : 'the angle'} to give it an arc, its measure or a letter, or the vertex or a ray’s end`} to add lettered points.
+        {draw ? 'Click the vertex or the ray’s end on the figure to letter the points.' : `Click ${second ? 'an angle' : 'the angle'} on the figure for its arc and label, or a point to letter it.`}
       </p>
     </section>
   {/snippet}
