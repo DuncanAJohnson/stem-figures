@@ -31,7 +31,36 @@
   const GLYPH: Record<LabelSize, number> = { large: 20, medium: 15, small: 11 }
 
   let sheet = $state<HTMLElement>()
+  let card = $state<HTMLElement>()
+  let toolbar = $state<HTMLElement>()
   const figure = () => svg ?? sheet?.querySelector('svg') ?? undefined
+
+  // Wide screens: the card is as tall as the figure needs at the full width, up
+  // to the window's height, so a wide figure has no empty space above and below.
+  // `fitH` is the figure's height in pixels, or 0 to fill the space as before.
+  let fitH = $state(0)
+  const WIDE = '(min-width: 861px) and (min-height: 560px)'
+  function fit() {
+    const el = figure()
+    const side = card?.parentElement
+    // Only a figure drawn straight into the card; a page that wraps it in its own layer sizes it itself.
+    if (!el || !sheet || !side || !toolbar || el.parentElement !== sheet || !matchMedia(WIDE).matches) return (fitH = 0)
+    const vb = el.viewBox?.baseVal
+    const pad = parseFloat(getComputedStyle(sheet).paddingTop) * 2
+    if (!vb || !vb.width || !vb.height) return (fitH = 0)
+    const room = side.clientHeight - toolbar.offsetHeight - pad - 2
+    fitH = Math.max(0, Math.min(room, ((sheet.clientWidth - pad) * vb.height) / vb.width))
+  }
+  $effect(() => {
+    if (!sheet || !card?.parentElement) return
+    const ro = new ResizeObserver(fit)
+    ro.observe(card.parentElement)
+    ro.observe(sheet)
+    const mo = new MutationObserver(fit)
+    mo.observe(sheet, { subtree: true, childList: true, attributes: true, attributeFilter: ['viewBox'] })
+    fit()
+    return () => { ro.disconnect(); mo.disconnect() }
+  })
 
   let status = $state('')
   let statusTimer: ReturnType<typeof setTimeout> | undefined
@@ -63,8 +92,8 @@
 
 <svelte:window onkeydown={history.onkeydown} />
 
-<div class="card canvas">
-  <div class="toolbar no-print" role="toolbar" aria-label="Figure actions">
+<div class="card canvas" class:fitted={fitH > 0} style:--fit-h={fitH ? `${fitH}px` : null} bind:this={card}>
+  <div class="toolbar no-print" role="toolbar" aria-label="Figure actions" bind:this={toolbar}>
     <button class="icon-btn" aria-label="Copy image" data-tip="Copy image" onclick={copyImage}><Copy size={19} /></button>
     <button class="icon-btn" aria-label="Download PNG" data-tip="Download PNG" onclick={() => figure() && downloadPng(figure()!, `${filename}.png`)}><ImageDown size={19} /></button>
     <button class="icon-btn" aria-label="Download SVG" data-tip="Download SVG" onclick={() => figure() && downloadSvg(figure()!, `${filename}.svg`)}><FileDown size={19} /></button>
@@ -128,6 +157,9 @@
     .canvas { flex: 1; min-height: 0; }
     .sheet { flex: 1; min-height: 0; }
     .sheet :global(svg) { width: 100%; height: 100%; max-height: none; }
+    .canvas.fitted { flex: 0 0 auto; align-self: flex-start; }
+    .canvas.fitted .sheet { flex: 0 0 auto; }
+    .canvas.fitted .sheet > :global(svg) { height: var(--fit-h); }
   }
 
   @media print {
