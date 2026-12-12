@@ -165,9 +165,11 @@ and `docs/adr/` for decisions.
   black-and-white fills. A value left empty leaves its share as one empty
   sector; a table with no values draws a blank circle.
 - `/network-diagram` **Network Diagram Editor**: a network drawn by hand on a
-  board: click to add lettered vertices, drag them about, click one vertex then
-  another to join them, and give each edge a weight, one direction (an arrow
-  in its middle), a dash or a highlight. Names and weights are placed in clear
+  board with three tools (Select, Add vertex, Connect): add lettered vertices,
+  drag them about, click one vertex then another to join them (the same one
+  twice for a loop; joined twice, the edges bow apart), and give each edge a
+  weight, one direction (an arrowhead at its end), a dash or a highlight in the
+  sidebar, which also lists degrees. Names and weights are placed in clear
   space. It starts from one of four examples or a blank board, keeps the
   network in the browser (none of it in the address) and has no example pages.
 - `/protractor` **Protractor Generator**: an angle in whole degrees with a 180°

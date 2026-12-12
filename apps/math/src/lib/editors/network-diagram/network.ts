@@ -1,10 +1,10 @@
 // A network diagram as the Network Diagram Editor keeps it: vertices (dots
 // with a name, at a spot on the board) and edges joining two of them. An edge
 // can carry a weight (a number or a little math, such as 12 or x + 3), run one
-// way (with an arrow in its middle) or both ways, and be highlighted (drawn
-// thick, for a spanning tree or a shortest route) or dashed. Two vertices are
-// joined by one edge at most, and never a vertex to itself: no loops or
-// multiple edges, which keeps the editor simple.
+// way (with an arrowhead at its end) or both ways, and be highlighted (drawn
+// thick, for a spanning tree or a shortest route) or dashed. Two vertices may
+// be joined by several edges, and an edge may join a vertex to itself (a
+// loop), as multigraphs need.
 //
 // Every change makes a new network, so undo can keep the old ones.
 
@@ -13,7 +13,11 @@ export const BOARD = { w: 960, h: 600 }
 /** How close a vertex may come to the board's edge. */
 export const MARGIN = 24
 
-/** Which way an edge runs: both ways, from `a` to `b`, or from `b` to `a`. */
+/**
+ * Which way an edge runs: both ways, from `a` to `b`, or from `b` to `a`.
+ * A loop (`a` and `b` the same) runs clockwise when 'forward' and
+ * counterclockwise when 'back', as it looks on the page.
+ */
 export const DIRECTIONS = ['both', 'forward', 'back'] as const
 export type Direction = (typeof DIRECTIONS)[number]
 
@@ -87,18 +91,21 @@ export function renameVertex(n: Network, id: string, name: string): Network {
   return { ...n, vertices: n.vertices.map((v) => (v.id === id ? { ...v, name } : v)) }
 }
 
-/** The edge joining these two vertices, either way round, if there is one. */
-export const edgeBetween = (n: Network, a: string, b: string) =>
-  n.edges.find((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))
+/** Every edge joining these two vertices, either way round (the loops at a vertex, when they're the same). */
+export const edgesBetween = (n: Network, a: string, b: string) =>
+  n.edges.filter((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))
+
+export const isLoop = (e: Edge) => e.a === e.b
+
+/** A vertex's degree: how many edge ends meet it, so a loop counts 2. */
+export const degree = (n: Network, id: string) => n.edges.reduce((k, e) => k + (e.a === id ? 1 : 0) + (e.b === id ? 1 : 0), 0)
 
 /**
- * Join two vertices with a new two-way edge. Joining a vertex to itself does
- * nothing; joining two already joined gives back the edge they have.
+ * Join two vertices with a new two-way edge, even if they're joined already
+ * (a multiple edge). Joining a vertex to itself makes a loop.
  */
 export function connect(n: Network, a: string, b: string): { network: Network; id: string } | null {
-  if (a === b || !n.vertices.some((v) => v.id === a) || !n.vertices.some((v) => v.id === b)) return null
-  const there = edgeBetween(n, a, b)
-  if (there) return { network: n, id: there.id }
+  if (!n.vertices.some((v) => v.id === a) || !n.vertices.some((v) => v.id === b)) return null
   const id = newId('e', n)
   const edge: Edge = { id, a, b, weight: '', direction: 'both', highlight: false, dashed: false }
   return { network: { ...n, edges: [...n.edges, edge] }, id }
@@ -127,7 +134,9 @@ export function describe(n: Network): string {
   const parts = [`A network of ${count(n.vertices.length, 'vertex', 'vertices')} and ${count(n.edges.length, 'edge', 'edges')}`]
   for (const e of n.edges) {
     const [a, b] = [nameOf(n, e.a), nameOf(n, e.b)]
-    let s = e.direction === 'forward' ? `${a} to ${b}` : e.direction === 'back' ? `${b} to ${a}` : `${a}–${b}`
+    let s = isLoop(e)
+      ? `a loop at ${a}${e.direction === 'forward' ? ', clockwise' : e.direction === 'back' ? ', counterclockwise' : ''}`
+      : e.direction === 'forward' ? `${a} to ${b}` : e.direction === 'back' ? `${b} to ${a}` : `${a}–${b}`
     if (e.weight.trim()) s += ` (${e.weight.trim()})`
     if (e.highlight) s += ', highlighted'
     if (e.dashed) s += ', dashed'
@@ -139,7 +148,7 @@ export function describe(n: Network): string {
 /**
  * A network as it may come back from storage (or from an older version of
  * the editor): anything unreadable is dropped, vertices are pulled onto the
- * board, and edges that would be loops, repeats or to missing vertices go.
+ * board, and edges to missing vertices go.
  */
 export function tidyNetwork(raw: unknown): Network {
   const r = (raw ?? {}) as { vertices?: unknown; edges?: unknown }
@@ -154,8 +163,7 @@ export function tidyNetwork(raw: unknown): Network {
   const edges: Edge[] = []
   const edgeIds = new Set<string>()
   for (const e of Array.isArray(r.edges) ? r.edges : []) {
-    if (!e || typeof e.id !== 'string' || edgeIds.has(e.id) || !ids.has(e.a) || !ids.has(e.b) || e.a === e.b) continue
-    if (edges.some((f) => (f.a === e.a && f.b === e.b) || (f.a === e.b && f.b === e.a))) continue
+    if (!e || typeof e.id !== 'string' || edgeIds.has(e.id) || !ids.has(e.a) || !ids.has(e.b)) continue
     edgeIds.add(e.id)
     edges.push({
       id: e.id, a: e.a, b: e.b,
