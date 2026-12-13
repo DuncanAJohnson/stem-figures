@@ -20,7 +20,7 @@
     cleanSettings, readMoved, readTriangle, settingsFromParams, settingsToQuery, writeMoved,
     type Offset, type RawSettings, type Settings, type TriangleRead,
   } from './settings.js'
-  import { OPPOSITE, type Part, type Side, type Solved, type Vertex } from './solve.js'
+  import { LOCKED_NOTE, OPPOSITE, fixedParts, type Part, type Side, type Solved, type Vertex } from './solve.js'
 
   // Undo history and presets keep the names they were first saved under.
   const gen = generatorState(
@@ -31,6 +31,9 @@
   const s = gen.s
   const clean = $derived(gen.snapshot())
   const read = $derived(readTriangle(clean))
+  // A measure the others already fix can't be typed too, unless its box already holds one (an old address).
+  const fixed = $derived(new Set(fixedParts(read.given)))
+  const locked = (k: Part) => fixed.has(k) && !clean[k].trim()
 
   // The last measures that made a triangle, drawn with the current settings.
   const MEASURES: Part[] = [...ANGLES, ...SIDES]
@@ -108,7 +111,7 @@
         <h2 class="card-head">Measures</h2>
         <HelpTip id="measure-tip" label="How to give the measures">
           Fill in any three: two angles and a side, two sides and an angle, or three sides. The rest are worked out and
-          shown faintly. Type sqrt for √, / for a fraction and pi for π. Rename a corner in the box before its angle.
+          greyed out (clear one to type another). Type sqrt for √, / for a fraction and pi for π. Rename a corner in the box before its angle.
         </HelpTip>
       </div>
 
@@ -119,7 +122,7 @@
           <span class="sym" aria-hidden="true">∠</span>
           <MathInput
             id="m-{v}" aria-label="Angle {name(v)} in degrees" placeholder={clean[v].trim() ? '' : solvedText(v)}
-            aria-invalid={!!read.problems[v] || read.field === v} bind:value={s[v]}
+            aria-invalid={!!read.problems[v] || read.field === v} disabled={locked(v)} title={LOCKED_NOTE} bind:value={s[v]}
           />
           <span class="suffix" aria-hidden="true">°</span>
           <PartLabel
@@ -135,7 +138,7 @@
           <span class="sname">{sideName(side)}</span>
           <MathInput
             id="m-{side}" aria-label="Length of {sideName(side)}" placeholder={clean[side].trim() ? '' : read.triangle?.sized ? solvedText(side) : ''}
-            aria-invalid={!!read.problems[side] || read.field === side} bind:value={s[side]}
+            aria-invalid={!!read.problems[side] || read.field === side} disabled={locked(side)} title={LOCKED_NOTE} bind:value={s[side]}
           />
           <span class="suffix unit" aria-hidden="true">{clean.unit.trim()}</span>
           <PartLabel

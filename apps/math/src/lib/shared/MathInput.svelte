@@ -60,26 +60,33 @@
   // <= → ≤ and pi → π, "/" for fractions, and the value kept as readable text
   // for the page address. `kind` is "number" (a range value like 3π/2) or
   // "inequality" (like −2 < x ≤ 5, with "or" and "and" set as words).
-  // `theta` (a polar graph's rows) also turns "theta" into θ.
+  // `theta` (a polar graph's rows) also turns "theta" into θ. `disabled` greys
+  // the field and stops typing in it, still showing its value or placeholder,
+  // with `title` as its tooltip; it then also grows to fill a flex row.
   import { MathField } from '@caret-js/svelte'
   import { classifyFor, commands, fromText, schema, thetaTypingRules, toText, typingRules, type MathKind } from './math.js'
 
   // The rest (id, aria-label, placeholder…) go to the field's text box.
   let {
-    value = $bindable(''), kind = 'number', theta = false, ...rest
-  }: { value?: string; kind?: MathKind; theta?: boolean; [attribute: string]: unknown } = $props()
+    value = $bindable(''), kind = 'number', theta = false, disabled = false, title, ...rest
+  }: { value?: string; kind?: MathKind; theta?: boolean; disabled?: boolean; title?: string; [attribute: string]: unknown } = $props()
 </script>
 
-<MathField
-  {schema}
-  bind:value
-  fromText={(text: string) => fromText(text, theta)}
-  toText={(doc) => toText(doc, kind, theta)}
-  typingRules={theta ? thetaTypingRules : typingRules}
-  {commands}
-  classify={classifyFor(kind)}
-  {...rest}
-/>
+{#snippet field()}
+  <MathField
+    {schema}
+    bind:value
+    fromText={(text: string) => fromText(text, theta)}
+    toText={(doc) => toText(doc, kind, theta)}
+    typingRules={theta ? thetaTypingRules : typingRules}
+    {commands}
+    classify={classifyFor(kind)}
+    {...rest}
+  />
+{/snippet}
+
+<!-- A disabled fieldset disables the field's hidden text box, so it can't be focused or typed in. -->
+{#if disabled}<fieldset class="math-locked" disabled {title} aria-label={title}>{@render field()}</fieldset>{:else}{@render field()}{/if}
 
 <style>
   :global(.caret-field) {
@@ -89,6 +96,15 @@
     --caret-color: var(--ink);
     --caret-font-size: 1.1rem;
     --caret-placeholder-font: system-ui, sans-serif;
+  }
+  /* A disabled field: greyed, its value or placeholder still easy to read. */
+  fieldset.math-locked { display: contents; }
+  fieldset.math-locked > :global(.caret-field) {
+    flex: 1; min-width: 0; cursor: not-allowed;
+    --caret-background: #eef0f3;
+    --caret-border: #d9dbe1;
+    --caret-placeholder: #4b5563;
+    --caret-color: #4b5563;
   }
   /* Room after a comma, as in (1, 2), and a minus that starts a number (−3) set tight. */
   :global(.caret-math .caret-comma) { margin-right: 0.3em; }

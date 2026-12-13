@@ -29,9 +29,10 @@
   import { namerOf } from './names.js'
   import { partOfLabel, pickableOf } from './pick.js'
   import SimilarFigure from './SimilarFigure.svelte'
+  import { LOCKED_NOTE } from '$lib/generators/triangle/solve.js'
   import {
     DEFAULT_SETTINGS, MEASURES,
-    cleanSettings, measuresOf as measureKeys, readMoved, readSimilar, settingsFromParams, settingsToQuery, switchTo, writeMoved,
+    cleanSettings, fixedMeasures, measuresOf as measureKeys, readMoved, readSimilar, settingsFromParams, settingsToQuery, switchTo, writeMoved,
     type Base, type MeasureKey, type Offset, type Settings,
   } from './settings.js'
 
@@ -39,6 +40,9 @@
   const s = gen.s
   const clean = $derived(gen.snapshot())
   const read = $derived(readSimilar(clean))
+  // A measure the others already fix can't be typed too, unless its box already holds one (an old address).
+  const fixed = $derived(new Set(fixedMeasures(clean, read)))
+  const locked = (key: MeasureKey) => fixed.has(key) && !clean[key].trim()
 
   // The last settings that made a figure: its layout, scale factor and
   // measures, drawn with the current labels.
@@ -237,7 +241,7 @@
   {@const match = p.copy ? matchOf(p) : null}
   {@const named = pickedName({ kind: angle ? 'angle' : 'line', key: p.id })}
   <div class="group">
-    <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{!typed && triangleFirst(clean.layout, clean.shape) ? 'worked out from the others; type to give it' : ''}</span></span>
+    <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{typed || !triangleFirst(clean.layout, clean.shape) ? '' : locked(edit.key) ? 'worked out from the others; clear one of them to type this' : 'worked out from the others; type to give it'}</span></span>
     {#if edit.scaled && kNow === null}
       <p class="hint">Its length is the first figure's times the scale factor. Fix the scale factor to give it one.</p>
     {:else}
@@ -245,12 +249,12 @@
         {#if edit.scaled}
           <MathInput
             id="pop-measure" aria-label="Length of {lower(named)}" placeholder={typed ? '' : workedOut(p)} aria-invalid={!!problem}
-            bind:value={() => copyValue(p.id, edit.key), (v) => setCopy(p.id, edit.key, v)}
+            disabled={locked(edit.key)} title={LOCKED_NOTE} bind:value={() => copyValue(p.id, edit.key), (v) => setCopy(p.id, edit.key, v)}
           />
         {:else}
           <MathInput
             id="pop-measure" aria-label={angle ? `${named} in degrees` : `Length of ${lower(named)}`} placeholder={typed ? '' : workedOut(p)}
-            aria-invalid={!!problem} bind:value={s[edit.key]}
+            aria-invalid={!!problem} disabled={locked(edit.key)} title={LOCKED_NOTE} bind:value={s[edit.key]}
           />
         {/if}
         <span class="suffix" aria-hidden="true">{angle ? '°' : clean.unit.trim()}</span>
@@ -314,7 +318,7 @@
           </span>
           <MathInput
             id="m-{key}" aria-label={measureAbout[clean.layout]?.[key] ?? measureName(key)} placeholder={clean[key].trim() ? '' : solvedText(key)}
-            aria-invalid={!!read.problems[key] || read.field === key} bind:value={s[key]}
+            aria-invalid={!!read.problems[key] || read.field === key} disabled={locked(key)} title={LOCKED_NOTE} bind:value={s[key]}
           />
           <span class="suffix" aria-hidden="true">{key.length === 1 ? '°' : clean.unit.trim()}</span>
         </div>

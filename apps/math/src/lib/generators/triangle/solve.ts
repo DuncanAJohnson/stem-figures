@@ -141,6 +141,31 @@ export function solveTriangle(
   return { angles, sides: lengths, sized, ambiguous, problem: null }
 }
 
+/** What a box that is locked by fixedParts says about itself. */
+export const LOCKED_NOTE = 'Worked out from the others. Clear one of them to type this.'
+
+/**
+ * The measures not given that the given ones already fix, so typing one would
+ * over-specify the triangle: the third angle once two are given, and every
+ * other part once three measures pin down a single triangle (SSS, SAS, ASA,
+ * AAS, or SSA when it has only one answer). Two possible triangles (SSA), no
+ * triangle at all (SSA that can't close) or fewer than three measures fix
+ * nothing beyond the angle sum. Three angles fix a shape but no size, so no side.
+ */
+export function fixedParts(given: Record<Part, number | null>): Part[] {
+  const angs = ANGLES.filter((v) => given[v] != null)
+  const sides = SIDES.filter((s) => given[s] != null)
+  const open = [...ANGLES, ...SIDES].filter((k) => given[k] == null)
+  let whole = sides.length === 3 || (angs.length >= 2 && sides.length >= 1)
+  if (!whole && angs.length === 1 && sides.length === 2) {
+    const ssa = given[OPPOSITE[angs[0]]] != null
+    const solved = ssa ? solveTriangle(given) : null
+    whole = !ssa || (!solved!.problem && !(solved as Solved).ambiguous)
+  }
+  if (whole) return open
+  return angs.length >= 2 ? open.filter((k) => ANGLES.includes(k as Vertex)) : []
+}
+
 /** Angles from three sides, by the law of cosines. */
 function fromSides(s: Record<Side, number>): Record<Vertex, number> {
   const len = { A: s.BC, B: s.CA, C: s.AB }

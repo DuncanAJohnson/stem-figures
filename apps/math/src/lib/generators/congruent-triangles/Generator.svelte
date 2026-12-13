@@ -25,10 +25,11 @@
   import PairFigure from './PairFigure.svelte'
   import {
     ARROW_PAIRS, DEFAULT_SETTINGS, MEASURES,
-    cleanSettings, marksOf, namesOf, readMoved, readPair, rightRole, setMarks, settingsFromParams, settingsToQuery, switchLayout, writeMoved,
+    cleanSettings, fixedMeasures, marksOf, namesOf, readMoved, readPair, rightRole, setMarks, settingsFromParams, settingsToQuery, switchLayout, writeMoved,
     type Measure, type Offset, type PairRead, type RawSettings, type Settings,
   } from './settings.js'
   import { SHORTCUTS, SHORTCUT_NAMES } from './shortcuts.js'
+  import { LOCKED_NOTE } from '../triangle/solve.js'
 
   const gen = generatorState(
     { tidy: (s) => cleanSettings(s as RawSettings), fromParams: settingsFromParams, toQuery: settingsToQuery, keyOf: settingsToQuery },
@@ -37,6 +38,9 @@
   const s = gen.s
   const clean = $derived(gen.snapshot())
   const read = $derived(readPair(clean))
+  // A measure the others already fix can't be typed too, unless its box already holds one (an old address).
+  const fixed = $derived(new Set(fixedMeasures(read.given)))
+  const locked = (k: Measure) => fixed.has(k) && !clean[k].trim()
 
   // The last layout and measures that made a pair, drawn with the current settings.
   const KEPT = ['layout', ...MEASURES, 'copyFlip', 'copyTurn'] as const
@@ -243,11 +247,11 @@
   {#if k}
     {@const typed = !!clean[k].trim()}
     <div class="group">
-      <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{typed ? '' : 'worked out from the others; type to give it'}</span></span>
+      <span class="name">{angle ? 'Measure' : 'Length'} <span class="soft">{typed ? '' : locked(k) ? 'worked out from the others; clear one of them to type this' : 'worked out from the others; type to give it'}</span></span>
       <div class="row pop-row">
         <MathInput
           id="pop-measure" aria-label={angle ? `${own} in degrees` : `Length of ${own}`}
-          placeholder={typed ? '' : angle || read.sized ? solvedText(k) : ''} aria-invalid={!!problemOf(k)} bind:value={s[k]}
+          placeholder={typed ? '' : angle || read.sized ? solvedText(k) : ''} aria-invalid={!!problemOf(k)} disabled={locked(k)} title={LOCKED_NOTE} bind:value={s[k]}
         />
         <span class="suffix" class:unit={!angle} aria-hidden="true">{angle ? '°' : clean.unit.trim()}</span>
       </div>
@@ -320,7 +324,7 @@
           {:else}
             <MathInput
               id="m-{k}" aria-label="{measureName(k)} in degrees" placeholder={clean[k].trim() ? '' : solvedText(k)}
-              aria-invalid={!!read.problems[k] || read.field === k} bind:value={s[k]}
+              aria-invalid={!!read.problems[k] || read.field === k} disabled={locked(k)} title={LOCKED_NOTE} bind:value={s[k]}
             />
           {/if}
           <span class="suffix" aria-hidden="true">°</span>
@@ -332,7 +336,7 @@
           <span class="mname">{measureName(k)}</span>
           <MathInput
             id="m-{k}" aria-label="Length of {measureName(k)}" placeholder={clean[k].trim() ? '' : read.sized ? solvedText(k) : ''}
-            aria-invalid={!!read.problems[k] || read.field === k} bind:value={s[k]}
+            aria-invalid={!!read.problems[k] || read.field === k} disabled={locked(k)} title={LOCKED_NOTE} bind:value={s[k]}
           />
           <span class="suffix unit" aria-hidden="true">{clean.unit.trim()}</span>
         </div>

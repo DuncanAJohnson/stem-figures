@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { EXAMPLES } from '$lib/examples/examples'
 import { answerLines } from './answer.js'
 import { LAYOUTS, SHAPES } from './parts.js'
-import { DEFAULT_SETTINGS, cleanSettings, defaultsFor, readSimilar, settingsFromParams, settingsToQuery, switchTo } from './settings.js'
+import { DEFAULT_SETTINGS, cleanSettings, defaultsFor, fixedMeasures, readSimilar, settingsFromParams, settingsToQuery, switchTo } from './settings.js'
 
 const params = (q: string) => settingsFromParams(new URLSearchParams(q))
 
@@ -59,6 +59,18 @@ describe('switching', () => {
 })
 
 describe('readSimilar', () => {
+  test('the first triangle’s measures the given ones fix', () => {
+    const fixed = (patch: object) => {
+      const s = cleanSettings({ A: '', B: '', C: '', AB: '', BC: '', CA: '', ...patch })
+      return fixedMeasures(s, readSimilar(s))
+    }
+    expect(fixed({ A: '40', B: '60' })).toEqual(['C'])
+    expect(fixed({ AB: '3', BC: '4', CA: '5' })).toEqual(['A', 'B', 'C'])
+    expect(fixed({ AB: '3', BC: '4' })).toEqual([])
+    // Only the triangle's own measures lock: a side-by-side quadrilateral has none.
+    expect(fixed({ layout: 'side', shape: 'rectangle' })).toEqual([])
+  })
+
   test('the scale factor has to be a number more than 0', () => {
     expect(readSimilar(cleanSettings({ k: 'x' })).problems.k).toMatch(/Type a number/)
     expect(readSimilar(cleanSettings({ k: '0' })).problems.k).toMatch(/more than 0/)

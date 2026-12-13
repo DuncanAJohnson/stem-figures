@@ -17,7 +17,7 @@ import {
   type LabelMode, type LineStyle, type RawSettings,
 } from '$lib/shapes/parts.js'
 import { kindOf, measure, type Corner as QuadCorner, type KindId, type Measure as QuadMeasure, type Point } from '$lib/shapes/quadrilateral/kinds.js'
-import { solveTriangle, type Part as TrianglePart, type Solved } from '$lib/generators/triangle/solve.js'
+import { fixedParts, solveTriangle, type Part as TrianglePart, type Solved } from '$lib/generators/triangle/solve.js'
 import {
   ALL_ANGLES, ALL_LENGTHS, ALL_POINTS, LAYOUTS, SHAPES, TRIANGLE_MEASURES, partsOf, triangleFirst,
   type LayoutId, type ShapeId,
@@ -291,6 +291,13 @@ export function readSimilar(s: Settings): SimilarRead {
   }
   if (Object.keys(problems).length) return out(null)
   return out({ kind: 'pair', a: given[own[0]]!, b: given[own[1]]! })
+}
+
+/** The first triangle's measures the given ones already fix (see fixedParts); none for other figures. */
+export function fixedMeasures(s: Settings, read: SimilarRead): MeasureKey[] {
+  if (!triangleFirst(s.layout, s.shape)) return []
+  const given = Object.fromEntries(TRIANGLE_MEASURES.map((m) => [m, read.given[m] ?? null])) as Record<TrianglePart, number | null>
+  return fixedParts(given)
 }
 
 /** The parts a layout labels, for its settings. */

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { solveTriangle, type Part, type Solved } from './solve.js'
+import { fixedParts, solveTriangle, type Part, type Solved } from './solve.js'
 
 /** A result as the tests read it: the triangle's parts, or the problem (checked first). */
 type Result = Omit<Solved, 'problem'> & { problem: string | null }
@@ -107,5 +107,42 @@ describe('problems', () => {
   test('messages use the vertex names', () => {
     const t = solve({ A: 100, B: 90 }, { names: { A: 'P', B: 'Q', C: 'R' } })
     expect(t.problem).toMatch(/∠P \+ ∠Q/)
+  })
+})
+
+describe('fixedParts', () => {
+  const fixed = (given: Partial<Record<Part, number>>) => fixedParts({ ...none, ...given }).sort()
+  const all = (...given: Part[]) => (['A', 'B', 'C', 'AB', 'BC', 'CA'] as Part[]).filter((k) => !given.includes(k)).sort()
+
+  test('fewer than three measures fix nothing, unless two are angles', () => {
+    expect(fixed({})).toEqual([])
+    expect(fixed({ A: 40 })).toEqual([])
+    expect(fixed({ AB: 3, BC: 4 })).toEqual([])
+    expect(fixed({ A: 40, AB: 3 })).toEqual([])
+    expect(fixed({ A: 40, B: 60 })).toEqual(['C'])
+  })
+
+  test('three angles fix the shape but no side', () => {
+    expect(fixed({ A: 40, B: 60, C: 80 })).toEqual([])
+  })
+
+  test('SSS, SAS, ASA and AAS fix every other part', () => {
+    expect(fixed({ AB: 3, BC: 4, CA: 5 })).toEqual(all('AB', 'BC', 'CA'))
+    expect(fixed({ A: 40, AB: 3, CA: 4 })).toEqual(all('A', 'AB', 'CA'))
+    expect(fixed({ A: 40, B: 60, AB: 5 })).toEqual(all('A', 'B', 'AB'))
+    expect(fixed({ A: 40, B: 60, BC: 5 })).toEqual(all('A', 'B', 'BC'))
+  })
+
+  test('SSA fixes every other part only when it makes one triangle', () => {
+    // ∠A with BC across from it and AB beside it.
+    expect(fixed({ A: 30, BC: 8, AB: 6 })).toEqual(all('A', 'BC', 'AB')) // the side across is the longer one
+    expect(fixed({ A: 30, BC: 3, AB: 6 })).toEqual(all('A', 'BC', 'AB')) // a right triangle
+    expect(fixed({ A: 30, BC: 4, AB: 6 })).toEqual([]) // two triangles
+    expect(fixed({ A: 30, BC: 2, AB: 6 })).toEqual([]) // no triangle
+  })
+
+  test('more than three measures (an old address) still fix the rest', () => {
+    expect(fixed({ A: 40, B: 60, C: 80, AB: 5 })).toEqual(all('A', 'B', 'C', 'AB'))
+    expect(fixed({ A: 30, B: 50, C: 100 }).length).toBe(0)
   })
 })

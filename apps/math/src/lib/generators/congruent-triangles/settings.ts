@@ -18,7 +18,7 @@ import {
   cleanAgainst, oneOf, queryAgainst, readMoved, writeMoved,
   type LabelMode, type RawSettings,
 } from '$lib/shapes/parts.js'
-import { solveTriangle, type Part as TrianglePart } from '../triangle/solve.js'
+import { fixedParts, solveTriangle, type Part as TrianglePart } from '../triangle/solve.js'
 import { LAYOUTS, PAIRS, TRIANGLES, buildPair, layoutProblem, type LayoutId, type PairGeometry, type PairId, type Shape, type SidePairId } from './pair.js'
 import { SHORTCUTS, shortcutMarks, type Shortcut } from './shortcuts.js'
 
@@ -178,6 +178,12 @@ export function readPair(s: Settings): PairRead {
   if (problem) return fail(problem)
   const pair = buildPair(s.layout, shape, { flip: s.copyFlip, turn: s.copyTurn })
   return { pair, shape, sized: solved.sized, given, problems, problem: null, field: null }
+}
+
+/** The measures the given ones already fix (see fixedParts), by the first triangle's measure names. */
+export function fixedMeasures(given: Record<Measure, number | null>): Measure[] {
+  const fixed = fixedParts(Object.fromEntries(MEASURES.map((k) => [SOLVER[k], given[k]])) as Record<TrianglePart, number | null>)
+  return MEASURES.filter((k) => fixed.includes(SOLVER[k]))
 }
 
 /** The role (0–2) of the first triangle's right angle, or null when it has none. */

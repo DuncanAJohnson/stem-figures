@@ -3,7 +3,7 @@ import { exampleDetails } from '$lib/examples/details.server'
 import { EXAMPLES } from '$lib/examples/examples'
 import { buildPairFigure } from './layout.js'
 import { pairAnswer } from './answer.js'
-import { DEFAULT_SETTINGS, cleanSettings, marksOf, readPair, setMarks, settingsFromParams, settingsToQuery, switchLayout } from './settings.js'
+import { DEFAULT_SETTINGS, cleanSettings, fixedMeasures, marksOf, readPair, setMarks, settingsFromParams, settingsToQuery, switchLayout } from './settings.js'
 
 const params = (q: string) => settingsFromParams(new URLSearchParams(q))
 const opening = () => cleanSettings(DEFAULT_SETTINGS)
@@ -103,5 +103,15 @@ describe('the examples', () => {
       const marks = Object.fromEntries(Object.entries(marksOf(s, readPair(s).shape)).filter(([, n]) => n))
       expect([e.slug, exampleDetails(e).answer?.lines, marks]).toEqual([e.slug, ...expected[e.slug]])
     }
+  })
+
+  test('the measures the given ones fix', () => {
+    const blank = { a1: '', a2: '', a3: '', s12: '', s23: '', s31: '' }
+    const fixed = (patch: object, layout = 'separate') => fixedMeasures(readPair(cleanSettings({ ...switchLayout(opening(), layout as never), ...blank, ...patch })).given)
+    expect(fixed({ a1: '40', a2: '60' })).toEqual(['a3'])
+    expect(fixed({ a1: '40', a2: '60', s12: '5' })).toEqual(['a3', 's23', 's31'])
+    expect(fixed({ s12: '5' })).toEqual([])
+    // A right triangle's 90° counts as given, so one more angle fixes the third.
+    expect(fixed({ a1: '40' }, 'right')).toEqual(['a2'])
   })
 })
