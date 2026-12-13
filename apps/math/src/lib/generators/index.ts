@@ -14,6 +14,7 @@ import BoxPlotPreview from './box-plot/Preview.svelte'
 import CirclePreview from './circle/Preview.svelte'
 import CumulativeFrequencyPreview from './cumulative-frequency/Preview.svelte'
 import CompositeShapePreview from '$lib/editors/composite-shape/Preview.svelte'
+import Composite3DShapePreview from '$lib/editors/composite-3d/Preview.svelte'
 import TransformationsPreview from '$lib/editors/transformations/Preview.svelte'
 import NetworkDiagramPreview from '$lib/editors/network-diagram/Preview.svelte'
 import ConePreview from './cone/Preview.svelte'
@@ -97,6 +98,7 @@ export const PREVIEWS: Record<string, Component> = {
   'length-reading': LengthReadingPreview,
   'protractor': ProtractorPreview,
   'composite-shape': CompositeShapePreview,
+  'composite-3d-shape': Composite3DShapePreview,
   transformations: TransformationsPreview,
   'network-diagram': NetworkDiagramPreview,
 }

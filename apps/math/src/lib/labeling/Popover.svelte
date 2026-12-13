@@ -20,11 +20,15 @@
   import { EDGE, keepOnScreen, popoverSpot, type Spot } from './popoverSpot.js'
 
   let {
-    at, label, owner = null, side = 'below', around = null, movable = false, title = '', moved = $bindable(null), onclose, children,
+    at, label, owner = null, side = 'below', around = null, movable = false, title = '', moved = $bindable(null), top = null, focus = true, onclose, children,
   }: {
     at: { x: number; y: number }; label: string; owner?: Element | null; side?: 'below' | 'above' | 'left' | 'right'
     around?: { x: number; y: number; w: number; h: number } | null
     movable?: boolean; title?: string; moved?: Spot | null
+    /** A fixed top edge, on the screen, whatever the panel is beside: an editor that keeps all its panels level. The panel scrolls if it's too tall. */
+    top?: number | null
+    /** Whether it takes the keyboard when it opens; off where keys still belong to the page (Backspace deleting the selected piece). */
+    focus?: boolean
     onclose: () => void; children: Snippet
   } = $props()
 
@@ -33,12 +37,17 @@
 
   const win = () => ({ w: window.innerWidth, h: window.innerHeight })
   async function place() {
+    await spot()
+    // Level with the others, unless the teacher has dragged it somewhere.
+    if (top != null && !moved) pos = { ...pos, top }
+  }
+  async function spot() {
     await tick()
     if (!panel) return
     pos = popoverSpot({ at, side, around, moved, w: panel.offsetWidth, h: panel.offsetHeight, win: win() })
   }
   $effect(() => {
-    void at.x, at.y, around, moved
+    void at.x, at.y, around, moved, top
     place()
   })
   // What's in it can grow after it opens (a text box appearing, say): it moves just enough to stay on screen.
@@ -57,6 +66,7 @@
   })
   // A movable panel keeps its place as its contents change, so only a fresh one takes focus.
   $effect(() => {
+    if (!focus) return
     panel?.querySelector<HTMLElement>(movable ? '.body input, .body button, .body [tabindex]' : 'input, button, [tabindex]')?.focus({ preventScroll: true })
   })
 
@@ -92,7 +102,7 @@
   onscrollcapture={(e) => !movable && !panel?.contains(e.target as Node) && onclose()}
 />
 
-<div bind:this={panel} class="panel" class:movable class:tall role="dialog" tabindex="-1" aria-label={label} style="left: {pos.left}px; top: {pos.top}px">
+<div bind:this={panel} class="panel" class:movable class:tall role="dialog" tabindex="-1" aria-label={label} style="left: {pos.left}px; top: {pos.top}px{top != null ? `; max-height: calc(100dvh - ${top + 8}px); overflow-y: auto` : ''}">
   {#if movable}
     <div class="grip" role="presentation" title="Drag to move" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
       <span class="title">{title}</span>
