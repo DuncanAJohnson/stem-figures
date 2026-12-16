@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://earthsciencefigures.com/sitemap.xml

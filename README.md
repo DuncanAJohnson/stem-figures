@@ -12,6 +12,7 @@ project on its own domain.
 | `apps/physics`     | [physicsfigures.com](https://physicsfigures.com)     | `apps/physics`        |
 | `apps/chemistry`   | [chemistryfigures.com](https://chemistryfigures.com) | `apps/chemistry`      |
 | `apps/biology`     | [biologyfigures.com](https://biologyfigures.com)     | `apps/biology`        |
+| `apps/earth`       | [earthsciencefigures.com](https://earthsciencefigures.com) (not deployed yet) | `apps/earth` |
 | `apps/engineering` | [engineeringfigures.com](https://engineeringfigures.com) | `apps/engineering` |
 | `apps/economics`   | [econfigures.com](https://econfigures.com) (alias economicsfigures.com) | `apps/economics` |
 
