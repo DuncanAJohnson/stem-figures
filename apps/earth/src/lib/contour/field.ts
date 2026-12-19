@@ -144,7 +144,10 @@ export function land(kind: Terrain, nx: number, ny: number, base: number, top: n
       // Land sloping down to the south with a stream cut into it; contours
       // bend into V's that point upstream (north).
       const wiggle = nx * 0.08
-      const course = (y: number) => nx * (0.5 + j(0.02)) + wiggle * Math.sin((y / ny) * Math.PI * 1.6 + rnd())
+      // Drawn once, so the course is one smooth curve (not fresh jitter at every call).
+      const mid = nx * (0.5 + j(0.02))
+      const phase = rnd()
+      const course = (y: number) => mid + wiggle * Math.sin((y / ny) * Math.PI * 1.6 + phase)
       const width = nx * 0.12
       const field = fieldFrom(nx, ny, (x, y) => {
         const slope = base + h * (1 - y / (ny - 1))
