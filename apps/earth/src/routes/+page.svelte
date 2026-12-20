@@ -8,14 +8,14 @@
   import GeneratorDirectory from '$shared/GeneratorDirectory.svelte'
 
   const description =
-    'Free generators for clean, printable Earth science figures. Make one to fit your lesson, then copy it straight into a test, worksheet or slide.'
+    'Free generators for clean, printable Earth and space science figures. Make one to fit your lesson, then copy it straight into a test, worksheet or slide.'
 </script>
 
 <Seo {description} path="/" jsonLd={homeJsonLd(description)} />
 
 <div class="page">
   <header class="hero">
-    <h1>Earth science figures for your tests and worksheets</h1>
+    <h1>Earth and space science figures for your tests and worksheets</h1>
     <p>Make one to fit your lesson, then copy it straight into your document. Free, with no sign-up.</p>
   </header>
 
