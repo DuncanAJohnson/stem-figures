@@ -45,11 +45,12 @@ export function arrivalsOf(s: SeismogramSettings): Arrival[] {
   const snap = (t: number) => (s.snap ? Math.round(t / step) * step : Math.round(t))
   return stationsOf(s).map(({ name, km }) => {
     const a = arrivals(origin, km)
-    let p = snap(a.p)
-    let sArr = snap(a.s)
-    // Very close stations: keep S at least one tick after P.
-    if (sArr <= p) sArr = p + step
-    if (!s.snap && sArr - p < 1) sArr = p + 1
+    // Snap P, then add the snapped S − P, so the gap students read off the
+    // trace gives back the station's distance (snapping S on its own can
+    // put the gap a whole tick off).
+    const p = snap(a.p)
+    const gap = Math.max(s.snap ? step : 1, snap(a.s - a.p))
+    const sArr = p + gap
     const surface = Math.max(origin + km / SURFACE_KM_PER_S, a.s + 4)
     return { name, km, p, s: sArr, surface }
   })

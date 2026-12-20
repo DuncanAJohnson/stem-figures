@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "earthsciencefigures",
+  "compatibility_date": "2026-12-20",
+  // SvelteKit's Cloudflare adapter writes the Worker and the static files
+  // (prerendered pages, example images) to .svelte-kit/cloudflare on `npm run build`.
+  "main": ".svelte-kit/cloudflare/_worker.js",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".svelte-kit/cloudflare"
+  }
+}

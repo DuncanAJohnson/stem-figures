@@ -16,16 +16,8 @@
   // Each generator's settings open with what it makes and its examples.
   setGeneratorLead(GeneratorLead)
 
-  // Cloudflare Web Analytics beacon; the token is set in Vercel's production env only.
-  const beacon = import.meta.env.CF_BEACON_TOKEN
   const onGenerator = $derived(!!findGenerator(page.url.pathname))
 </script>
-
-<svelte:head>
-  {#if beacon}
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon, spa: false })}></script>
-  {/if}
-</svelte:head>
 
 <TopBar />
 <main>{@render children()}</main>

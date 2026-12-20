@@ -6,8 +6,9 @@ a teacher.dev project. See `CONTEXT.md` for the vocabulary (figure, generator,
 directory…).
 
 The site shell (top bar, footer, About, Privacy, Reuse, sitemap, About drawer
-and example figures) started as a copy of Biology Figures'. It has no
-generators yet, so the directory shows only the card to request one.
+and example figures) started as a copy of Biology Figures'. It has ten
+generators. Unlike the other STEM Figures sites, it is hosted on Cloudflare
+Workers, not Vercel (see Hosting).
 
 ## Pages
 
@@ -27,9 +28,10 @@ generators yet, so the directory shows only the card to request one.
    `node scripts/snapshot-previews.mjs <this site's address>` from the
    monorepo root.
 
-Example figures (`src/lib/examples/`) are empty for now. When a generator gets
-some, bring back Biology Figures' example pages route and
-`details.server.ts`.
+5. Its example figures in `src/lib/generators/<id>/examples.ts`, listed in
+   `src/lib/examples/examples.ts`, then their pictures:
+   `node scripts/snapshot-examples.mjs --app=earth <this site's address> <id>`
+   from the monorepo root.
 
 ## Development
 
@@ -40,3 +42,17 @@ npm run check              # svelte-check
 npm test                   # vitest
 npm run build
 ```
+
+## Hosting
+
+The site is a Cloudflare Worker named `earthsciencefigures` (`wrangler.jsonc`),
+built with `@sveltejs/adapter-cloudflare`. `npm run build` writes the Worker
+and its static files to `.svelte-kit/cloudflare`; `npx wrangler deploy` (from
+this folder) publishes them. With Workers Builds, set the root directory to
+`apps/earth`, the build command to `npm run build` and the deploy command to
+`npx wrangler deploy`.
+
+Cloudflare Web Analytics is turned on in the Cloudflare dashboard, which adds
+its beacon to every page, so there's no beacon in the code. The privacy page
+says so.
+

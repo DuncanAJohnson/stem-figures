@@ -103,3 +103,14 @@ describe('the figure', () => {
     }
   })
 })
+
+describe('snapped arrivals', () => {
+  it('keep S − P true to the distance, so the trace reads back to the key', () => {
+    for (const km of [600, 2600, 6000, 9500]) {
+      const s = make({ snap: true, km1: km })
+      const [a] = arrivalsOf(s)
+      // Within half a tick of the true lag (before: off by up to a whole tick).
+      expect(Math.abs(a.s - a.p - (sSeconds(km) - pSeconds(km)))).toBeLessThanOrEqual(Number(s.minor) / 2)
+    }
+  })
+})
