@@ -79,9 +79,10 @@ class Layout {
   /**
    * A label of one or more lines beside `anchor`, `gap` from it (or each gap in turn), trying the
    * directions in `order` (unit steps) and taking the first spot that hits
-   * nothing, or else the one that hits least. Returns the label's box.
+   * nothing, or else the one that hits least. With several gaps, the next gap is tried only while the
+   * best spot so far costs `settle` or more (default 1: anything it hits). Returns the label's box.
    */
-  label(anchor: Point, lines: string[], o: { size?: number; bold?: boolean; gap?: number | number[]; order?: [number, number][]; blank?: boolean }) {
+  label(anchor: Point, lines: string[], o: { size?: number; bold?: boolean; gap?: number | number[]; order?: [number, number][]; blank?: boolean; settle?: number }) {
     const size = o.size ?? LABEL_SIZE
     const lineH = size * 1.25
     const halfW = o.blank ? BLANK_WIDTH / 2 : Math.max(...lines.map((l) => textWidth(l, size))) / 2 + 1
@@ -89,14 +90,16 @@ class Layout {
     const gaps = Array.isArray(o.gap) ? o.gap : [o.gap ?? 6]
     const order = o.order ?? SPOTS
     let chosen: { at: Point; box: Box; cost: number } | undefined
-    const spots = gaps.flatMap((gap) => order.map(([dx, dy]) => ({ gap, dx, dy })))
-    for (const { gap, dx, dy } of spots) {
-      const len = Math.hypot(dx, dy) || 1
-      const at = { x: anchor.x + (dx / len) * gap + Math.sign(dx) * halfW, y: anchor.y + (dy / len) * gap + Math.sign(dy) * halfH }
-      const box = boxAround(at, halfW + 2, halfH + 1)
-      const cost = this.cost(box)
-      if (!chosen || cost < chosen.cost) chosen = { at, box, cost }
-      if (cost === 0) break
+    for (const gap of gaps) {
+      for (const [dx, dy] of order) {
+        const len = Math.hypot(dx, dy) || 1
+        const at = { x: anchor.x + (dx / len) * gap + Math.sign(dx) * halfW, y: anchor.y + (dy / len) * gap + Math.sign(dy) * halfH }
+        const box = boxAround(at, halfW + 2, halfH + 1)
+        const cost = this.cost(box)
+        if (!chosen || cost < chosen.cost) chosen = { at, box, cost }
+        if (cost === 0) break
+      }
+      if (chosen!.cost < (o.settle ?? 1)) break
     }
     const { at, box } = chosen!
     this.boxes.push(box)
@@ -297,7 +300,9 @@ function orbitFigure(s: SeasonsSettings): SeasonsFigure {
     const side = !above && Math.abs(out.x) > Math.abs(out.y) * 2.4
     const order = towards(out, side ? [0, 1] : undefined)
     const isLetter = s.labels === 'letters'
-    L.label(e.at, lines, { size: isLetter ? LETTER_SIZE : LABEL_SIZE, bold: isLetter, gap: e.r + (side ? e.r * 0.5 : 8), order, blank: s.labels === 'blank' })
+    // A wider gap, only when every near spot would cover text, an Earth's corner or the orbit.
+    const gap = e.r + (side ? e.r * 0.5 : 8)
+    L.label(e.at, lines, { size: isLetter ? LETTER_SIZE : LABEL_SIZE, bold: isLetter, gap: [gap, gap + 12], order, blank: s.labels === 'blank', settle: 3 })
   }
 
   if (!above && s.axis && s.polaris) {
@@ -356,10 +361,11 @@ function onePanel(L: Layout, s: SeasonsSettings, left: number, width: number, to
     axis: s.axis ? 'line' : 'none', polaris: s.axis && s.polaris, axisReach: 1.3,
   })
 
-  // Lettered latitudes on a meridian a little round from the axis, so the dots stay off it.
+  // Lettered latitudes on a meridian a little round from the axis toward the Sun,
+  // so the dots stay off the axis and on the daylight side.
   if (opts.lats) {
     for (const { letter, lat } of parseLatitudes(s.lats)) {
-      const p = project(lat, 30, view)
+      const p = project(lat, -30, view)
       if (!p.front) continue
       L.add({ kind: 'path', d: circlePath(p, 3.6), fill: INK })
       L.label(p, [letter], { size: 14, bold: true, gap: 5, order: [[1, 0], [-1, 0], [1, -1], [1, 1], [-1, -1], [-1, 1], [0, -1], [0, 1]] })

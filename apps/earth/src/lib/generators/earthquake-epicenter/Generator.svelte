@@ -11,13 +11,11 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import EpicenterFigure from './EpicenterFigure.svelte'
   import { answerLines } from './figure'
-  import { STARTERS } from './presets'
   import {
     BASES, BASE_NAMES, CIRCLES, COLUMN_MODES, MARKS, MARK_NAMES, MAX_STATIONS, NAMINGS, ROUNDS, ROUND_NAMES, SQUARE_KMS, VIEWS,
-    epicenterSettings, newSeed, stationNames, type EpicenterSettings, type View,
+    epicenterSettings, newSeed, stationNames, type View,
   } from './settings'
   import { parseClock } from '$lib/quake/travelTime'
 
@@ -28,11 +26,6 @@
 
   const answers = $derived(answerLines(clean))
   const shows = (key: string) => VIEWS.shows(clean.view, key)
-
-  const full = (preset: Partial<EpicenterSettings>) => epicenterSettings.tidy({ ...epicenterSettings.defaults, seed: clean.seed, ...preset })
-  /** A starting point keeps the current earthquake, so the map and table stay a pair. */
-  const sameAs = (preset: Partial<EpicenterSettings>) => gen.same(clean, full(preset))
-  const start = (preset: Partial<EpicenterSettings>) => gen.apply(full(preset))
 
   const NAMING_NAMES = { letters: 'A, B, C', numbers: '1, 2, 3', custom: 'Your own' }
   const CIRCLE_NAMES = { none: 'None', one: 'First', two: 'First two', all: 'All' }
@@ -97,12 +90,6 @@
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom
-        starts={STARTERS.filter((p) => p.view === clean.view)}
-        name={(p) => p.name}
-        isOn={(p) => sameAs(p.settings)}
-        pick={(p) => start(p.settings)}
-      />
       <button type="button" class="btn-ghost new" onclick={() => (s.seed = newSeed())}>
         <Dices size={18} aria-hidden="true" />New earthquake
       </button>

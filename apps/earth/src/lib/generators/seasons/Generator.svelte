@@ -11,12 +11,11 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import SeasonsFigure from './SeasonsFigure.svelte'
   import { answerLines } from './figure'
   import {
-    DATES, DATE_NAMES, HEMISPHERES, HEMISPHERE_NAMES, LABELS, LABEL_NAMES, MAX_TILT, POSITIONS, RAYS, RAY_NAMES, SEASON_VIEWS, STARTERS,
-    roundHalf, seasonsSettings, starterSettings, type SeasonView, type Starter,
+    DATES, DATE_NAMES, HEMISPHERES, HEMISPHERE_NAMES, LABELS, LABEL_NAMES, MAX_TILT, POSITIONS, RAYS, RAY_NAMES, SEASON_VIEWS,
+    roundHalf, seasonsSettings, type SeasonsSettings, type SeasonView,
   } from './settings'
 
   const gen = generatorState(seasonsSettings, 'seasons')
@@ -28,14 +27,17 @@
   const orbit = $derived(clean.view !== 'one')
   const answers = $derived(answerLines(clean))
 
-  const isStarter = (st: Starter) => gen.same(clean, starterSettings(st))
-  const viewStarters = $derived(STARTERS.filter((st) => st.view === clean.view))
-  /** The thumbnail for each view: its first starting point, without words. */
+  /** The thumbnail for each view, without words. */
+  const THUMB_SETTINGS: Record<SeasonView, Partial<SeasonsSettings>> = {
+    around: {},
+    above: { positions: '8' },
+    one: { tropics: true, polar: true },
+  }
   const thumbs = Object.fromEntries(
-    SEASON_VIEWS.ids.map((v) => {
-      const st = STARTERS.find((x) => x.view === v)!
-      return [v, seasonsSettings.tidy({ ...starterSettings(st), labels: 'none', calloutPole: false, calloutEquator: false, lats: '', answerKey: false, compare: false })]
-    }),
+    SEASON_VIEWS.ids.map((v) => [
+      v,
+      seasonsSettings.tidy({ ...seasonsSettings.defaults, ...THUMB_SETTINGS[v], view: v, labels: 'none', calloutPole: false, calloutEquator: false }),
+    ]),
   ) as Record<SeasonView, typeof clean>
 
   const earthSummary = $derived(
@@ -131,7 +133,6 @@
         </HelpTip>
       </div>
       <ViewPicker views={SEASON_VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom starts={viewStarters} name={(st) => st.name} isOn={isStarter} pick={(st) => gen.apply(starterSettings(st))} />
     </section>
   {/snippet}
 

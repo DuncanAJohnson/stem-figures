@@ -1,13 +1,13 @@
 // Tests for Latitude and Longitude: reading points, the settings' defaults
 // and tidying, the globe's clipping to its front, the polar map's
-// orientation, labels that always name the hemisphere, and every starting
-// point building.
+// orientation, labels that always name the hemisphere, and every example
+// building.
 
 import { describe, expect, it } from 'vitest'
 import { project, type GlobeView } from '$lib/astro/sphere'
 import { answerLines, buildLatLon, clipToFront, describe as describeFigure, pointText } from './figure'
 import { LAND, coastsOf, densify } from './land'
-import { STARTING_POINTS } from './presets'
+import { EXAMPLES } from './examples'
 import { VIEWS, calloutsOf, formatPoints, latLonSettings, parsePoints, type LatLonSettings } from './settings'
 
 const make = (changes: Partial<LatLonSettings>) => latLonSettings.tidy({ ...latLonSettings.defaults, ...changes })
@@ -204,22 +204,20 @@ describe('continents', () => {
   it('puts Africa in front when the globe faces 20° E', () => {
     const v: GlobeView = { cx: 0, cy: 0, r: 100, lon0: 20, tilt: 0, roll: 0 }
     expect(project(0, 20, v).front).toBe(true)
-    const africa = LAND.find((r) => r.some(([lat, lon]) => lat === -34.8 && lon === 20))!
+    // Natural Earth joins Africa to Eurasia at Suez; find it by Cape Agulhas.
+    const africa = LAND.find((r) => r.some(([lat, lon]) => Math.abs(lat + 34.8) < 0.6 && Math.abs(lon - 20) < 0.6))!
     expect(clipToFront(africa, v)).not.toBeNull()
   })
 })
 
-describe('starting points', () => {
-  it('has one for every example in the plan, grouped by view', () => {
-    expect(STARTING_POINTS.map((p) => p.name)).toEqual([
-      'Labeled grid globe', 'Continents with latitude only', 'Lettered points to locate', 'Callouts left blank',
-      'Looking down on the North Pole', 'Flat grid map', 'Polaris altitude equals latitude',
-    ])
-    for (const p of STARTING_POINTS) expect(p.settings.view).toBe(p.view)
+describe('examples', () => {
+  it('covers every view', () => {
+    const views = new Set(EXAMPLES.map((e) => make(e.settings).view))
+    expect([...views].sort()).toEqual([...VIEWS.ids].sort())
   })
   it('builds every one, with labels and a size', () => {
-    for (const p of STARTING_POINTS) {
-      const f = buildLatLon(p.settings)
+    for (const e of EXAMPLES) {
+      const f = buildLatLon(make(e.settings))
       expect(f.width).toBeGreaterThan(200)
       expect(f.height).toBeGreaterThan(200)
       expect(f.labels.length + f.blanks.length).toBeGreaterThan(0)

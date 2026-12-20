@@ -1,6 +1,6 @@
 // Seasons: the science (seasons by hemisphere, the direct ray, day length,
 // axes parallel and lines that follow the tilt), the settings, and every
-// starting point building.
+// example building.
 
 import { describe, expect, it } from 'vitest'
 import { project } from '$lib/astro/sphere'
@@ -8,7 +8,8 @@ import { answerLines, buildSeasons, oneEarthView } from './figure'
 import {
   dayLength, directRayLatitude, noonAltitude, orbitPositions, parseLatitudes, positionOf, seasonLabel, seasonOn,
 } from './science'
-import { STARTERS, seasonsSettings, starterSettings, type SeasonsSettings } from './settings'
+import { EXAMPLES } from './examples'
+import { seasonsSettings, type SeasonsSettings } from './settings'
 
 const make = (over: Partial<SeasonsSettings>) => seasonsSettings.tidy({ ...seasonsSettings.defaults, ...over })
 
@@ -157,10 +158,10 @@ describe('settings', () => {
     expect(seasonsSettings.defaults.view).toBe('around')
   })
 
-  it('builds every starting point at every tilt without throwing', () => {
-    for (const st of STARTERS)
+  it('builds every example at every tilt without throwing', () => {
+    for (const ex of EXAMPLES)
       for (const tilt of [0, 23.5, 45, 90]) {
-        const s = { ...starterSettings(st), tilt, polaris: true, perihelion: true, calloutCircle: true }
+        const s = { ...make(ex.settings), tilt, polaris: true, perihelion: true, calloutCircle: true }
         const fig = buildSeasons(s)
         expect(fig.shapes.length).toBeGreaterThan(5)
         expect(JSON.stringify(fig)).not.toMatch(/NaN|Infinity/)
@@ -168,7 +169,7 @@ describe('settings', () => {
       }
   })
 
-  it('gives each view at least one starting point', () => {
-    expect(new Set(STARTERS.map((s) => s.view))).toEqual(new Set(['around', 'above', 'one']))
+  it('gives each view at least one example', () => {
+    expect(new Set(EXAMPLES.map((ex) => make(ex.settings).view))).toEqual(new Set(['around', 'above', 'one']))
   })
 })

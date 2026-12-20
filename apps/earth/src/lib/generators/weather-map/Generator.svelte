@@ -1,7 +1,9 @@
 <script lang="ts">
   // Weather Map: a correct mid-latitude weather map in one click. A low with
   // a cold front and a warm front, a high and a low, or a low alone, with
-  // isobars every 4 mb or isotherms every 10 °F traced through it. Either the
+  // isobars or isotherms traced through it. The teacher sets the numbers: the
+  // L's and H's central pressures, the coldest and warmest temperatures, and
+  // how far apart the lines are. Either the
   // lines are drawn (with H and L, fronts, air masses and line numbers to turn
   // off) or only plotted values are, for students to connect. Lettered
   // points ask where the wind is fastest.
@@ -13,12 +15,13 @@
   import { WEATHER_SETUPS } from '$lib/contour/field'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import MapDrawing from './MapDrawing.svelte'
   import WeatherMapFigure from './WeatherMapFigure.svelte'
   import { MAP_H, MAP_W, buildWeatherMap } from './figure'
-  import { LINES, LINE_NAMES, MAX_POINTS, SETUPS, VIEWS, hasFronts, newSeed, weatherSettings, type View } from './settings'
-  import { STARTS, settingsFor, startOf } from './starts'
+  import {
+    HIGH_P, ISOBAR_STEPS, ISOTHERM_STEPS, LINES, LINE_NAMES, LOW_P, MAX_POINTS, SETUPS, TEMP, VIEWS,
+    hasFronts, hasHigh, newSeed, weatherSettings, type View,
+  } from './settings'
 
   const gen = generatorState(weatherSettings, 'weather-map')
   const s = gen.s
@@ -27,12 +30,6 @@
 
   const map = $derived(buildWeatherMap(clean))
   const fronted = $derived(hasFronts(clean))
-  const startId = $derived(startOf(clean))
-
-  function chooseStart(id: string) {
-    const start = STARTS.find((x) => x.id === id)
-    if (start) gen.apply(settingsFor(start, gen.snapshot()))
-  }
 
   /** Each view's button picture: today's map drawn small, without numbers. */
   const thumbs = $derived(
@@ -78,19 +75,14 @@
       <div class="head-row">
         <h2 class="card-head">View</h2>
         <HelpTip id="weather-map-tip" label="How the map is made">
-          Each map is built from one pressure field and one temperature field, so the lines, the H and L, and any plotted
-          numbers always agree. Isobars are every 4 mb and isotherms every 10 °F; lines of different values never cross.
+          Each map is built from one pressure field and one temperature field, stretched to your numbers, so the L and H read
+          the pressures you set and the lines, central pressures and any plotted numbers always agree. Lines fall on
+          multiples of the interval, and lines of different values never cross.
           Fronts start at the low in a trough of lower pressure, with the cold front trailing south-west and the warm front
           running east. Their symbols point the way each front moves.
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom
-        starts={STARTS.filter((x) => x.view === clean.view)}
-        name={(x) => x.name}
-        isOn={(x) => startId === x.id}
-        pick={(x) => chooseStart(x.id)}
-      />
       <div class="row">
         <label class="field grow">
           <span>Weather</span>
@@ -110,6 +102,43 @@
           {/each}
         </div>
       </div>
+      {#if clean.lines === 'isobars'}
+        <div class="numbers">
+          <label class="field">
+            <span>Low (L), mb</span>
+            <input type="number" min={LOW_P.min} max={LOW_P.max} bind:value={s.lowP} />
+          </label>
+          {#if hasHigh(clean)}
+            <label class="field">
+              <span>High (H), mb</span>
+              <input type="number" min={HIGH_P.min} max={HIGH_P.max} bind:value={s.highP} />
+            </label>
+          {/if}
+          <label class="field">
+            <span>Every</span>
+            <select bind:value={s.isobarStep}>
+              {#each ISOBAR_STEPS as n (n)}<option value={n}>{n} mb</option>{/each}
+            </select>
+          </label>
+        </div>
+      {:else}
+        <div class="numbers">
+          <label class="field">
+            <span>Coldest, °F</span>
+            <input type="number" min={TEMP.min} max={TEMP.max - 20} bind:value={s.coldT} />
+          </label>
+          <label class="field">
+            <span>Warmest, °F</span>
+            <input type="number" min={TEMP.min + 20} max={TEMP.max} bind:value={s.warmT} />
+          </label>
+          <label class="field">
+            <span>Every</span>
+            <select bind:value={s.isothermStep}>
+              {#each ISOTHERM_STEPS as n (n)}<option value={n}>{n} °F</option>{/each}
+            </select>
+          </label>
+        </div>
+      {/if}
       <label class="field">
         <span>Lettered points</span>
         <select bind:value={s.points}>
@@ -151,6 +180,8 @@
   .head-row { display: flex; align-items: center; justify-content: space-between; }
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.88rem; min-width: 0; }
   .field select { font-weight: 400; }
+  .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .numbers input { width: 100%; font-weight: 400; }
   .row { display: flex; align-items: flex-end; gap: 0.5rem; }
   .grow { flex: 1; }
   .new { padding: 0.5rem 0.8rem; font-size: 0.9rem; white-space: nowrap; }

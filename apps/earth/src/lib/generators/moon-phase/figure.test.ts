@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fractionLit, litFacePath } from '../../astro/lighting'
 import { answerLines, buildMoonFace, describe as describeFigure, oneAngle, percentText, phaseName, rowAngles } from './figure'
-import { STARTERS } from './presets'
+import { EXAMPLES } from './examples'
 import { moonPhaseSettings, type MoonPhaseSettings } from './settings'
 
 const settingsOf = (query: string) => moonPhaseSettings.fromParams(new URLSearchParams(query))
@@ -87,7 +87,7 @@ describe('the row view', () => {
   })
 
   it('splits into two rows that don’t overlap', () => {
-    const f = buildMoonFace(tidy(STARTERS.find((p) => p.name === 'All eight phases in order')!.settings))
+    const f = buildMoonFace(tidy(EXAMPLES.find((p) => p.slug === 'eight-phases-of-the-moon-diagram')!.settings))
     expect(new Set(f.faces.map((x) => x.y)).size).toBe(2)
     const words = f.words.filter((w) => w.text)
     for (const a of words)
@@ -131,10 +131,9 @@ describe('settings', () => {
     expect(moonPhaseSettings.toQuery(moonPhaseSettings.defaults)).toBe('')
   })
 
-  it('every starting point builds and describes itself', () => {
-    for (const p of STARTERS) {
+  it('every example builds and describes itself', () => {
+    for (const p of EXAMPLES) {
       const s = tidy(p.settings)
-      expect(s.view).toBe(p.view)
       const f = buildMoonFace(s)
       expect(f.faces.length).toBeGreaterThan(0)
       expect(f.width).toBeGreaterThan(0)

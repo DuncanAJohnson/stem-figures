@@ -5,13 +5,14 @@ import type { GeneratorCopy } from '$lib/site/generatorCopy'
 export const copy: GeneratorCopy = {
   heading: 'Weather Map',
   intro: [
-    'Make a weather map for a test or worksheet in one click: a low with a cold front and a warm front, a high and a low, or a low on its own, with isobars every 4 mb or isotherms every 10 °F. Press New map for a different one.',
-    'Every map comes from one pressure field and one temperature field, so the lines, the H and L, the central pressures and any plotted numbers always agree. Turn a piece off to make it the question, or switch to plotted values and have students draw the lines themselves.',
+    'Make a weather map for a test or worksheet in one click: a low with a cold front and a warm front, a high and a low, or a low on its own, with isobars or isotherms. You set the numbers: the pressure at the L and the H, the coldest and warmest temperatures, and how far apart the lines are. Press New map for a different layout with the same numbers.',
+    'Every map comes from one pressure field and one temperature field, so the lines, the central pressures and any plotted numbers always agree with each other and with your numbers. Turn a piece off to make it the question, or switch to plotted values and have students draw the lines themselves.',
   ],
   settings: [
     'View: a map with its lines drawn, or plotted values only for students to connect.',
     'Weather: a low with fronts, a high and a low, or a low only, and New map for another layout.',
-    'Lines: isobars every 4 mb, or dashed isotherms every 10 °F.',
+    'Lines: isobars, or dashed isotherms.',
+    'Numbers: for isobars, the central pressure of the low and the high in millibars, and isobars every 2 or 4 mb. For isotherms, the coldest and warmest temperatures on the map in °F, and isotherms every 5 or 10 °F.',
     'Show: H and L, the cold and warm fronts, the cP and mT air masses, and the numbers on the lines (with the central pressures).',
     'Lettered points: up to four, placed so one sits where the isobars crowd together.',
     'A chart title, and an answer key that names the fronts and air masses, gives each point’s reading and says where the wind is fastest.',
@@ -27,7 +28,11 @@ export const copy: GeneratorCopy = {
     },
     {
       q: 'Does the central pressure match the isobars?',
-      a: 'Yes. The number by the L is always lower than the innermost isobar around it and higher than the next 4 mb value down, and the H works the same way the other direction.',
+      a: 'Yes. The L is the lowest point on the map and reads exactly the pressure you set, and the H is the highest. Every isobar is a multiple of the interval between them, so with a 990 mb low and 4 mb isobars the innermost ring is 992 mb.',
+    },
+    {
+      q: 'Can I make the map match a test question?',
+      a: 'Yes. Type the central pressures, or the coldest and warmest temperatures, and pick the interval. The lines, their labels, the plotted values and the answer key all follow from those numbers. New map moves the systems around but keeps your numbers.',
     },
     {
       q: 'How do the lettered points help with wind questions?',
@@ -38,6 +43,6 @@ export const copy: GeneratorCopy = {
       a: 'Not on this map. Make them with the Station Model generator and set them beside the map on your page.',
     },
   ],
-  imageAlt: 'A weather map with isobars every 4 mb, a low with a cold front and a warm front, and a high to the east.',
+  imageAlt: 'A weather map with isobars every 4 mb around a 986 mb low with a cold front and a warm front, cP and mT air masses, and a 1028 mb high to the south-east.',
   educationalLevel: ['Middle school', 'High school'],
 }

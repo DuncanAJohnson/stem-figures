@@ -1,10 +1,11 @@
 // Topographic Map's settings, as they appear in the page address: the view
 // (the map alone, or the map with a profile along A–B under it), the terrain
 // and its seed, the contour interval and relief, how contours are labeled,
-// the stream, lettered points, the profile, and the map's furniture.
+// the stream, the lettered points the teacher places by clicking the map,
+// line A–B and the profile, and the map's furniture.
 
 import { figureTextFields } from '$shared/figureText'
-import { bool, choice, defineSettings, number } from '$shared/settings'
+import { bool, choice, defineSettings, number, text } from '$shared/settings'
 import { defineViews } from '$lib/shared/views'
 
 export const VIEWS = defineViews(
@@ -53,6 +54,35 @@ export type Hilltop = keyof typeof HILLTOPS
 export const MAX_SEED = 999999
 export const newSeed = () => 1 + Math.floor(Math.random() * MAX_SEED)
 
+/** The map's size in figure pixels (figure.ts draws it this size), and how close to its edge a point may sit. */
+export const MAP_WIDTH = 600
+export const MAP_HEIGHT = 418
+const EDGE = 6
+/** At most this many lettered points. */
+export const MAX_POINTS = 8
+
+export interface Spot {
+  x: number
+  y: number
+}
+
+/** Spots on the map as they're written in the address: "312x140_400x220", whole pixels from the map's top left. */
+export function readSpots(written: string, max = MAX_POINTS): Spot[] {
+  const out: Spot[] = []
+  for (const pair of written.split('_')) {
+    const m = /^(-?\d+(?:\.\d+)?)x(-?\d+(?:\.\d+)?)$/.exec(pair.trim())
+    if (!m || out.length >= max) continue
+    out.push({
+      x: Math.min(MAP_WIDTH - EDGE, Math.max(EDGE, Math.round(Number(m[1])))),
+      y: Math.min(MAP_HEIGHT - EDGE, Math.max(EDGE, Math.round(Number(m[2])))),
+    })
+  }
+  return out
+}
+/** Spots written for the address, rounded and kept on the map. */
+export const writeSpots = (spots: Spot[], max = MAX_POINTS) =>
+  readSpots(spots.map((p) => `${p.x}x${p.y}`).join('_'), max).map((p) => `${p.x}x${p.y}`).join('_')
+
 export const topoSettings = defineSettings({
   view: VIEWS.field,
   terrain: choice(TERRAIN_CHOICES, 'hill'),
@@ -67,7 +97,10 @@ export const topoSettings = defineSettings({
   steepSide: choice(Object.keys(STEEP_SIDES) as (keyof typeof STEEP_SIDES)[], 'east'),
   stream: bool(true),
   flowArrow: bool(false),
-  points: number({ min: 0, max: 6, fallback: 3 }),
+  /** Lettered points, in the order placed: A, B, C… (from C in Map and profile). */
+  points: text('', 200),
+  /** Line A–B's ends, or empty for a line across the middle of the land. */
+  line: text('', 40),
   profile: choice(Object.keys(PROFILES) as ProfileMode[], 'blank'),
   scale: choice(Object.keys(SCALES) as ScaleChoice[], 'km'),
   north: bool(true),
@@ -78,20 +111,16 @@ export const topoSettings = defineSettings({
   ...s,
   seed: Math.round(s.seed),
   relief: Math.round(s.relief),
-  points: Math.round(s.points),
+  points: writeSpots(readSpots(s.points)),
+  line: lineOf(s.line),
   // The base sits on a contour, so the lowest line is one interval above it.
   base: Math.round(s.base / Number(s.interval)) * Number(s.interval),
 }))
 
 export type TopoSettings = typeof topoSettings.defaults
 
-/** Starting points, grouped by view: each lists only what differs from the defaults. */
-export const STARTERS: { name: string; settings: Partial<TopoSettings> }[] = [
-  { name: 'Hill with lettered points', settings: { hilltop: 'mark' } },
-  { name: 'Stream valley', settings: { terrain: 'valley', seed: 3, interval: '20', base: 300, relief: 10, points: 2, flowArrow: false } },
-  { name: 'Depression inside a hill', settings: { terrain: 'depression', seed: 5, relief: 9, points: 1, labels: 'all' } },
-  { name: 'Steep side and gentle side', settings: { terrain: 'steep', steepSide: 'east', seed: 11, relief: 9, points: 2 } },
-  { name: 'Spot elevations to contour', settings: { spots: true, points: 0 } },
-  { name: 'Profile along A–B', settings: { view: 'profile', seed: 4, relief: 9, points: 0, profile: 'drawn' } },
-]
-export const startersFor = (view: View) => STARTERS.filter((p) => (p.settings.view ?? 'map') === view)
+/** Line A–B as written: two ends, or nothing. */
+function lineOf(written: string): string {
+  const ends = readSpots(written, 2)
+  return ends.length === 2 ? writeSpots(ends) : ''
+}

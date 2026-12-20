@@ -1,13 +1,15 @@
 <script lang="ts">
-  // A view's small picture for the View buttons: just the traces of its
-  // first starting point, with no words, so it reads at button size.
+  // A view's small picture for the View buttons: just its traces, with no
+  // words, so it reads at button size.
   import { INK } from '$lib/shared/geom'
   import { buildSeismogram } from './figure'
-  import { STARTS, startSettings, type View } from './settings'
+  import { startSettings, type SeismogramSettings, type View } from './settings'
 
   let { view }: { view: View } = $props()
 
-  const fig = $derived(buildSeismogram(startSettings({ ...STARTS[view][0].settings, name1: '', name2: '', name3: '', name4: '', arrivals: 'none', gap: 'none' })))
+  const SHOWN: Record<View, Partial<SeismogramSettings>> = { one: { view: 'one' }, stacked: { view: 'stacked', count: 3 } }
+  const blank = { name1: '', name2: '', name3: '', name4: '', arrivals: 'none', gap: 'none' } as const
+  const fig = $derived(buildSeismogram(startSettings({ ...SHOWN[view], ...blank })))
 </script>
 
 <svg viewBox="0 -4 {fig.axis.x2 + 8} {fig.axis.y + 18}" preserveAspectRatio="xMidYMid meet">

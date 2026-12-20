@@ -1,42 +1,87 @@
 // Weather Map's builder: the science (central pressures that fit the
 // isobars, fronts with symbols on the side they move toward, plotted values
-// that agree with the field), settings tidying, and every starting point.
+// that agree with the field), the teacher's numbers (the L and H read the set
+// pressures, lines fall on multiples of the interval), settings tidying, and
+// every example.
 import { describe, expect, it } from 'vitest'
 import { allIsolines, levelsBetween } from '$lib/contour/contour'
-import { range, sample, weather } from '$lib/contour/field'
+import { range, sample, valueAt, weather } from '$lib/contour/field'
 import { segmentsOf } from '$lib/shared/placement'
-import { NX, NY, SCALE, blurred, buildWeatherMap, centralPressure, extremeNear, sideToward } from './figure'
-import { SETUPS, weatherSettings, type WeatherSettings } from './settings'
-import { STARTS, settingsFor, startOf } from './starts'
+import { NX, NY, SCALE, blurred, buildWeatherMap, sideToward, weatherFor } from './figure'
+import { EDGE_P, SETUPS, weatherSettings, type WeatherSettings } from './settings'
+import { EXAMPLES } from './examples'
 
 const d = weatherSettings.defaults
 const make = (o: Partial<WeatherSettings>) => weatherSettings.tidy({ ...d, ...o })
 
-describe('central pressure', () => {
-  it('sits between the innermost isobar and the next one in', () => {
-    for (const v of [988.1, 989.9, 990.5, 991.7, 991.99]) {
-      const c = centralPressure(v, -1)
-      expect(c).toBeGreaterThan(988)
-      expect(c).toBeLessThan(992)
-    }
-    for (const v of [1024.01, 1025.5, 1027.9]) {
-      const c = centralPressure(v, 1)
-      expect(c).toBeGreaterThan(1024)
-      expect(c).toBeLessThan(1028)
+describe("the teacher's numbers", () => {
+  it('reads the set central pressures at the L and H, the lowest and highest values on the map', () => {
+    for (const setup of SETUPS)
+      for (let seed = 1; seed < 20; seed++)
+        for (const [lowP, highP] of [[990, 1028], [984, 1032], [1000, 1020], [962, 1044]]) {
+          const s = make({ setup, seed, lowP, highP })
+          const { wx, lowGrid, highGrid } = weatherFor(s)
+          const { min, max } = range(wx.pressure)
+          expect(valueAt(wx.pressure, lowGrid.x, lowGrid.y)).toBe(lowP)
+          expect(min).toBe(lowP)
+          if (setup === 'lowOnly') {
+            expect(highGrid).toBeNull()
+            expect(max).toBe(EDGE_P)
+          } else {
+            expect(valueAt(wx.pressure, highGrid!.x, highGrid!.y)).toBe(highP)
+            expect(max).toBe(highP)
+          }
+        }
+  })
+  it('prints the set central pressures beside the L and H', () => {
+    const map = buildWeatherMap(make({ setup: 'highAndLow', lowP: 986, highP: 1034 }))
+    expect(map.centers.map((c) => [c.kind, c.pressure?.text])).toEqual([['L', '986'], ['H', '1034']])
+    const key = buildWeatherMap(make({ setup: 'highAndLow', lowP: 986, highP: 1034, lineLabels: false }))
+    expect(key.answer).toContain('Low (L): 986 mb, high (H): 1034 mb')
+  })
+  it('draws every isobar at a multiple of the interval, strictly between the L and H', () => {
+    for (const isobarStep of ['2', '4'] as const)
+      for (const [lowP, highP] of [[990, 1028], [992, 1024], [971, 1043]]) {
+        const step = Number(isobarStep)
+        const map = buildWeatherMap(make({ setup: 'highAndLow', lowP, highP, isobarStep }))
+        const levels = [...new Set(map.lines.map((l) => l.level))].sort((a, b) => a - b)
+        expect(levels.every((l) => l % step === 0)).toBe(true)
+        // Every multiple between them, and none at the centers themselves.
+        const want: number[] = []
+        for (let v = lowP + 1; v < highP; v++) if (v % step === 0) want.push(v)
+        expect(levels).toEqual(want)
+        for (const l of map.lineLabels) expect(Number(l.text) % step).toBe(0)
+        expect(map.note).toBe(`Isobars every ${step} mb`)
+      }
+  })
+  it('runs the isotherms from the coldest to the warmest temperature at the interval', () => {
+    for (const isothermStep of ['5', '10'] as const)
+      for (const [coldT, warmT] of [[30, 80], [-10, 40], [42, 91]]) {
+        const step = Number(isothermStep)
+        const s = make({ lines: 'isotherms', coldT, warmT, isothermStep })
+        const { min, max } = range(weatherFor(s).wx.temperature)
+        expect([min, max]).toEqual([coldT, warmT])
+        const map = buildWeatherMap(s)
+        const levels = [...new Set(map.lines.map((l) => l.level))].sort((a, b) => a - b)
+        const want: number[] = []
+        for (let v = coldT + 1; v < warmT; v++) if (((v % step) + step) % step === 0) want.push(v)
+        expect(levels).toEqual(want)
+        for (const l of map.lineLabels) expect(l.text).toMatch(new RegExp(`^-?\\d+°F$`))
+        expect(map.note).toBe(`Isotherms every ${step} °F`)
+      }
+  })
+  it('gives lettered points a reading band one interval wide', () => {
+    const map = buildWeatherMap(make({ setup: 'highAndLow', isobarStep: '2', points: 3, answerKey: true }))
+    const line = map.answer.find((a) => a.startsWith('A:'))!
+    for (const m of line.matchAll(/(\d+)–(\d+) mb/g)) {
+      expect(Number(m[2]) - Number(m[1])).toBe(2)
+      expect(Number(m[1]) % 2).toBe(0)
     }
   })
-  it('matches the drawn map for many seeds', () => {
-    for (let seed = 1; seed < 30; seed++) {
-      const wx = weather('highAndLow', NX, NY, seed)
-      const low = extremeNear(wx.pressure, wx.lows[0], 10, -1)
-      const { min } = range(wx.pressure)
-      // The L is at the field's lowest point.
-      expect(sample(wx.pressure, low.x, low.y)).toBeCloseTo(min, 5)
-      const levels = levelsBetween(min, 1100, 4)
-      const c = centralPressure(min, -1)
-      expect(c).toBeLessThan(levels[0])
-      expect(c).toBeGreaterThan(levels[0] - 4)
-    }
+  it('keeps the temperatures at least 20 °F apart and the pressures whole', () => {
+    expect(make({ coldT: 50, warmT: 45 })).toMatchObject({ coldT: 50, warmT: 70 })
+    expect(make({ lowP: 900, highP: 2000 })).toMatchObject({ lowP: 940, highP: 1060 })
+    expect(make({ lowP: 991.4 })).toMatchObject({ lowP: 991 })
   })
 })
 
@@ -109,9 +154,9 @@ describe('lines', () => {
 
 describe('plotted values and points', () => {
   it('plots values that agree with the field the lines come from', () => {
-    const s = make({ view: 'values', setup: 'highAndLow' })
+    const s = make({ view: 'values', setup: 'highAndLow', lowP: 978, highP: 1040 })
     const map = buildWeatherMap(s)
-    const wx = weather('highAndLow', NX, NY, s.seed)
+    const { wx } = weatherFor(s)
     for (const v of map.values) expect(Math.abs(Number(v.text) - sample(wx.pressure, v.at.x / SCALE, v.at.y / SCALE))).toBeLessThanOrEqual(0.5)
   })
   it('places up to four lettered points and names where the wind is fastest', () => {
@@ -132,12 +177,8 @@ describe('settings', () => {
     const s = weatherSettings.tidy({ view: 'side', setup: 'storm', lines: 'wind', points: 9, seed: 2.6 })
     expect(s).toMatchObject({ view: 'lines', setup: 'lowWithFronts', lines: 'isobars', points: 4, seed: 3 })
   })
-  it('builds every starting point, every setup and every view without throwing', () => {
-    for (const start of STARTS) {
-      const s = settingsFor(start, d)
-      expect(startOf(s)).toBe(start.id)
-      expect(() => buildWeatherMap({ ...s, answerKey: true })).not.toThrow()
-    }
+  it('builds every example, every setup and every view without throwing', () => {
+    for (const ex of EXAMPLES) expect(() => buildWeatherMap(make({ ...ex.settings, answerKey: true }))).not.toThrow()
     for (const setup of SETUPS)
       for (const view of ['lines', 'values'] as const)
         for (const lines of ['isobars', 'isotherms'] as const)

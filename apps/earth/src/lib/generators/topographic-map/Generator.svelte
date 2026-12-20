@@ -2,22 +2,22 @@
   // Topographic Map: contour lines traced from seeded land (one hill, two
   // peaks, a ridge, a stream valley, a hill with a depression, or a steep
   // side), with index contours bold and labeled, hilltop ×'s, hachures,
-  // lettered points on contour lines, and either the map alone or the map
-  // with line A–B and a profile grid under it.
-  import { Dices, Layers, MapPin, Compass, Type } from '@lucide/svelte'
+  // lettered points the teacher places by clicking the map, and either the
+  // map alone or the map with line A–B and a profile grid under it.
+  import { Dices, Layers, MapPin, Compass, Type, X } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import Section from '$shared/Section.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import Thumb from './Thumb.svelte'
   import TopoFigure from './TopoFigure.svelte'
-  import { answerLines, terrainOf } from './figure'
+  import type { Point } from '$lib/shared/geom'
+  import { answerLines, buildTopo, elevationOf, MIN_LINE, terrainOf } from './figure'
   import {
-    CONTOUR_LABELS, HILLTOPS, INDEX_EVERY, INTERVALS, PROFILES, SCALES, STEEP_SIDES, TERRAIN_CHOICES, TERRAIN_NAMES, UNITS, VIEWS,
-    newSeed, startersFor, topoSettings, type TopoSettings,
+    CONTOUR_LABELS, HILLTOPS, INDEX_EVERY, INTERVALS, MAX_POINTS, PROFILES, SCALES, STEEP_SIDES, TERRAIN_CHOICES, TERRAIN_NAMES, UNITS, VIEWS,
+    newSeed, readSpots, topoSettings, writeSpots, type Spot,
   } from './settings'
 
   const gen = generatorState(topoSettings, 'topographic-map')
@@ -27,11 +27,37 @@
 
   const kind = $derived(terrainOf(clean.terrain, clean.seed))
   const spotsOnly = $derived(clean.view === 'map' && clean.spots)
-  const answers = $derived(answerLines(clean))
-  const starters = $derived(startersFor(clean.view))
+  const fig = $derived(buildTopo(clean))
+  const answers = $derived(answerLines(clean, fig))
+  const profileView = $derived(clean.view === 'profile')
 
-  const full = (over: Partial<TopoSettings>) => topoSettings.tidy({ ...topoSettings.defaults, ...over })
-  const sameAs = (over: Partial<TopoSettings>) => gen.same(clean, full(over))
+  // Clicks on the map add the next lettered point, or, after "Draw line A–B", set the line's two ends.
+  let drawingLine = $state(false)
+  let lineStart = $state<Spot | null>(null)
+  let tooShort = $state(false)
+  const spots = $derived(readSpots(clean.points))
+
+  function pick(at: Point) {
+    const spot = { x: Math.round(at.x), y: Math.round(at.y) }
+    if (drawingLine && profileView) {
+      if (!lineStart) return void (lineStart = spot)
+      if (Math.hypot(spot.x - lineStart.x, spot.y - lineStart.y) < MIN_LINE) return void (tooShort = true)
+      s.line = writeSpots([lineStart, spot], 2)
+      return stopLine()
+    }
+    if (spots.length < MAX_POINTS) s.points = writeSpots([...spots, spot])
+  }
+  function startLine() {
+    drawingLine = true
+    lineStart = null
+    tooShort = false
+  }
+  function stopLine() {
+    drawingLine = false
+    lineStart = null
+    tooShort = false
+  }
+  const removePoint = (i: number) => (s.points = writeSpots(spots.filter((_, k) => k !== i)))
 
   const contourSummary = $derived(
     spotsOnly
@@ -40,8 +66,9 @@
   )
   const pointSummary = $derived(
     [
-      clean.points ? `${clean.points} point${clean.points === 1 ? '' : 's'}` : 'No points',
-      clean.view === 'profile' && PROFILES[clean.profile].toLowerCase(),
+      spotsOnly ? 'No points' : fig.points.length ? fig.points.map((p) => p.text).join(', ') : 'No lettered points',
+      profileView && (clean.line ? 'your line A–B' : 'line A–B across the middle'),
+      profileView && PROFILES[clean.profile].toLowerCase(),
     ].filter(Boolean).join(', '),
   )
   const extrasSummary = $derived(
@@ -80,15 +107,14 @@
       <div class="head-row">
         <h2 class="card-head">View</h2>
         <HelpTip id="topo-tip" label="How the map is made">
-          The land is a smooth surface built from a few hills and hollows, nudged by the map number so each one is new.
+          The land is a smooth surface built from a few hills and hollows; New map shapes it differently each time.
           Contour lines are traced from it, so they never cross. Index contours are every 5th (or 4th) line counted from 0,
-          drawn bold and labeled. Lettered points sit on contour lines, so their elevations can be read exactly. The profile
-          rows are one contour interval apart and cover the whole range along A–B.
+          drawn bold and labeled. Click the map to put a lettered point there: a click near a contour line lands on the
+          line, so its elevation can be read exactly. The profile rows are one contour interval apart and cover the whole
+          range along A–B.
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-
-      <StartFrom starts={starters} name={(p) => p.name} isOn={(p) => sameAs(p.settings)} pick={(p) => gen.apply(full(p.settings))} />
 
       <label class="field">
         <span>Terrain</span>
@@ -98,13 +124,7 @@
       </label>
       {#if clean.terrain === 'random'}<p class="note">This map: {TERRAIN_NAMES[kind].toLowerCase()}.</p>{/if}
 
-      <div class="seed">
-        <label class="field">
-          <span>Map number</span>
-          <input type="number" min="1" max="999999" bind:value={s.seed} />
-        </label>
-        <button type="button" class="btn-ghost" onclick={() => (s.seed = newSeed())}><Dices size={18} aria-hidden="true" />New map</button>
-      </div>
+      <button type="button" class="btn-ghost new-map" onclick={() => (s.seed = newSeed())}><Dices size={18} aria-hidden="true" />New map</button>
 
       {#if kind === 'steep'}
         <div class="field">
@@ -163,14 +183,49 @@
       {@render check('Show the contour interval', s.showInterval, (v) => (s.showInterval = v))}
     </Section>
 
-    <Section title={clean.view === 'profile' ? 'Points and profile' : 'Lettered points'} icon={MapPin} summary={pointSummary}>
-      {#if !spotsOnly}
-        <label class="field">
-          <span>Lettered points{clean.view === 'profile' ? ' (from C)' : ''}</span>
-          <input type="number" min="0" max="6" bind:value={s.points} />
-        </label>
-      {:else}
+    <Section title={profileView ? 'Points and profile' : 'Lettered points'} icon={MapPin} summary={pointSummary} open>
+      {#if spotsOnly}
         <p class="note">Spot elevation maps have no lettered points.</p>
+      {:else}
+        {#if profileView}
+          <div class="field">
+            <span>Line A–B</span>
+            {#if drawingLine}
+              <p class="hint" role="status">
+                {tooShort ? 'That’s too close to A. Click farther away for B.' : lineStart ? 'Now click the map where B goes.' : 'Click the map where A goes.'}
+              </p>
+              <button type="button" class="btn-ghost small" onclick={stopLine}>Cancel</button>
+            {:else}
+              <p class="note">The profile runs from A to B, {clean.line ? 'along the line you drew' : 'across the middle of the land'}.</p>
+              <div class="row-btns">
+                <button type="button" class="btn-ghost small" onclick={startLine}>Draw line A–B</button>
+                {#if clean.line}<button type="button" class="btn-ghost small" onclick={() => (s.line = '')}>Across the middle</button>{/if}
+              </div>
+            {/if}
+          </div>
+        {/if}
+        <div class="field">
+          {#if profileView}<span>Lettered points (from C)</span>{/if}
+          {#if !drawingLine}
+            <p class="note">
+              {spots.length >= MAX_POINTS
+                ? `That’s the most (${MAX_POINTS}). Remove one to add another.`
+                : 'Click the map to add a point. A click near a contour line lands on the line.'}
+            </p>
+          {/if}
+          {#if fig.points.length}
+            <ul class="placed">
+              {#each fig.points as p, i (p.text)}
+                <li>
+                  <b>{p.text}</b>
+                  <span>{p.level !== null ? `on the ${elevationOf(p, clean.unit)} line` : elevationOf(p, clean.unit)}</span>
+                  <button type="button" class="remove" aria-label="Remove point {p.text}" onclick={() => removePoint(i)}><X size={16} aria-hidden="true" /></button>
+                </li>
+              {/each}
+            </ul>
+            <button type="button" class="btn-ghost small" onclick={() => (s.points = '')}>Clear points</button>
+          {/if}
+        </div>
       {/if}
       {#if VIEWS.shows(clean.view, 'profile')}
         <div class="field">
@@ -200,7 +255,7 @@
   {/snippet}
 
   {#snippet figure()}
-    <TopoFigure settings={clean} bind:svg />
+    <TopoFigure settings={clean} built={fig} bind:svg onpick={spotsOnly ? undefined : pick} pending={drawingLine && profileView ? lineStart : null} />
   {/snippet}
 </GeneratorPage>
 
@@ -209,9 +264,16 @@
   .inputs .field, .inputs .check { margin-bottom: 0; }
   .head-row { display: flex; align-items: center; justify-content: space-between; }
   .card-head { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .seed { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; }
-  .seed .btn-ghost { padding: 0.55rem 0.9rem; font-size: 0.92rem; }
-  .note { margin: 0; }
+  .new-map { align-self: flex-start; padding: 0.55rem 0.9rem; font-size: 0.92rem; }
+  .note, .hint { margin: 0; font-size: 0.85rem; }
+  .hint { font-weight: 700; color: var(--blue-dark); }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .btn-ghost.small { align-self: flex-start; padding: 0.4rem 0.75rem; font-size: 0.85rem; }
+  .placed { margin: 0.3rem 0 0.5rem; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 10px; }
+  .placed li { display: grid; grid-template-columns: 1.6rem 1fr auto; align-items: center; gap: 0.4rem; padding: 0.3rem 0.4rem 0.3rem 0.7rem; font-size: 0.88rem; }
+  .placed li + li { border-top: 1px solid var(--border); }
+  .remove { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+  .remove:hover { background: var(--blue-soft); color: inherit; }
   .readout { margin: 0; padding: 0.55rem 0.75rem; list-style: none; border-radius: 10px; background: var(--blue-soft); font-size: 0.85rem; font-weight: 600; }
   .readout li + li { margin-top: 0.2rem; }
   .segmented button { font-size: 0.8rem; }

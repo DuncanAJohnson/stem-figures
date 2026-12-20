@@ -1,26 +1,23 @@
 <script lang="ts">
   // Station Model: one weather station's readings round a circle, to decode
   // or to fill in. One large model, a labeled diagram with leader lines, or
-  // 2–4 models side by side as answer choices or the same station over time.
-  // Pressure is typed in mb and coded; the wind is drawn in knots.
-  import { BookOpen, Eye, Rows3, Tag, Thermometer, Type } from '@lucide/svelte'
+  // the same station at 2–6 times a few hours apart. Pressure is typed in mb
+  // and coded; the wind is drawn in knots.
+  import { BookOpen, Clock, Eye, Tag, Thermometer, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import Section from '$shared/Section.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
-  import { ITEM_LABELS, type ItemLabels } from '$lib/shared/row'
   import { COMPASS, KEYS, PRESENT_WEATHER, VISIBILITY, codePressure, isCalm, visibilityText, type PresentWeather } from '$lib/wx/station'
   import StationFigure from './StationFigure.svelte'
-  import { answerLines, questionFor, spreadWarning } from './figure'
+  import { answerLines, spreadWarning, timesOf } from './figure'
   import { knotsOf, trendText } from './model'
   import {
-    COVER_STEPS, DIFFERS, KEY_IDS, LABEL_STYLES, MAX_MB, MIN_MB, MODEL_SLOTS, OBSCURED, ROWS, TEXT_VALUES, VALUE_NAMES, VIEWS,
-    stationSettings, type Slot, type View,
+    COVER_STEPS, HOUR_STEPS, KEY_IDS, LABEL_STYLES, MAX_MB, MIN_MB, MODEL_SLOTS, NO_CLOCK, OBSCURED, TEXT_VALUES, VALUE_NAMES, VIEWS,
+    stationSettings, timeLabel, type View,
   } from './settings'
-  import { STARTS, type Start } from './starts'
 
   const gen = generatorState(stationSettings, 'station-model')
   const s = gen.s
@@ -28,43 +25,40 @@
   let svg = $state<SVGSVGElement>()
 
   const answers = $derived(answerLines(clean))
-  const series = $derived(clean.view === 'side' && clean.row === 'series')
+  const overTime = $derived(clean.view === 'time')
   const hasPrecip = $derived(KEYS[clean.key].precipitation)
+  const slots = $derived(MODEL_SLOTS.slice(0, clean.stations))
+  const times = $derived(timesOf(clean))
 
-  // Which model's readings are being edited (only a series has more than one).
-  let picked = $state<Slot>(1)
-  const slot = $derived<Slot>(series ? (Math.min(picked, clean.models) as Slot) : 1)
-  const f = <K extends string>(name: K) => `${name}${slot}` as `${K}${Slot}`
+  // The one model's fields are reading 1's.
+  const f = <K extends string>(name: K) => `${name}1` as `${K}1`
+  /** A reading's field for the over-time table. */
+  const at = <K extends string>(name: K, n: (typeof MODEL_SLOTS)[number]) => `${name}${n}` as `${K}${(typeof MODEL_SLOTS)[number]}`
 
   const MODE_NAMES = { shown: 'Shown', blank: 'Blank', off: 'Off' }
   const DRAWN_NAMES = { shown: 'Drawn', off: 'Off' }
   const LABEL_NAMES = { names: 'Names', letters: 'Letters', blank: 'Blank lines' }
-  const ROW_NAMES = { choices: 'Answer choices', series: 'Over time' }
-  const DIFFER_NAMES = { direction: 'Wind direction', speed: 'Wind speed', pressure: 'Air pressure', cover: 'Sky cover' }
   const UNIT_NAMES = { knots: 'Knots', mph: 'mph' }
+  const STATION_NAMES = { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6' }
+  const HOUR_NAMES = { 1: '1 h', 3: '3 h', 6: '6 h', 12: '12 h' }
+  /** Present weather names short enough for the table's narrow cells. */
+  const WX_SHORT: Record<PresentWeather, string> = {
+    none: 'None', rain: 'Rain', drizzle: 'Drizzle', snow: 'Snow', sleet: 'Sleet', freezingRain: 'Frz. rain', rainShowers: 'Showers',
+    snowShowers: 'Snow sh.', thunderstorms: 'T-storm', fog: 'Fog', smog: 'Smog', haze: 'Haze', hail: 'Hail',
+  }
+  const START_HOURS = [NO_CLOCK, ...Array.from({ length: 24 }, (_, h) => h)]
 
   const coverName = (c: number) =>
     c === OBSCURED ? 'Obscured' : c === 0 ? 'Clear' : c === 100 ? 'Overcast' : KEYS[clean.key].coverIn === 'tenths' ? `${c / 10}/10` : `${c}%`
-
-  /** A starting point keeps the chart title and answer key the teacher set. */
-  const startSettings = (x: Start) =>
-    stationSettings.tidy({
-      ...stationSettings.defaults,
-      ...x.settings,
-      view: x.view,
-      titleMode: clean.titleMode,
-      title: clean.title,
-      answerKey: clean.answerKey,
-    })
-  function start(x: Start) {
-    gen.apply(startSettings(x))
-    picked = 1
-  }
-  const startsHere = $derived(STARTS.filter((x) => x.view === clean.view))
+  /** Shorter sky cover names for the table's narrow cells. */
+  const coverShort = (c: number) => (c === OBSCURED ? 'Obsc.' : KEYS[clean.key].coverIn === 'tenths' ? `${c / 10}/10` : `${c}%`)
 
   const raw = $derived({ temp: s[f('temp')], dew: s[f('dew')] })
   const knots = $derived(knotsOf(clean[f('speed')], clean.units))
-  const warning = $derived(spreadWarning(clean, slot))
+  const warning = $derived(spreadWarning(clean, 1))
+  /** Over time: the times whose dew point was above the temperature, and those whose weather wants moist air. */
+  const dewFixed = $derived(slots.filter((n) => s[at('dew', n)] > s[at('temp', n)]).map((n) => times[n - 1]))
+  const dryWet = $derived(slots.filter((n) => spreadWarning(clean, n)).map((n) => times[n - 1]))
 
   const shownSummary = $derived(
     [
@@ -78,8 +72,9 @@
       .replace(/^./, (c) => c.toUpperCase()) || 'Every value shown',
   )
   const readingSummary = $derived(
-    `${clean[f('temp')]} °F, ${clean[f('mb')].toFixed(1)} mb, ${isCalm(knots) ? 'calm' : `${clean[f('dir')]} ${clean[f('speed')]} ${clean.units === 'mph' ? 'mph' : 'kt'}`}`,
+    overTime ? `${clean.stations} times, ${times[0]} to ${times[times.length - 1]}` : `${clean[f('temp')]} °F, ${clean[f('mb')].toFixed(1)} mb, ${isCalm(knots) ? 'calm' : `${clean[f('dir')]} ${clean[f('speed')]} ${clean.units === 'mph' ? 'mph' : 'kt'}`}`,
   )
+  const timesSummary = $derived(`${clean.stations} models, ${clean.hours} h apart`)
   const keySummary = $derived(`${clean.key === 'esrt2011' ? '2011 tables' : '2024 tables'}, ${UNIT_NAMES[clean.units].toLowerCase()}`)
   const textSummary = $derived(
     [clean.titleMode === 'text' && clean.title ? `“${clean.title}”` : 'No title', clean.answerKey ? 'answer key' : 'no answer key'].join(', '),
@@ -120,15 +115,17 @@
       {/each}
     {:else}
       {#each [22, 60, 98] as x, i (x)}
-        <circle cx={x} cy="28" r="6" fill="#fff" stroke="#111" stroke-width="1.4" />
-        <path d="M{x} 22V8M{x} 8L{x + 7} 6" stroke="#111" stroke-width="1.4" fill="none" transform="rotate({[-45, 0, 60][i]} {x} 28)" />
-        <text x={x} y="56" font-size="10" text-anchor="middle" font-weight="700" fill="#111">({i + 1})</text>
+        <circle cx={x} cy="26" r="6" fill="#fff" stroke="#111" stroke-width="1.4" />
+        {#if i === 0}<path d="M{x} 26L{x} 20A6 6 0 0 1 {x + 6} 26Z" fill="#111" />{/if}
+        {#if i === 1}<path d="M{x} 26L{x} 20A6 6 0 1 1 {x - 6} 26Z" fill="#111" />{/if}
+        <path d="M{x} 20V6M{x} 6L{x + 7} 4M{x} 10L{x + 6} 8" stroke="#111" stroke-width="1.4" fill="none" transform="rotate({[200, 225, 300][i]} {x} 26)" />
+        <text x={x} y="56" font-size="10" text-anchor="middle" font-weight="700" fill="#111">{['12 PM', '3 PM', '6 PM'][i]}</text>
       {/each}
     {/if}
   </svg>
 {/snippet}
 
-<GeneratorPage name="Station Model" {filename} {gen} {svg} settingsWidth={26}>
+<GeneratorPage name="Station Model" {filename} {gen} {svg} settingsWidth={overTime ? 30 : 26}>
   {#snippet inputs()}
     <section class="top">
       <div class="head-row">
@@ -141,25 +138,114 @@
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom starts={startsHere} name={(x) => x.name} isOn={(x) => gen.same(clean, startSettings(x))} pick={start} />
     </section>
   {/snippet}
 
   {#snippet settings()}
-    <Section title="Readings" icon={Thermometer} summary={readingSummary} open>
-      {#if series}
-        <div class="segmented setting" role="radiogroup" aria-label="Which model">
-          {#each MODEL_SLOTS.slice(0, clean.models) as n (n)}
-            <button type="button" role="radio" aria-checked={slot === n} class:on={slot === n} onclick={() => (picked = n)}>
-              {clean[`time${n}`] || `Model ${n}`}
-            </button>
-          {/each}
+    {#if overTime}
+      <Section title="Times" icon={Clock} summary={timesSummary} open>
+        <div class="field setting">
+          <span>Number of models</span>
+          {@render segmented('Number of models', ['2', '3', '4', '5', '6'], STATION_NAMES, String(s.stations), (x) => (s.stations = Number(x)))}
         </div>
-        <label class="field">
-          <span>Time under this model</span>
-          <input type="text" maxlength="20" bind:value={s[f('time')]} placeholder="e.g. 4 p.m." />
+        <div class="field setting">
+          <span>Time between models</span>
+          {@render segmented('Time between models', HOUR_STEPS.map(String), HOUR_NAMES, String(s.hours), (x) => (s.hours = Number(x)))}
+        </div>
+        <label class="field setting">
+          <span>First time</span>
+          <select bind:value={s.start}>
+            {#each START_HOURS as h (h)}<option value={h}>{h === NO_CLOCK ? 'No clock time (Hour 0, Hour 3…)' : timeLabel(h, 0, 0)}</option>{/each}
+          </select>
         </label>
-      {/if}
+      </Section>
+    {/if}
+
+    <Section title="Readings" icon={Thermometer} summary={readingSummary} open>
+      {#if overTime}
+        <p class="hint">One column for each time. The pressure change is over the 3 hours before each reading.</p>
+        <div class="table-wrap">
+          <table class="readings">
+            <thead>
+              <tr><th></th>{#each slots as n (n)}<th scope="col">{times[n - 1]}</th>{/each}</tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Temp. (°F)</th>
+                {#each slots as n (n)}<td><input type="number" min="-40" max="110" step="1" aria-label="Temperature at {times[n - 1]}" bind:value={s[at('temp', n)]} /></td>{/each}
+              </tr>
+              <tr>
+                <th scope="row">Dew point (°F)</th>
+                {#each slots as n (n)}<td><input type="number" min="-40" max="110" step="1" aria-label="Dew point at {times[n - 1]}" bind:value={s[at('dew', n)]} /></td>{/each}
+              </tr>
+              <tr>
+                <th scope="row">Pressure (mb)</th>
+                {#each slots as n (n)}<td><input type="number" min={MIN_MB} max={MAX_MB} step="0.1" aria-label="Air pressure at {times[n - 1]}" bind:value={s[at('mb', n)]} /></td>{/each}
+              </tr>
+              <tr>
+                <th scope="row">3 h change (mb)</th>
+                {#each slots as n (n)}<td><input type="number" min="-9.9" max="9.9" step="0.1" aria-label="Pressure change at {times[n - 1]}" bind:value={s[at('change', n)]} /></td>{/each}
+              </tr>
+              <tr>
+                <th scope="row">Wind from</th>
+                {#each slots as n (n)}
+                  <td>
+                    <select aria-label="Wind direction at {times[n - 1]}" bind:value={s[at('dir', n)]}>
+                      {#each COMPASS as p (p)}<option value={p}>{p}</option>{/each}
+                    </select>
+                  </td>
+                {/each}
+              </tr>
+              <tr>
+                <th scope="row">Wind ({clean.units === 'mph' ? 'mph' : 'knots'})</th>
+                {#each slots as n (n)}<td><input type="number" min="0" max={clean.units === 'mph' ? 175 : 150} step={clean.units === 'mph' ? 1 : 5} aria-label="Wind speed at {times[n - 1]}" bind:value={s[at('speed', n)]} /></td>{/each}
+              </tr>
+              <tr>
+                <th scope="row">Sky cover</th>
+                {#each slots as n (n)}
+                  <td>
+                    <select aria-label="Sky cover at {times[n - 1]}" bind:value={s[at('cover', n)]}>
+                      {#each COVER_STEPS[clean.key] as c (c)}<option value={c}>{coverShort(c)}</option>{/each}
+                    </select>
+                  </td>
+                {/each}
+              </tr>
+              <tr>
+                <th scope="row">Weather</th>
+                {#each slots as n (n)}
+                  <td>
+                    <select class="wx" aria-label="Present weather at {times[n - 1]}" title={PRESENT_WEATHER[clean[at('wx', n)]]} bind:value={s[at('wx', n)]}>
+                      {#each Object.keys(PRESENT_WEATHER) as PresentWeather[] as w (w)}<option value={w}>{WX_SHORT[w]}</option>{/each}
+                    </select>
+                  </td>
+                {/each}
+              </tr>
+              <tr>
+                <th scope="row">Visibility (mi)</th>
+                {#each slots as n (n)}
+                  <td>
+                    <select aria-label="Visibility at {times[n - 1]}" bind:value={s[at('vis', n)]}>
+                      {#each VISIBILITY as v (v)}<option value={v}>{visibilityText(v)}</option>{/each}
+                    </select>
+                  </td>
+                {/each}
+              </tr>
+              {#if hasPrecip}
+                <tr>
+                  <th scope="row">Precip. (in)</th>
+                  {#each slots as n (n)}<td><input type="number" min="0" max="5" step="0.01" aria-label="Precipitation at {times[n - 1]}" bind:value={s[at('precip', n)]} /></td>{/each}
+                </tr>
+              {/if}
+            </tbody>
+          </table>
+        </div>
+        {#if dewFixed.length}
+          <p class="note">The dew point can’t be above the temperature, so at {dewFixed.join(', ')} it’s drawn equal to the temperature.</p>
+        {/if}
+        {#if dryWet.length}
+          <p class="note">At {dryWet.join(', ')}: rain, snow or fog usually comes with the dew point within a few degrees of the temperature.</p>
+        {/if}
+      {:else}
       <div class="fields">
         <label class="field">
           <span>Temperature (°F)</span>
@@ -227,6 +313,7 @@
         {/if}
       </div>
       {#if warning}<p class="note">{warning}</p>{/if}
+      {/if}
     </Section>
 
     <Section title="What’s shown" icon={Eye} summary={shownSummary}>
@@ -281,45 +368,6 @@
       </Section>
     {/if}
 
-    {#if VIEWS.shows(clean.view, 'models')}
-      <Section title="Models in the row" icon={Rows3} summary={`${clean.models} models, ${ROW_NAMES[clean.row].toLowerCase()}`} open>
-        <div class="field setting">
-          <span>The row shows</span>
-          {@render segmented('The row shows', ROWS, ROW_NAMES, s.row, (x) => (s.row = x))}
-        </div>
-        <div class="field setting">
-          <span>Models</span>
-          {@render segmented('Models', ['2', '3', '4'], { 2: '2', 3: '3', 4: '4' }, String(s.models), (x) => (s.models = Number(x)))}
-        </div>
-        {#if clean.row === 'choices'}
-          <div class="fields setting">
-            <label class="field">
-              <span>Wrong choices change</span>
-              <select bind:value={s.differ}>
-                {#each DIFFERS as d (d)}<option value={d}>{DIFFER_NAMES[d]}</option>{/each}
-              </select>
-            </label>
-            <label class="field">
-              <span>Right answer</span>
-              <select bind:value={s.correct}>
-                {#each MODEL_SLOTS.slice(0, clean.models) as n (n)}<option value={n}>Choice {n}</option>{/each}
-              </select>
-            </label>
-          </div>
-          <label class="field setting">
-            <span>Under each model</span>
-            <select bind:value={s.itemLabels}>
-              {#each Object.keys(ITEM_LABELS).filter((x) => x !== 'names') as ItemLabels[] as l (l)}<option value={l}>{ITEM_LABELS[l]}</option>{/each}
-            </select>
-          </label>
-          <p class="readout">{questionFor(clean)}</p>
-          <p class="hint">The right answer is the model in Readings; the others change only the {DIFFER_NAMES[clean.differ].toLowerCase()}.</p>
-        {:else}
-          <p class="hint">Set each model’s readings and time in Readings.</p>
-        {/if}
-      </Section>
-    {/if}
-
     <Section title="Chart title and answer key" icon={Type} summary={textSummary}>
       <FigureTextSettings bind:titleMode={s.titleMode} bind:title={s.title} bind:answerKey={s.answerKey} answer={answers.join(' · ')} />
     </Section>
@@ -342,7 +390,19 @@
   .row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.88rem; font-weight: 600; }
   .hint { margin: 0 0 0.6rem; }
   .note { margin: 0 0 0.75rem; font-size: 0.82rem; color: #b45309; }
-  .readout { margin: 0 0 0.5rem; padding: 0.55rem 0.75rem; border-radius: 10px; background: var(--blue-soft); font-size: 0.85rem; font-weight: 600; }
+  .table-wrap { overflow-x: auto; margin-bottom: 0.75rem; }
+  .readings { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.8rem; }
+  .readings th { text-align: left; font-weight: 600; padding: 0.15rem 0.3rem 0.15rem 0; }
+  .readings thead th { font-weight: 800; text-align: center; padding: 0 0.1rem 0.3rem; font-size: 0.74rem; }
+  .readings thead th:first-child { width: 5.6rem; }
+  .readings tbody th { font-size: 0.76rem; line-height: 1.15; }
+  .readings td { padding: 0.1rem; }
+  .readings input, .readings select {
+    width: 100%; min-width: 0; box-sizing: border-box; padding: 0.3rem 0.1rem; font-size: 0.78rem; text-align: center; text-align-last: center;
+    appearance: none; -moz-appearance: textfield; background-image: none;
+  }
+  .readings select.wx { font-size: 0.7rem; }
+  .readings input::-webkit-inner-spin-button, .readings input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .check { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; }
   .check input { width: 1.1rem; height: 1.1rem; margin: 0.15rem 0 0; flex: none; accent-color: var(--blue); }
 </style>

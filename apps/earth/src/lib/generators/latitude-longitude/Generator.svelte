@@ -11,10 +11,8 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import LatLonFigure from './LatLonFigure.svelte'
   import { answerLines, buildLatLon } from './figure'
-  import { STARTING_POINTS } from './presets'
   import {
     CALLOUTS, CALLOUT_MODES, CALLOUT_MODE_NAMES, CALLOUT_NAMES, CONTINENTS, CONTINENT_NAMES, LABEL_EVERY, LABEL_EVERY_NAMES,
     LAT_STEPS, LON_STEPS, MAX_POINTS, POINT_LABELS, POINT_LABEL_NAMES, POLARIS_ANGLES, POLARIS_ANGLE_NAMES, POLARIS_LABELS,
@@ -29,7 +27,6 @@
   const fig = $derived(buildLatLon(clean))
   const answers = $derived(answerLines(clean))
   const shows = (key: string) => VIEWS.shows(clean.view, key)
-  const starts = $derived(STARTING_POINTS.filter((p) => p.view === clean.view))
 
   // Points, edited one row at a time and written back to the address as "A 40N 30W; …".
   const points = $derived(parsePoints(clean.points))
@@ -144,7 +141,6 @@
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom starts={starts} name={(p) => p.name} isOn={(p) => gen.same(p.settings, clean)} pick={(p) => gen.apply(p.settings)} />
 
       {#if shows('pole')}
         <div class="field">

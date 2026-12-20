@@ -95,25 +95,3 @@ export const seasonsSettings = defineSettings(
 )
 
 export type SeasonsSettings = typeof seasonsSettings.defaults
-
-/** A ready-made starting point: the settings that differ from the defaults. */
-export interface Starter {
-  name: string
-  view: SeasonView
-  settings: Partial<SeasonsSettings>
-}
-
-export const STARTERS: Starter[] = [
-  { name: 'Orbit with the four seasons', view: 'around', settings: {} },
-  { name: 'Lettered positions for a test item', view: 'around', settings: { labels: 'letters', answerKey: true } },
-  { name: 'Top-down orbit, eight positions', view: 'above', settings: { view: 'above', positions: '8', labels: 'letters', answerKey: true } },
-  {
-    name: 'One Earth at the June solstice',
-    view: 'one',
-    settings: { view: 'one', tropics: true, polar: true, calloutEquator: false, lats: 'A 70N, B 40N, C 0, D 40S' },
-  },
-  { name: 'December solstice, Equator called out', view: 'one', settings: { view: 'one', date: 'dec', tropics: true, answerKey: true } },
-  { name: 'What if the tilt changed?', view: 'one', settings: { view: 'one', compare: true, tropics: true, polar: true, calloutEquator: false } },
-]
-
-export const starterSettings = (st: Starter) => seasonsSettings.tidy({ ...seasonsSettings.defaults, ...st.settings })

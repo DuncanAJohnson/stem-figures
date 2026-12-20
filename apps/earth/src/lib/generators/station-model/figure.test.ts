@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { boxesMeet, segmentHits } from '$lib/shared/placement'
 import { COMPASS } from '$lib/wx/station'
-import { answerLines, buildFigure, choicesOf, describe as describeFigure, questionFor, spread, spreadWarning, wrongChoices } from './figure'
+import { answerLines, buildFigure, describe as describeFigure, spread, spreadWarning, timesOf } from './figure'
 import { buildModel, compassWords, knotsOf, obsOf, precipText, trendText, valueText, type Modes } from './model'
-import { modesOf, readingOf, stationSettings, type StationSettings } from './settings'
-import { STARTS } from './starts'
+import { EXAMPLES } from './examples'
+import { modesOf, readingOf, stationSettings, timeLabel, type StationSettings } from './settings'
 
 const settingsOf = (query: string) => stationSettings.fromParams(new URLSearchParams(query))
 const ALL: Modes = { temp: 'shown', dew: 'shown', weather: 'shown', visibility: 'shown', pressure: 'shown', trend: 'shown', precipitation: 'shown', wind: 'shown', cover: 'shown' }
@@ -29,13 +29,16 @@ describe('the settings', () => {
     const d = stationSettings.defaults
     expect(d.key).toBe('rtess2024')
     expect(d.view).toBe('one')
-    expect(d.temp1).toBe(57)
-    expect(d.mb1).toBe(1010.7)
+    expect(d.temp1).toBe(74)
+    expect(d.mb1).toBe(1009.8)
     expect(Object.values(modesOf(d)).filter((m) => m === 'off')).toEqual(['off']) // precipitation, which 2024 doesn't have
   })
 
-  it('keep the right answer among the choices', () => {
-    expect(settingsOf('models=2&correct=4').correct).toBe(2)
+  it('snap the time between models to 1, 3, 6 or 12 hours', () => {
+    expect(settingsOf('hours=4').hours).toBe(3)
+    expect(settingsOf('hours=9').hours).toBe(6)
+    expect(settingsOf('hours=12').hours).toBe(12)
+    expect(settingsOf('stations=9').stations).toBe(6)
   })
 })
 
@@ -135,8 +138,8 @@ describe('the layout', () => {
   })
 
   it('fits everything inside the figure', () => {
-    for (const st of STARTS) {
-      const f = buildFigure(stationSettings.tidy({ ...stationSettings.defaults, ...st.settings, view: st.view }))
+    for (const ex of EXAMPLES) {
+      const f = buildFigure(stationSettings.tidy({ ...stationSettings.defaults, ...ex.settings }))
       for (const p of f.models) {
         const b = p.model.box
         expect(p.x + b.left * p.k).toBeGreaterThanOrEqual(0)
@@ -148,25 +151,28 @@ describe('the layout', () => {
   })
 })
 
-describe('answer choices', () => {
-  it('change only the chosen value, each one different', () => {
-    const o = obs(SAMPLE)
-    const dirs = wrongChoices(o, 'direction', 3, 'esrt2011').map((x) => x.dir)
-    expect(new Set([o.dir, ...dirs]).size).toBe(4)
-    const mbs = wrongChoices(o, 'pressure', 3, 'esrt2011')
-    expect(new Set([o.mb, ...mbs.map((x) => x.mb)]).size).toBe(4)
-    expect(mbs.every((x) => x.dir === o.dir && x.temp === o.temp)).toBe(true)
-    const covers = wrongChoices(o, 'cover', 3, 'esrt2011').map((x) => x.cover)
-    expect(new Set([o.cover, ...covers]).size).toBe(4)
-    const speeds = wrongChoices(o, 'speed', 3, 'esrt2011').map((x) => Math.round(x.knots / 5))
-    expect(new Set([3, ...speeds]).size).toBe(4)
+describe('over time', () => {
+  it('labels each model with its clock time, or its hour with no clock time', () => {
+    expect(timesOf(settingsOf('view=time&stations=4&hours=3&start=12'))).toEqual(['12 PM', '3 PM', '6 PM', '9 PM'])
+    expect(timesOf(settingsOf('view=time&stations=3&hours=6&start=-1'))).toEqual(['Hour 0', 'Hour 6', 'Hour 12'])
+    expect(timeLabel(0, 1, 0)).toBe('12 AM')
+    expect(timeLabel(18, 6, 2)).toBe('6 AM, day 2')
   })
 
-  it('put the right model at the chosen place', () => {
-    const s = { ...SAMPLE, view: 'side' as const, row: 'choices' as const, models: 4, correct: 3 }
-    expect(choicesOf(s)[2].dir).toBe('SW')
-    expect(answerLines(s)[0]).toBe('Answer: (3), wind from the southwest')
-    expect(questionFor(s)).toBe('Which station model shows a wind from the southwest?')
+  it('draws one model for each time, its time under it', () => {
+    const f = buildFigure(settingsOf('view=time&stations=6&hours=1&start=9'))
+    expect(f.models).toHaveLength(6)
+    expect(f.unders.map((u) => u.text)).toEqual(['9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM'])
+    f.unders.slice(1).forEach((u, i) => expect(u.x).toBeGreaterThan(f.unders[i].x))
+  })
+
+  it('starts as a cold front passing: pressure falling then rising, the wind veering, cooler after', () => {
+    const d = stationSettings.defaults
+    expect(d.mb2).toBeLessThan(d.mb1)
+    expect(d.mb3).toBeLessThan(d.mb2)
+    expect(d.mb4).toBeGreaterThan(d.mb3)
+    expect([d.dir1, d.dir4]).toEqual(['S', 'WNW'])
+    expect(d.temp4).toBeLessThan(d.temp1)
   })
 })
 
@@ -183,9 +189,10 @@ describe('the words', () => {
   })
 
   it('give each time in a series', () => {
-    const s = settingsOf('view=side&row=series&models=3')
+    const s = settingsOf('view=time&stations=3')
     expect(answerLines(s)).toHaveLength(3)
-    expect(answerLines(s)[1]).toMatch(/^4 p\.m\./)
+    expect(answerLines(s)[1]).toMatch(/^3 PM: 76 °F/)
+    expect(describeFigure(s)).toContain('3 hours apart')
   })
 
   it('warn about fog with a wide temperature–dew point spread', () => {
@@ -194,11 +201,11 @@ describe('the words', () => {
   })
 })
 
-describe('the starting points', () => {
-  it('each build in every label and row style without throwing', () => {
-    for (const st of STARTS) {
-      for (const extra of [{}, { labels: 'letters' }, { labels: 'blank' }, { units: 'mph' }, { itemLabels: 'blank' }]) {
-        const s = stationSettings.tidy({ ...stationSettings.defaults, ...st.settings, ...extra, view: st.view })
+describe('the examples', () => {
+  it('each build in every label style without throwing', () => {
+    for (const ex of EXAMPLES) {
+      for (const extra of [{}, { labels: 'letters' }, { labels: 'blank' }, { units: 'mph' }, { stations: 6, hours: 12 }]) {
+        const s = stationSettings.tidy({ ...stationSettings.defaults, ...ex.settings, ...extra })
         const f = buildFigure(s)
         expect(f.width).toBeGreaterThan(0)
         expect(answerLines(s).length).toBeGreaterThan(0)

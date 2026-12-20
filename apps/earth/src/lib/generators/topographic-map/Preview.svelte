@@ -6,7 +6,7 @@
   import { buildTopo, MAP_H, MAP_W } from './figure'
   import { topoSettings } from './settings'
 
-  const fig = buildTopo(topoSettings.tidy({ ...topoSettings.defaults, seed: 4, points: 2, labels: 'none', hilltop: 'mark', relief: 7 }))
+  const fig = buildTopo(topoSettings.tidy({ ...topoSettings.defaults, seed: 4, points: '160x230_420x190', labels: 'none', hilltop: 'mark', relief: 7 }))
 </script>
 
 <svg viewBox="-6 -6 {MAP_W + 12} {MAP_H + 12}" role="img" aria-label="Topographic Map: contour lines around a hill">

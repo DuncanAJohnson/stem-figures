@@ -245,7 +245,8 @@ export function buildMoonOrbit(s: MoonOrbitSettings): MoonOrbitFigure {
     for (const q of positions) {
       const short = s.labels === 'letters' || s.labels === 'numbers'
       const anchor = ring && !short ? { x: RF * Math.cos(q.angle), y: RF * Math.sin(q.angle) } : q.at
-      const gap = (ring && !short ? FACE_R : MOON_R) + 8
+      // Clear the highlight ring (6 out from the Moon or face) when this position has one.
+      const gap = (ring && !short ? FACE_R : MOON_R) + 8 + (q.phase.id === s.highlight ? 7 : 0)
       if (s.labels === 'blank') {
         const at = beside(anchor, q.angle, 24, 6, gap)
         grow(at.x - 24, at.y - 6, at.x + 24, at.y + 6)

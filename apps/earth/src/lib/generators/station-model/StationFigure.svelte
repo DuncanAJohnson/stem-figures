@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Station Model figure: each model (sky cover, wind barb, values and
   // weather symbol) scaled into place, the leader lines and their labels for
-  // the labeled diagram, and the choice letters or times under a row. All in
+  // the labeled diagram, and the times under the models over time. All in
   // black and white.
   import FigureFrame from '$shared/FigureFrame.svelte'
   import { INK } from '$lib/shared/geom'
@@ -82,11 +82,7 @@
     {/each}
 
     {#each fig.unders as u, i (i)}
-      {#if u.text === null}
-        <line x1={u.x - 24} y1={u.y} x2={u.x + 24} y2={u.y} stroke={INK} stroke-width="1.1" />
-      {:else if u.text}
-        <text x={u.x} y={u.y} font-size={UNDER_SIZE} font-weight="700" text-anchor="middle" fill={INK}>{u.text}</text>
-      {/if}
+      <text x={u.x} y={u.y} font-size={UNDER_SIZE} font-weight="700" text-anchor="middle" fill={INK}>{u.text}</text>
     {/each}
   </g>
 </FigureFrame>

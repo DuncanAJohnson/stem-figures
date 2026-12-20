@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { answerLines, buildMoonOrbit, positionsOf, sideOf } from './figure'
-import { STARTERS } from './presets'
+import { EXAMPLES } from './examples'
 import { moonOrbitSettings, settingsFrom } from './settings'
 
 const at = (s: ReturnType<typeof settingsFrom>, id: string) => positionsOf(s).find((p) => p.phase.id === id)!
@@ -85,8 +85,8 @@ describe('moon orbit settings', () => {
     const s = moonOrbitSettings.tidy({ sun: 'east', positions: 6, labels: 'emoji' })
     expect(s).toMatchObject({ sun: 'left', positions: '8', labels: 'names' })
   })
-  it('builds every starting point and every combination of the main choices', () => {
-    for (const p of Object.values(STARTERS).flat()) expect(() => buildMoonOrbit(settingsFrom(p.settings))).not.toThrow()
+  it('builds every example and every combination of the main choices', () => {
+    for (const p of EXAMPLES) expect(() => buildMoonOrbit(settingsFrom(p.settings))).not.toThrow()
     for (const view of ['orbit', 'ring'] as const)
       for (const sun of ['left', 'right', 'top', 'bottom'] as const)
         for (const labels of ['names', 'letters', 'numbers', 'blank', 'none'] as const)

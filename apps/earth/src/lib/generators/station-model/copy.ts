@@ -6,16 +6,16 @@ export const copy: GeneratorCopy = {
   heading: 'Station Model',
   intro: [
     'Make a weather station model from real readings: temperature and dew point in °F, air pressure in millibars, the pressure change over 3 hours, wind direction and speed, sky cover, present weather and visibility. You type the pressure as 1019.6 and the figure writes 196, the way students see it on a test.',
-    'Show one model to decode, leave some values as blank lines for students to fill in, label every part with leader lines, or put 2 to 4 models side by side as answer choices or as one station over a few hours while a front passes.',
+    'Show one model to decode, leave some values as blank lines for students to fill in, label every part with leader lines, or show the same station at 2 to 6 times a few hours apart, each time under its model, to watch a front pass.',
   ],
   settings: [
-    'View: one model, a labeled diagram, or 2 to 4 models side by side.',
+    'View: one model, a labeled diagram, or one station over time.',
+    'Over time: 2 to 6 models, 1, 3, 6 or 12 hours apart, starting at a clock time you pick (or Hour 0, Hour 3 and so on), with each time’s readings in one table.',
     'Readings: temperature, dew point, air pressure, 3-hour change, wind from 16 compass points, wind speed, sky cover, present weather, visibility and (2011 tables only) precipitation.',
     'Each value shown, left as a blank line, or left off; the wind barb and sky cover drawn or left off.',
     'Reference tables: the 2011 New York Earth Science Reference Tables (sky cover in percent, with precipitation) or the 2024 Reference Tables for Earth and Space Sciences (sky cover in tenths).',
     'Wind speed typed in knots or mph; the barb is always drawn in knots.',
     'Labeled diagram: leader lines ending in names, letters A to I, or blank lines, with the readings added to the names if you like.',
-    'Side by side: answer choices where the wrong ones change only the wind direction, wind speed, pressure or sky cover, or one station at up to four times.',
     'Chart title and an answer key that decodes the values in words.',
   ],
   faqs: [
@@ -32,14 +32,14 @@ export const copy: GeneratorCopy = {
       a: 'No. Air can’t hold more water vapor than it takes to saturate it, so the dew point is at most the temperature. If you type a higher one, the figure uses the temperature and tells you.',
     },
     {
-      q: 'How are the wrong answer choices made?',
-      a: 'Each wrong choice is the same model with one value changed: the wind turned 90 or 180 degrees, the speed changed by a feather or two, the pressure changed by 10 or 1 mb, or the sky cover moved a step. You choose which value changes and which choice is right, and the panel shows a question that fits.',
+      q: 'What does the pressure change mean over time?',
+      a: 'Each model’s change is the change in the 3 hours before that reading, whatever the time between models. Type it to match the pressures you set: with models 3 hours apart, it is the difference from the model before.',
     },
     {
       q: 'Why are there two sets of reference tables?',
       a: 'New York replaced its 2011 Earth Science Reference Tables with the 2024 Reference Tables for Earth and Space Sciences, and the station model changed a little between them. Pick the one your students use so the figure matches what they have in front of them.',
     },
   ],
-  imageAlt: 'A weather station model: 28 °F temperature, 27 °F dew point, snow, 196 coded pressure, a +19/ trend and a southwest wind barb at 15 knots.',
+  imageAlt: 'A weather station model: 28 °F temperature, 27 °F dew point, snow with ½ mile visibility, 196 coded pressure, a +19/ trend, .25 inch of precipitation and a southwest wind barb at 15 knots.',
   educationalLevel: ['Middle school', 'High school'],
 }

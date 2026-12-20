@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { pSeconds, sSeconds } from '$lib/quake/travelTime'
 import { answerLines, arrivalsOf, buildSeismogram, windowOf } from './figure'
-import { STARTS, seismogramSettings, startSettings, stationsOf } from './settings'
+import { seismogramSettings, startSettings, stationsOf } from './settings'
+import { EXAMPLES } from './examples'
 
 const make = (partial: object) => startSettings(partial)
 
@@ -93,13 +94,12 @@ describe('the figure', () => {
     expect(lines[0]).toBe('Earthquake at 10:00:00')
     expect(lines[1]).toBe('Station A: P 10:02:08, S 10:03:49, S − P 1:41, 1,000 km')
   })
-  it('builds every starting point', () => {
-    for (const starts of Object.values(STARTS)) {
-      for (const start of starts) {
-        const fig = buildSeismogram(startSettings(start.settings))
-        expect(fig.width).toBeGreaterThan(300)
-        expect(fig.rows.length).toBeGreaterThan(0)
-      }
+  it('builds every example', () => {
+    expect(EXAMPLES.length).toBeGreaterThanOrEqual(5)
+    for (const ex of EXAMPLES) {
+      const fig = buildSeismogram(startSettings(ex.settings))
+      expect(fig.width).toBeGreaterThan(300)
+      expect(fig.rows.length).toBeGreaterThan(0)
     }
   })
 })

@@ -96,23 +96,5 @@ export function stationsOf(s: SeismogramSettings) {
   })
 }
 
-/** Starting points for each view, named for the figures teachers asked for. */
-export const STARTS: Record<View, { title: string; settings: Partial<SeismogramSettings> }[]> = {
-  one: [
-    { title: 'One seismogram, labeled', settings: { view: 'one', name1: 'Station A', km1: 2600, arrivals: 'pss', surface: true } },
-    { title: 'Elapsed minutes', settings: { view: 'one', name1: 'Station', km1: 4000, axis: 'elapsed', arrivals: 'ps', gap: 'text', minor: '10' } },
-  ],
-  stacked: [
-    {
-      title: 'Three stations, one clock',
-      settings: { view: 'stacked', count: 3, name1: 'Station A', km1: 2600, name2: 'Station B', km2: 1600, name3: 'Station C', km3: 4400 },
-    },
-    {
-      title: 'Near and far',
-      settings: { view: 'stacked', count: 2, name1: '1,000 km', km1: 1000, name2: '6,000 km', km2: 6000, arrivals: 'ps', gap: 'text', surface: false },
-    },
-  ],
-}
-
-/** A starting point's full settings. */
+/** Full settings from the ones that differ from the defaults. */
 export const startSettings = (partial: Partial<SeismogramSettings>) => seismogramSettings.tidy({ ...seismogramSettings.defaults, ...partial })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { kmFromSP, spSeconds } from '$lib/quake/travelTime'
 import { answerLines, buildMap, buildTable, describe as describeFigure } from './figure'
-import { STARTERS } from './presets'
+import { EXAMPLES } from './examples'
 import { MAP_H, MAP_W, crossingAngle, makeQuake, otherCrossing, readableDistances } from './quake'
 import { epicenterSettings, stationNames, type EpicenterSettings } from './settings'
 
@@ -138,16 +138,16 @@ describe('the data table', () => {
   })
 })
 
-describe('answers and starting points', () => {
+describe('answers and examples', () => {
   it('says where the epicenter is', () => {
     expect(answerLines(make())[1]).toMatch(/^Epicenter: .* of Station A$/)
     expect(answerLines(make({ mark: 'candidates' }))[1]).toMatch(/^Epicenter: point [A-D]$/)
     expect(answerLines(make({ count: 1 }))[1]).toMatch(/three stations/)
   })
-  it('builds every starting point', () => {
-    for (const p of STARTERS) {
+  it('builds every example', () => {
+    for (const p of EXAMPLES) {
       const s = make(p.settings)
-      expect(s.view).toBe(p.view)
+      expect(s.view).toBe(p.settings.view ?? 'map')
       expect(() => (s.view === 'map' ? buildMap(s) : buildTable(s))).not.toThrow()
       expect(describeFigure(s).length).toBeGreaterThan(20)
     }

@@ -1,6 +1,6 @@
 // Orbit and Eccentricity: the science (e = d ÷ L at the printed size, the Sun
-// at a focus, equal-area wedges), the settings' rules, and every starting
-// point drawing with its labels clear of each other.
+// at a focus, equal-area wedges), the settings' rules, and every example
+// drawing with its labels clear of each other.
 
 import { describe, expect, it } from 'vitest'
 import { PX_PER_CM, polygonArea } from '$lib/astro/ellipse'
@@ -8,7 +8,7 @@ import { distance } from '$lib/shared/geom'
 import { boxesMeet, textBox, boxAround } from '$lib/shared/placement'
 import { WEDGE_SPAN, answerLines, buildOrbit, cmText, measurements, printInches } from './figure'
 import { orbitSettings, type OrbitSettings } from './settings'
-import { STARTS, settingsFor, startOf } from './starts'
+import { EXAMPLES } from './examples'
 
 const make = (over: Partial<OrbitSettings> = {}) => orbitSettings.tidy({ ...orbitSettings.defaults, ...over })
 
@@ -126,20 +126,24 @@ describe('settings', () => {
     expect(orbitSettings.tidy({ e: 3 }).e).toBe(0.967)
   })
 
-  it('reads its starting point back', () => {
-    for (const start of STARTS) {
-      const s = orbitSettings.tidy(settingsFor(start, orbitSettings.defaults, orbitSettings.defaults))
-      expect(startOf(s, orbitSettings.defaults)).toBe(start.id)
+  it('keeps every example’s settings as written', () => {
+    for (const ex of EXAMPLES) expect(make(ex.settings)).toMatchObject(ex.settings)
+  })
+
+  it('prints every example at true size', () => {
+    for (const ex of EXAMPLES) {
+      const s = make(ex.settings)
+      expect(printInches(s, buildOrbit(s))).toBeLessThanOrEqual(7.5)
     }
   })
 })
 
-describe('every starting point', () => {
+describe('every example', () => {
   const variants: Partial<OrbitSettings>[] = [{}, { orientation: 'vertical' }, { orientation: 'tilted' }, { sunAt: 'right' }]
-  for (const start of STARTS) {
+  for (const ex of EXAMPLES) {
     for (const v of variants) {
-      it(`${start.name} ${JSON.stringify(v)} draws with labels apart and inside`, () => {
-        const s = orbitSettings.tidy({ ...settingsFor(start, orbitSettings.defaults, orbitSettings.defaults), ...v })
+      it(`${ex.title} ${JSON.stringify(v)} draws with labels apart and inside`, () => {
+        const s = make({ ...ex.settings, ...v })
         const fig = buildOrbit(s)
         expect(fig.width).toBeGreaterThan(0)
         const boxes = fig.labels.map((l) => {

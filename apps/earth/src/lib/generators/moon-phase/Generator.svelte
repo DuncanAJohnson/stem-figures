@@ -2,7 +2,7 @@
   // Moon Phase (face): the Moon as it looks from Earth. One face, set by its
   // phase name, its percent lit (with waxing or waning) or days since new
   // moon; or a row of 2 to 8 faces for answer choices, all eight phases or a
-  // week of icons. Seen from the Northern Hemisphere (waxing lit on the
+  // week of icons. Ready-made figures are in examples.ts. Seen from the Northern Hemisphere (waxing lit on the
   // right) or the Southern (mirrored), with a gray, black, hatched or empty
   // dark part.
   import { Moon, Tag, Type } from '@lucide/svelte'
@@ -12,15 +12,13 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import { DARK_FILLS, PHASES, type PhaseId } from '../../astro/lighting'
   import MoonFace from './MoonFace.svelte'
   import MoonPhaseFigure from './MoonPhaseFigure.svelte'
   import { answerLines, oneAngle, percentText, phaseName, rowAngles } from './figure'
-  import { STARTERS } from './presets'
   import {
     CAPTIONS, CAPTION_NAMES, DARKS, FACE_SLOTS, HEMISPHERES, HEMISPHERE_NAMES, ITEM_LABEL_NAMES, ITEM_LABEL_STYLES, MAX_FACES,
-    SET_BY, SET_BY_NAMES, SIZES, SIZE_NAMES, VIEWS, WAXING, faceKeys, moonPhaseSettings, type FaceKind, type MoonPhaseSettings,
+    SET_BY, SET_BY_NAMES, SIZES, SIZE_NAMES, VIEWS, WAXING, faceKeys, moonPhaseSettings, type FaceKind,
   } from './settings'
 
   const gen = generatorState(moonPhaseSettings, 'moon-phase')
@@ -31,11 +29,6 @@
   const one = $derived(clean.view === 'one')
   const shows = (key: string) => VIEWS.shows(clean.view, key)
   const answers = $derived(answerLines(clean))
-
-  const full = (preset: Partial<MoonPhaseSettings>) => moonPhaseSettings.tidy({ ...moonPhaseSettings.defaults, ...preset })
-  const sameAs = (preset: Partial<MoonPhaseSettings>) => gen.same(clean, full(preset))
-  const start = (preset: Partial<MoonPhaseSettings>) => gen.apply(full(preset))
-  const starters = $derived(STARTERS.filter((p) => p.view === clean.view))
 
   const WAXING_NAMES = { waxing: 'Waxing', waning: 'Waning' }
   const FACE_KIND_NAMES: Record<FaceKind, string> = {
@@ -102,8 +95,6 @@
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-
-      <StartFrom starts={starters} name={(p) => p.name} isOn={(p) => sameAs(p.settings)} pick={(p) => start(p.settings)} />
 
       {#if shows('setBy')}
         <div class="field">

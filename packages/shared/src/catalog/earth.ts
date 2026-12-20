@@ -80,7 +80,7 @@ export const EARTH: CatalogEntry[] = [
     path: '/weather-map',
     blurb: 'A low with fronts, or a high and a low, with isobars or isotherms, or plotted values to connect.',
     description:
-      'Make printable weather maps for Earth science tests: isobars every 4 mb or isotherms every 10 °F around a low and its fronts, with H and L, air masses and lettered points, or plotted values for students to connect.',
+      'Make printable weather maps for Earth science tests: isobars or isotherms at the pressures and temperatures you set, around a low and its fronts, with H and L, air masses and lettered points, or plotted values for students to connect.',
     keywords: ['weather map', 'isobars', 'isotherms', 'high and low pressure', 'cold front', 'warm front', 'mid-latitude cyclone', 'air masses', 'cP mT', 'pressure gradient', 'wind speed', 'draw isobars', 'plotted pressures', 'millibars', 'earth science', 'meteorology'],
   },
   {

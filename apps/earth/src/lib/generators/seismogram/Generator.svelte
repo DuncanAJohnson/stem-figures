@@ -10,14 +10,13 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import { MAX_KM, minSec } from '$lib/quake/travelTime'
   import SeismogramFigure from './SeismogramFigure.svelte'
   import Thumb from './Thumb.svelte'
   import { CLOSE_KM, answerLines, arrivalsOf, originOf, timeText } from './figure'
   import {
-    ARRIVAL_LABELS, AXES, GAP_MODES, MAX_NAME, MAX_STATIONS, MINOR_TICKS, NOISES, SPANS, STARTS, STATION_SLOTS, VIEWS,
-    newSeed, seismogramSettings, startSettings, type StationIndex,
+    ARRIVAL_LABELS, AXES, GAP_MODES, MAX_NAME, MAX_STATIONS, MINOR_TICKS, NOISES, SPANS, STATION_SLOTS, VIEWS,
+    newSeed, seismogramSettings, type StationIndex,
   } from './settings'
 
   const gen = generatorState(seismogramSettings, 'seismogram')
@@ -52,7 +51,6 @@
   const filename = $derived(
     (clean.titleMode === 'text' && clean.title.trim() ? clean.title.trim() : 'seismogram').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'seismogram',
   )
-  const isStart = (partial: object) => gen.same(startSettings(partial), clean)
 </script>
 
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void)}
@@ -88,12 +86,6 @@
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom
-        starts={STARTS[clean.view]}
-        name={(x) => x.title}
-        isOn={(x) => isStart(x.settings)}
-        pick={(x) => gen.apply(startSettings(x.settings))}
-      />
 
       {#if VIEWS.shows(clean.view, 'count')}
         <label class="field">

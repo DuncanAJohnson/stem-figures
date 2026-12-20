@@ -3,7 +3,6 @@
   // printed so its major axis is a set number of centimeters long and a
   // student's ruler gives back e = d ÷ L. Adds d and L arrows, lettered
   // planet positions, Kepler's equal-area wedges and part labels.
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import { ChartPie, CircleDot, RotateCw, Ruler, Sun, Tag, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -18,7 +17,6 @@
     FOCUS_MARKS, FOCUS_MARK_NAMES, MAX_CM, MAX_E, MEASURES, MEASURE_NAMES, MIN_CM, ORIENTATIONS, ORIENTATION_NAMES, PARTS, PART_NAMES,
     PART_WORDS, PLANETS, SUN_AT, SUN_AT_NAMES, WEDGE_COUNTS, orbitSettings, type Part, type Planet,
   } from './settings'
-  import { STARTS, settingsFor, startOf } from './starts'
 
   const gen = generatorState(orbitSettings, 'orbit-eccentricity')
   const s = gen.s
@@ -29,12 +27,7 @@
   const answers = $derived(answerLines(clean))
   const m = $derived(measurements(clean))
   const inches = $derived(printInches(clean, fig))
-  const startId = $derived(startOf(clean, orbitSettings.defaults))
 
-  function chooseStart(id: string) {
-    const start = STARTS.find((x) => x.id === id)
-    if (start) Object.assign(s, settingsFor(start, orbitSettings.defaults, gen.snapshot()))
-  }
   function choosePlanet(p: Planet) {
     s.planet = p
     if (p !== 'custom') s.e = ORBIT_PRESETS[p].e
@@ -93,7 +86,6 @@
           so students can measure d and L with a ruler; the 1 cm bar shows whether the printer kept the size.
         </HelpTip>
       </div>
-      <StartFrom starts={STARTS} name={(x) => x.name} isOn={(x) => startId === x.id} pick={(x) => chooseStart(x.id)} />
       <label class="field">
         <span>Eccentricity from</span>
         <select value={clean.planet} onchange={(e) => choosePlanet(e.currentTarget.value as Planet)}>
@@ -145,7 +137,7 @@
         <span>d and L arrows</span>
         {@render segmented('d and L arrows', MEASURES, MEASURE_NAMES, s.measure, (v) => (s.measure = v))}
       </div>
-      {@render check('Major axis drawn (gives part of the answer away)', s.axis, (v) => (s.axis = v))}
+      {@render check('Major axis drawn', s.axis, (v) => (s.axis = v))}
       {@render check('1 cm check bar', s.checkBar, (v) => (s.checkBar = v))}
     </Section>
 

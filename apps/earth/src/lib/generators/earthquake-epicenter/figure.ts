@@ -54,7 +54,9 @@ const SPOTS: [number, number][] = [[1, 0], [0, -1], [-1, 0], [0, 1], [1, -1], [-
  * close, then farther out) that stays in the map and hits nothing; failing
  * that, the spot inside the map that hits the least.
  */
-function placeBest(anchor: Point, text: string, size: number, gap: number, within: Box, boxes: Box[], segments: Segment[], prefer?: [number, number]) {
+/** A label beside its anchor, as clear as it can be of the boxes and lines; `rivals` are other
+ *  nearby points it shouldn't lean toward, so A's letter can't be read as D's. */
+function placeBest(anchor: Point, text: string, size: number, gap: number, within: Box, boxes: Box[], segments: Segment[], prefer?: [number, number], rivals: Point[] = []) {
   const { halfWidth, halfHeight } = textBox(text, size)
   let best: { at: Point; box: Box } | null = null
   let bestScore = Infinity
@@ -63,7 +65,13 @@ function placeBest(anchor: Point, text: string, size: number, gap: number, withi
       const at = { x: anchor.x + dx * (halfWidth + g), y: anchor.y + dy * (halfHeight + g) }
       const box = boxAround(at, halfWidth, halfHeight)
       if (!boxInside(box, within)) continue
-      const score = boxes.filter((b) => boxesMeet(b, box)).length * 10 + segments.filter((s) => segmentHits(box, s)).length + (g - gap) * 0.01
+      // A label turned toward a nearby rival point reads as that point's.
+      const own = Math.hypot(at.x - anchor.x, at.y - anchor.y) || 1
+      const nearer = rivals.filter((r) => {
+        const d = Math.hypot(r.x - anchor.x, r.y - anchor.y)
+        return d < 140 && ((at.x - anchor.x) * (r.x - anchor.x) + (at.y - anchor.y) * (r.y - anchor.y)) / (own * d) > 0.2
+      }).length
+      const score = boxes.filter((b) => boxesMeet(b, box)).length * 10 + nearer * 20 + segments.filter((s) => segmentHits(box, s)).length + (g - gap) * 0.01
       if (score < bestScore) {
         best = { at, box }
         bestScore = score
@@ -142,7 +150,7 @@ export function buildMap(s: EpicenterSettings): MapFigure {
     for (const p of points) taken.push(boxAround(p, 5, 5))
     candidates = points.map((p, i) => {
       const letter = String.fromCharCode(65 + i)
-      const placed = placeBest(p, letter, CANDIDATE_SIZE, 4, within, taken, circleSegs, [1, -1])
+      const placed = placeBest(p, letter, CANDIDATE_SIZE, 4, within, taken, circleSegs, [1, -1], points.filter((o) => o !== p))
       taken.push(placed.box)
       return { at: p, letter, label: { ...placed, text: letter } }
     })

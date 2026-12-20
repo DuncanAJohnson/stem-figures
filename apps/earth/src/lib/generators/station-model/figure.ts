@@ -1,19 +1,14 @@
 // Station Model's figure as drawing data, from its settings: one large model,
-// one model with leader lines out to its labels in two columns, or 2–4
-// models in a row (answer choices that differ in one value, or the same
-// station at several times). Also the answer key lines and the figure's
-// description.
+// one model with leader lines out to its labels in two columns, or 2–6
+// models in a row, the same station at successive times with each time
+// under its model. Also the answer key lines and the figure's description.
 
 import { segmentHits, type Box } from '$lib/shared/placement'
 import type { Point } from '$lib/shared/geom'
-import { itemLabel, rowLayout } from '$lib/shared/row'
-import { COMPASS, isCalm } from '$lib/wx/station'
-import {
-  COVER_STEPS, MAX_MB, MIN_MB, MODEL_SLOTS, OBSCURED, VALUE_NAMES, modesOf, readingOf, type Differ, type StationSettings, type TextValue,
-} from './settings'
-import {
-  R, buildModel, compassWords, coverWords, obsOf, textWidth, union, valueWords, windWords, type Modes, type ModelDrawing, type Obs,
-} from './model'
+import { rowLayout } from '$lib/shared/row'
+import { isCalm } from '$lib/wx/station'
+import { MODEL_SLOTS, VALUE_NAMES, modesOf, readingOf, timeLabel, type StationSettings, type TextValue } from './settings'
+import { R, buildModel, coverWords, obsOf, textWidth, union, valueWords, windWords, type Modes, type ModelDrawing, type Obs } from './model'
 
 export interface PlacedModel {
   x: number
@@ -34,8 +29,7 @@ export interface Leader {
 export interface Under {
   x: number
   y: number
-  /** null for a blank line to write on */
-  text: string | null
+  text: string
 }
 
 export interface StationFigure {
@@ -56,65 +50,6 @@ const scaleBox = (b: Box, k: number, x: number, y: number): Box => ({ left: x + 
 /** Model 1's readings and the modes in use. */
 function base(s: StationSettings) {
   return { obs: obsOf(readingOf(s, 1), s.units), modes: modesOf(s) as Modes }
-}
-
-// ---- Answer choices ----
-
-/** Model 1 changed in the one value the wrong choices differ in. */
-export function wrongChoices(o: Obs, differ: Differ, count: number, key: StationSettings['key']): Obs[] {
-  const out: Obs[] = []
-  const take = (next: Obs) => out.length < count && out.push(next)
-  if (differ === 'direction') {
-    const i = COMPASS.indexOf(o.dir)
-    for (const step of [8, 4, 12]) take({ ...o, dir: COMPASS[(i + step) % 16] })
-  } else if (differ === 'speed') {
-    const k = Math.round(o.knots / 5) * 5
-    const seen = new Set([k])
-    for (const d of [10, -5, 5, -10, 50, 20, 30]) {
-      const v = k + d
-      if (v < 5 || v > 150 || seen.has(v)) continue
-      seen.add(v)
-      take({ ...o, knots: v })
-    }
-  } else if (differ === 'pressure') {
-    const seen = new Set([Math.round(o.mb * 10)])
-    for (const d of [10, -10, 1, -1, 20, -20]) {
-      const mb = Math.round((o.mb + d) * 10) / 10
-      if (mb < MIN_MB || mb > MAX_MB || seen.has(Math.round(mb * 10))) continue
-      seen.add(Math.round(mb * 10))
-      take({ ...o, mb })
-    }
-  } else {
-    const steps = COVER_STEPS[key].filter((c) => c !== OBSCURED && c !== o.cover)
-    const near = [...steps].sort((a, b) => Math.abs(a - o.cover) - Math.abs(b - o.cover) || a - b)
-    // Spread them out: the nearest, then every other.
-    for (const c of [near[0], near[2], near[4], near[1], near[3]]) if (c !== undefined) take({ ...o, cover: c })
-  }
-  return out
-}
-
-/** The models in a row of answer choices, with the right one at `correct` (1–4). */
-export function choicesOf(s: StationSettings): Obs[] {
-  const { obs } = base(s)
-  const wrong = wrongChoices(obs, s.differ, s.models - 1, s.key)
-  const list = [...wrong]
-  list.splice(s.correct - 1, 0, obs)
-  return list
-}
-
-/** The question the answer choices fit. */
-export function questionFor(s: StationSettings): string {
-  const { obs } = base(s)
-  switch (s.differ) {
-    case 'direction':
-      return isCalm(obs.knots) ? 'Set a wind speed for a direction question.' : `Which station model shows a wind from the ${compassWords(obs.dir)}?`
-    case 'speed':
-      return `Which station model shows a wind speed of ${Math.round(obs.knots / 5) * 5} knots?`
-    case 'pressure':
-      return `Which station model shows an air pressure of ${obs.mb.toFixed(1)} mb?`
-    case 'cover':
-      return `Which station model shows ${coverWords(obs.cover, s.key)}?`
-  }
 }
 
 // ---- Leader labels ----
@@ -311,41 +246,35 @@ function one(s: StationSettings): StationFigure {
   return { width: 2 * half + 2 * PAD, height: bottom - top + 2 * PAD, models: [{ x: half + PAD, y: PAD - top, k, model: m }], leaders: [], unders: [] }
 }
 
-/** The models in the row, in order. */
-export function rowObs(s: StationSettings): Obs[] {
-  if (s.row === 'choices') return choicesOf(s)
-  return MODEL_SLOTS.slice(0, s.models).map((n) => obsOf(readingOf(s, n), s.units))
-}
+/** The slots shown over time, in order. */
+const slotsOf = (s: StationSettings) => MODEL_SLOTS.slice(0, s.stations)
 
-function side(s: StationSettings): StationFigure {
+/** The time under each model over time. */
+export const timesOf = (s: StationSettings) => slotsOf(s).map((_, i) => timeLabel(s.start, s.hours, i))
+
+function overTime(s: StationSettings): StationFigure {
   const modes = modesOf(s) as Modes
   const k = 1.15
-  const models = rowObs(s).map((o) => buildModel(o, modes, s.key))
-  const half = Math.max(...models.map((m) => Math.max(-m.box.left, m.box.right)), 60) * k
+  const models = slotsOf(s).map((n) => buildModel(obsOf(readingOf(s, n), s.units), modes, s.key))
+  const times = timesOf(s)
+  const half = Math.max(...models.map((m) => Math.max(-m.box.left, m.box.right)), 60, ...times.map((t) => textWidth(t, UNDER_SIZE) / 2 + 4)) * k
   const top = Math.min(...models.map((m) => m.box.top), -50) * k
   const bottom = Math.max(...models.map((m) => m.box.bottom), 50) * k
-  const gap = 18
-  const row = rowLayout(models.length, 2 * half, gap)
+  const row = rowLayout(models.length, 2 * half, 18)
   const cy = PAD - top
   const underY = cy + bottom + 26
-  const unders: Under[] = models.map((_, i) => {
-    const x = PAD + row.items[i].x
-    if (s.row === 'series') return { x, y: underY, text: readingOf(s, MODEL_SLOTS[i]).time }
-    return { x, y: underY, text: itemLabel(s.itemLabels, i) }
-  })
-  const hasUnder = unders.some((u) => u.text !== '')
   return {
     width: row.width + 2 * PAD,
-    height: (hasUnder ? underY + 8 : cy + bottom) + PAD,
+    height: underY + 8 + PAD,
     models: models.map((m, i) => ({ x: PAD + row.items[i].x, y: cy, k, model: m })),
     leaders: [],
-    unders,
+    unders: times.map((text, i) => ({ x: PAD + row.items[i].x, y: underY, text })),
   }
 }
 
 export function buildFigure(s: StationSettings): StationFigure {
   if (s.view === 'labeled') return labeled(s)
-  if (s.view === 'side') return side(s)
+  if (s.view === 'time') return overTime(s)
   return one(s)
 }
 
@@ -380,19 +309,14 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export function answerLines(s: StationSettings): string[] {
   const r1 = readingOf(s, 1)
   const o1 = obsOf(r1, s.units)
-  if (s.view === 'side' && s.row === 'choices') {
-    const label = itemLabel(s.itemLabels === 'names' || s.itemLabels === 'none' || s.itemLabels === 'blank' ? 'parens' : s.itemLabels, s.correct - 1)
-    const what = { direction: `wind from the ${compassWords(o1.dir)}`, speed: `${Math.round(o1.knots / 5) * 5} knots`, pressure: `${o1.mb.toFixed(1)} mb`, cover: coverWords(o1.cover, s.key) }[s.differ]
-    return [`Answer: ${label}, ${what}`]
-  }
-  if (s.view === 'side') {
-    return MODEL_SLOTS.slice(0, s.models).map((n) => {
-      const r = readingOf(s, n)
-      const o = obsOf(r, s.units)
+  if (s.view === 'time') {
+    const times = timesOf(s)
+    return slotsOf(s).map((n, i) => {
+      const o = obsOf(readingOf(s, n), s.units)
       const parts = [`${o.temp} °F`.replace('-', '−'), `dew point ${o.dew} °F`.replace('-', '−'), `${o.mb.toFixed(1)} mb`]
       if (!isCalm(o.knots)) parts.push(`wind ${o.dir} ${Math.round(o.knots / 5) * 5} kt`)
       else parts.push('calm')
-      return `${r.time ? r.time + ': ' : ''}${parts.join(', ')}`
+      return `${times[i]}: ${parts.join(', ')}`
     })
   }
   if (s.view === 'labeled' && s.labels !== 'names') {
@@ -415,7 +339,10 @@ export function answerLines(s: StationSettings): string[] {
 export function describe(s: StationSettings): string {
   const r1 = readingOf(s, 1)
   const o = obsOf(r1, s.units)
-  if (s.view === 'side') return `${s.models} station models side by side${s.row === 'choices' ? ' as answer choices' : ' over time'}`
+  if (s.view === 'time') {
+    const times = timesOf(s)
+    return `${s.stations} station models of one station, ${s.hours} hour${s.hours === 1 ? '' : 's'} apart, from ${times[0]} to ${times[times.length - 1]}`
+  }
   const words = decoded(s, o, r1.speed)
   return `Station model${s.view === 'labeled' ? ' with labels' : ''}: ${words.join(', ') || 'a bare circle'}`
 }

@@ -3,14 +3,33 @@
   // gaps, hachures, stream, hilltops, lettered points, line A–B or spot
   // elevations), the scale bars, north arrow and interval note under it, and
   // the profile grid below that. Black ink on white throughout.
+  // Given `onpick`, a click on the map calls it with the spot in map pixels
+  // (how the teacher places points); `pending` marks line A–B's first end
+  // while the teacher is choosing the second.
   import FigureFrame from '$shared/FigureFrame.svelte'
-  import { INK } from '$lib/shared/geom'
-  import { answerLines, buildTopo, describe, MAP_H, MAP_W } from './figure'
+  import { INK, type Point } from '$lib/shared/geom'
+  import { answerLines, buildTopo, describe, MAP_H, MAP_W, type TopoFigure } from './figure'
   import type { TopoSettings } from './settings'
 
-  let { settings, svg = $bindable() }: { settings: TopoSettings; svg?: SVGSVGElement } = $props()
+  interface Props {
+    settings: TopoSettings
+    /** the figure already built from `settings`, to save building it twice */
+    built?: TopoFigure
+    svg?: SVGSVGElement
+    onpick?: (at: Point) => void
+    pending?: Point | null
+  }
+  let { settings, built, svg = $bindable(), onpick, pending = null }: Props = $props()
 
-  const fig = $derived(buildTopo(settings))
+  const fig = $derived(built ?? buildTopo(settings))
+
+  function pick(e: MouseEvent) {
+    const target = e.currentTarget as SVGGraphicsElement
+    const m = target.getScreenCTM()
+    if (!m || !onpick) return
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
+    onpick({ x: p.x, y: p.y })
+  }
   const answers = $derived(settings.answerKey ? answerLines(settings, fig) : [])
 </script>
 
@@ -79,6 +98,15 @@
 
   <rect width={MAP_W} height={MAP_H} fill="none" stroke={INK} stroke-width="1.8" />
 
+  {#if pending}
+    <circle cx={pending.x} cy={pending.y} r="5" fill="none" stroke={INK} stroke-width="1.6" stroke-dasharray="3 2" />
+  {/if}
+  {#if onpick}
+    <!-- The click target for placing points: clear, over the whole map. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <rect class="pick" width={MAP_W} height={MAP_H} fill="transparent" onclick={pick} />
+  {/if}
+
   {#each fig.scales as sc (sc.unit)}
     <g transform="translate(0 {sc.y})">
       {#each sc.segments as seg, i (i)}
@@ -120,3 +148,7 @@
     {/if}
   {/if}
 </FigureFrame>
+
+<style>
+  .pick { cursor: crosshair; }
+</style>

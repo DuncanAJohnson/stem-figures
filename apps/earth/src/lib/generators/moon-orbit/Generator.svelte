@@ -11,15 +11,13 @@
   import { generatorState } from '$shared/generatorState.svelte'
   import FigureTextSettings from '$lib/shared/FigureTextSettings.svelte'
   import ViewPicker from '$lib/shared/ViewPicker.svelte'
-  import StartFrom from '$lib/shared/StartFrom.svelte'
   import { PHASES, type PhaseId } from '$lib/astro/lighting'
   import MoonOrbitDrawing from './MoonOrbitDrawing.svelte'
   import MoonOrbitFigure from './MoonOrbitFigure.svelte'
   import { answerLines, buildMoonOrbit } from './figure'
-  import { STARTERS } from './presets'
   import {
     ECLIPSES, FACE_STYLES, MAIN_PHASES, MOON_STYLES, ORBIT_LINES, POSITION_COUNTS, POSITION_LABELS, SUN_SIDES, VIEWS,
-    moonOrbitSettings, settingsFrom, type MoonOrbitSettings, type View,
+    moonOrbitSettings, settingsFrom, type View,
   } from './settings'
 
   const gen = generatorState(moonOrbitSettings, 'moon-orbit')
@@ -43,9 +41,6 @@
   /** The phases at the positions, for "which is A" and the highlight. */
   const phasesHere = $derived(PHASES.filter((p) => clean.positions === '8' || MAIN_PHASES.includes(p.id)))
   const nameOf = (id: PhaseId) => PHASES.find((p) => p.id === id)!.name
-
-  const sameAs = (preset: Partial<MoonOrbitSettings>) => gen.same(clean, settingsFrom(preset))
-  const start = (preset: Partial<MoonOrbitSettings>) => gen.apply(settingsFrom(preset))
 
   const thumbs = Object.fromEntries(
     VIEWS.ids.map((v) => [v, buildMoonOrbit(settingsFrom({ view: v, labels: 'none', sunLabel: false, notToScale: false, rotation: false }))]),
@@ -128,12 +123,6 @@
         </HelpTip>
       </div>
       <ViewPicker views={VIEWS.list} bind:value={s.view} {thumb} />
-      <StartFrom
-        starts={STARTERS[clean.view]}
-        name={(p) => p.name}
-        isOn={(p) => sameAs(p.settings)}
-        pick={(p) => start({ ...p.settings, view: clean.view })}
-      />
     </section>
   {/snippet}
 

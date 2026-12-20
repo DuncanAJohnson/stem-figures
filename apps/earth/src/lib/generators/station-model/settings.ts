@@ -1,22 +1,21 @@
 // Station Model's settings, as they appear in the page address: the view, the
 // reference tables to follow, each value shown, blank or left off, and the
-// readings for up to four models (model 1 is the one drawn alone; models 2–4
-// are only for a series over time). Pressure and the trend are typed in mb
+// readings for up to six times (reading 1 is the model drawn alone; 2–6 are
+// only for one station over time). Pressure and the trend are typed in mb
 // and coded on the figure; the dew point is kept at or below the temperature.
 
 import { figureTextFields } from '$shared/figureText'
-import { choice, defineSettings, number, text, type Field } from '$shared/settings'
+import { choice, defineSettings, number, type Field } from '$shared/settings'
 import { defineViews } from '$lib/shared/views'
-import { ITEM_LABELS, type ItemLabels } from '$lib/shared/row'
 import { COMPASS, KEYS, PRESENT_WEATHER, VISIBILITY, type KeyId, type PresentWeather } from '$lib/wx/station'
 
 export const VIEWS = defineViews(
   {
     one: { name: 'One model', what: 'One station model, large, to decode or fill in' },
     labeled: { name: 'Labeled diagram', what: 'One model with leader lines naming each value' },
-    side: { name: 'Side by side', what: '2 to 4 models: answer choices or the same station over time' },
+    time: { name: 'Over time', what: 'One station at 2 to 6 times, a few hours apart' },
   },
-  { labels: ['labeled'], decode: ['labeled'], models: ['side'], row: ['side'], differ: ['side'], correct: ['side'], itemLabels: ['side'] },
+  { labels: ['labeled'], decode: ['labeled'], stations: ['time'], hours: ['time'], start: ['time'] },
 )
 export type View = (typeof VIEWS.ids)[number]
 
@@ -48,17 +47,9 @@ export const VALUE_NAMES: Record<TextValue | 'wind' | 'cover', string> = {
 export const LABEL_STYLES = ['names', 'letters', 'blank'] as const
 export type LabelStyle = (typeof LABEL_STYLES)[number]
 
-/** Side by side: answer choices that differ in one value, or one station over time. */
-export const ROWS = ['choices', 'series'] as const
-export type Row = (typeof ROWS)[number]
-
-/** What the wrong answer choices change. */
-export const DIFFERS = ['direction', 'speed', 'pressure', 'cover'] as const
-export type Differ = (typeof DIFFERS)[number]
-
 export const UNITS = ['knots', 'mph'] as const
 
-export const MODEL_SLOTS = [1, 2, 3, 4] as const
+export const MODEL_SLOTS = [1, 2, 3, 4, 5, 6] as const
 export type Slot = (typeof MODEL_SLOTS)[number]
 
 /** Sky cover in percent; −1 is obscured. Each key offers its own steps. */
@@ -80,6 +71,22 @@ export const MAX_MB = 1050
 export const MAX_KNOTS = 150
 export const MAX_MPH = 175
 
+/** Over time: the hours between one model and the next. */
+export const HOUR_STEPS = [1, 3, 6, 12] as const
+/** Over time: no clock time, so the times read Hour 0, Hour 3… */
+export const NO_CLOCK = -1
+
+/** The time under model i (0-based): 3 PM, or Hour 6 with no clock time. A time on a later day says so. */
+export function timeLabel(start: number, hours: number, i: number): string {
+  const h = i * hours
+  if (start === NO_CLOCK) return `Hour ${h}`
+  const at = start + h
+  const clock = at % 24
+  const day = Math.floor(at / 24)
+  const text = `${clock % 12 === 0 ? 12 : clock % 12} ${clock < 12 ? 'AM' : 'PM'}`
+  return day ? `${text}, day ${day + 1}` : text
+}
+
 interface Reading {
   temp: number
   dew: number
@@ -91,12 +98,11 @@ interface Reading {
   wx: PresentWeather
   vis: (typeof VISIBILITY)[number]
   precip: number
-  time: string
 }
 
 const WX_IDS = Object.keys(PRESENT_WEATHER) as PresentWeather[]
 
-/** One model's fields, numbered 1–4 in the address: temp1, dew1, mb1… */
+/** One model's fields, numbered 1–6 in the address: temp1, dew1, mb1… */
 function reading<N extends Slot>(n: N, d: Reading) {
   return {
     [`temp${n}`]: number({ min: -40, max: 110, fallback: d.temp }),
@@ -109,12 +115,10 @@ function reading<N extends Slot>(n: N, d: Reading) {
     [`wx${n}`]: choice(WX_IDS, d.wx),
     [`vis${n}`]: choice(VISIBILITY, d.vis),
     [`precip${n}`]: number({ min: 0, max: 5, fallback: d.precip }),
-    [`time${n}`]: text(d.time, 20),
   } as Record<`temp${N}` | `dew${N}` | `mb${N}` | `change${N}` | `speed${N}` | `cover${N}` | `precip${N}`, Field<number>> &
     Record<`dir${N}`, Field<(typeof COMPASS)[number]>> &
     Record<`wx${N}`, Field<PresentWeather>> &
-    Record<`vis${N}`, Field<(typeof VISIBILITY)[number]>> &
-    Record<`time${N}`, Field<string>>
+    Record<`vis${N}`, Field<(typeof VISIBILITY)[number]>>
 }
 
 const modeField = (fallback: Mode = 'shown') => choice(MODES, fallback)
@@ -136,17 +140,19 @@ export const stationSettings = defineSettings(
     labels: choice(LABEL_STYLES, 'names'),
     /** labeled view: write each value's reading after its name */
     decode: choice(['no', 'yes'] as const, 'no'),
-    row: choice(ROWS, 'choices'),
-    models: number({ min: 2, max: 4, fallback: 4 }),
-    differ: choice(DIFFERS, 'direction'),
-    /** which answer choice (1–4) is the model as typed */
-    correct: number({ min: 1, max: 4, fallback: 1 }),
-    itemLabels: choice(Object.keys(ITEM_LABELS) as ItemLabels[], 'parens'),
-    // Model 1 starts as the spec's; 2–4 carry on as a cold front passes.
-    ...reading(1, { temp: 57, dew: 56, mb: 1010.7, change: -4.5, dir: 'SW', speed: 15, cover: 75, wx: 'fog', vis: '1/2', precip: 0.25, time: '1 p.m.' }),
-    ...reading(2, { temp: 71, dew: 68, mb: 1008.2, change: -1.6, dir: 'SSW', speed: 20, cover: 100, wx: 'thunderstorms', vis: '3', precip: 0.4, time: '4 p.m.' }),
-    ...reading(3, { temp: 58, dew: 49, mb: 1010.6, change: 2.4, dir: 'WNW', speed: 25, cover: 50, wx: 'none', vis: '10', precip: 0, time: '7 p.m.' }),
-    ...reading(4, { temp: 52, dew: 40, mb: 1013.9, change: 3.3, dir: 'NW', speed: 15, cover: 10, wx: 'none', vis: '10', precip: 0, time: '10 p.m.' }),
+    /** over time: how many models, how many hours apart, and the first one's clock hour (0–23, or −1 for none) */
+    stations: number({ min: 2, max: 6, fallback: 4 }),
+    hours: number({ min: 1, max: 12, fallback: 3 }),
+    start: number({ min: NO_CLOCK, max: 23, fallback: 12 }),
+    // A cold front passing, 3 hours apart: humid and hazy in the warm air,
+    // then storms as the pressure bottoms out, then cooler, drier air on a
+    // northwest wind as the pressure climbs. Reading 1 is also the one model.
+    ...reading(1, { temp: 74, dew: 66, mb: 1009.8, change: -1.2, dir: 'S', speed: 15, cover: 80, wx: 'haze', vis: '5', precip: 0 }),
+    ...reading(2, { temp: 76, dew: 68, mb: 1007.9, change: -1.9, dir: 'SSW', speed: 20, cover: 90, wx: 'rainShowers', vis: '5', precip: 0.1 }),
+    ...reading(3, { temp: 70, dew: 67, mb: 1006.1, change: -1.8, dir: 'SW', speed: 25, cover: 100, wx: 'thunderstorms', vis: '2', precip: 0.6 }),
+    ...reading(4, { temp: 60, dew: 52, mb: 1009.0, change: 2.9, dir: 'WNW', speed: 20, cover: 60, wx: 'none', vis: '10', precip: 0.2 }),
+    ...reading(5, { temp: 54, dew: 43, mb: 1011.6, change: 2.6, dir: 'NW', speed: 15, cover: 20, wx: 'none', vis: '10', precip: 0 }),
+    ...reading(6, { temp: 49, dew: 36, mb: 1013.8, change: 2.2, dir: 'NW', speed: 10, cover: 0, wx: 'none', vis: '10', precip: 0 }),
     ...figureTextFields(),
   },
   (s) => {
@@ -160,8 +166,9 @@ export const stationSettings = defineSettings(
       out[`cover${n}`] = snapCover(out.key, out[`cover${n}`])
       out[`precip${n}`] = Math.round(out[`precip${n}`] * 100) / 100
     }
-    out.models = Math.round(out.models)
-    out.correct = Math.min(out.models, Math.round(out.correct))
+    out.stations = Math.round(out.stations)
+    out.hours = HOUR_STEPS.reduce((best, h) => (Math.abs(h - out.hours) < Math.abs(best - out.hours) ? h : best), HOUR_STEPS[0])
+    out.start = Math.round(out.start)
     return out
   },
 )
@@ -181,7 +188,6 @@ export function readingOf(s: StationSettings, n: Slot) {
     wx: s[`wx${n}`],
     vis: s[`vis${n}`],
     precip: s[`precip${n}`],
-    time: s[`time${n}`],
   }
 }
 export type Readings = ReturnType<typeof readingOf>

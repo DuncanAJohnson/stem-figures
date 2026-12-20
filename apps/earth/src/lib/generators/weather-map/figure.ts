@@ -1,8 +1,9 @@
 // Weather Map's drawing, worked out from its settings: the weather (pressure
 // and temperature fields, the low and high, the fronts and air masses) from
-// the shared field library, isobars every 4 mb or isotherms every 10 °F
-// traced through it, the H and L at the field's real lowest and highest
-// points, front symbols on the side each front moves toward, lettered points,
+// the shared field library, stretched so the L and H read the teacher's
+// central pressures and the temperatures run from their coldest to their
+// warmest, isobars or isotherms traced through it at the teacher's interval,
+// the H and L at the field's real lowest and highest points, front symbols on the side each front moves toward, lettered points,
 // or plotted values sampled from the same field. Every label is placed clear
 // of the lines and of each other. Pure: settings in, shapes in px out.
 
@@ -15,7 +16,7 @@ import {
   boxAround, boxInside, boxesMeet, letters, placeLabel, segmentHits, segmentsOf, spreadPoints, textBox,
   type Box, type Segment,
 } from '$lib/shared/placement'
-import { INTERVAL, hasFronts, type Lines, type WeatherSettings } from './settings'
+import { EDGE_P, hasFronts, intervalOf, type Lines, type WeatherSettings } from './settings'
 
 /** The weather grid, and how many px one grid step is. */
 export const NX = 61
@@ -96,17 +97,14 @@ export function extremeNear(f: Field, near: Point, radius: number, sign: 1 | -1)
 }
 
 /**
- * The central pressure printed under an H or L: the field's value there,
- * kept strictly between the innermost isobar round it and the next one in,
- * so it always fits the lines drawn.
+ * The field stretched so the value `from` becomes `to` and `fromHi` becomes
+ * `toHi`, in a straight line between. Values are rounded to a millionth, so
+ * an end the teacher set reads exactly (990, not 989.9999999).
  */
-export function centralPressure(value: number, sign: 1 | -1, interval = 4): number {
-  if (sign < 0) {
-    const inner = (Math.floor(value / interval) + 1) * interval
-    return Math.min(inner - 1, Math.max(inner - interval + 1, Math.round(value)))
-  }
-  const inner = Math.ceil(value / interval - 1) * interval
-  return Math.max(inner + 1, Math.min(inner + interval - 1, Math.round(value)))
+export function rescaled(f: Field, from: number, fromHi: number, to: number, toHi: number): Field {
+  const k = (toHi - to) / (fromHi - from || 1)
+  const values = f.values.map((v) => Math.round((to + (v - from) * k) * 1e6) / 1e6)
+  return { nx: f.nx, ny: f.ny, values }
 }
 
 /** Steepness of the field at a grid point, in units per grid step. */
@@ -239,10 +237,34 @@ export function blurred(f: Field, rounds = 2, r = 1): Field {
   return { nx: f.nx, ny: f.ny, values: v }
 }
 
+/**
+ * The weather for the settings, in the teacher's numbers: the pressure field
+ * stretched so the L reads lowP and the H highP exactly (with no H, the map's
+ * edge is about 1016 mb), and the temperature field so it runs from coldT to
+ * warmT. Also the grid points of the L and H.
+ */
+export function weatherFor(s: WeatherSettings) {
+  const wx0 = weather(s.setup, NX, NY, s.seed)
+  const reach = Math.min(NX, NY) * 0.25
+  const lowGrid = extremeNear(wx0.pressure, wx0.lows[0], reach, -1)
+  const highGrid = wx0.highs.length ? extremeNear(wx0.pressure, wx0.highs[0], reach, 1) : null
+  const pressure = rescaled(
+    wx0.pressure,
+    valueAt(wx0.pressure, lowGrid.x, lowGrid.y),
+    highGrid ? valueAt(wx0.pressure, highGrid.x, highGrid.y) : range(wx0.pressure).max,
+    s.lowP,
+    highGrid ? s.highP : EDGE_P,
+  )
+  const smoothT = blurred(wx0.temperature, 3)
+  const t = range(smoothT)
+  const temperature = rescaled(smoothT, t.min, t.max, s.coldT, s.warmT)
+  return { wx: { ...wx0, pressure, temperature }, lowGrid, highGrid }
+}
+
 export function buildWeatherMap(s: WeatherSettings): WeatherMap {
-  const wx = weather(s.setup, NX, NY, s.seed)
-  const field = s.lines === 'isobars' ? wx.pressure : blurred(wx.temperature, 3)
-  const interval = INTERVAL[s.lines]
+  const { wx, lowGrid, highGrid } = weatherFor(s)
+  const field = s.lines === 'isobars' ? wx.pressure : wx.temperature
+  const interval = intervalOf(s)
   const { min, max } = range(field)
   const levels = levelsBetween(min, max, interval)
   const withLines = s.view === 'lines'
@@ -254,11 +276,10 @@ export function buildWeatherMap(s: WeatherSettings): WeatherMap {
   const segments: Segment[] = []
 
   // ---- H and L, at the pressure field's real lowest and highest points ----
-  const reach = Math.min(NX, NY) * 0.25
   const centerInfo = [
-    ...wx.lows.map((p) => ({ kind: 'L' as const, sign: -1 as const, grid: extremeNear(wx.pressure, p, reach, -1) })),
-    ...wx.highs.map((p) => ({ kind: 'H' as const, sign: 1 as const, grid: extremeNear(wx.pressure, p, reach, 1) })),
-  ].map((c) => ({ ...c, at: px(c.grid), pressure: centralPressure(valueAt(wx.pressure, c.grid.x, c.grid.y), c.sign) }))
+    { kind: 'L' as const, grid: lowGrid, pressure: s.lowP },
+    ...(highGrid ? [{ kind: 'H' as const, grid: highGrid, pressure: s.highP }] : []),
+  ].map((c) => ({ ...c, at: px(c.grid) }))
   const showCenterP = s.lineLabels && s.lines === 'isobars'
   const centers: Center[] = withLines && s.centers ? centerInfo.map((c) => ({ kind: c.kind, at: c.at })) : []
   for (const c of centers) boxes.push(boxAround(c.at, CENTER_SIZE * 0.42, CENTER_SIZE * 0.42))
@@ -386,7 +407,7 @@ export function buildWeatherMap(s: WeatherSettings): WeatherMap {
   }
 
   // ---- Note and answer key ----
-  const note = withLines ? (s.lines === 'isobars' ? 'Isobars every 4 mb' : 'Isotherms every 10 °F') : s.lines === 'isobars' ? 'Air pressure in millibars (mb)' : 'Temperature in °F'
+  const note = withLines ? (s.lines === 'isobars' ? `Isobars every ${interval} mb` : `Isotherms every ${interval} °F`) : s.lines === 'isobars' ? 'Air pressure in millibars (mb)' : 'Temperature in °F'
   const answer: string[] = []
   const low = centerInfo.find((c) => c.kind === 'L')!
   const high = centerInfo.find((c) => c.kind === 'H')
