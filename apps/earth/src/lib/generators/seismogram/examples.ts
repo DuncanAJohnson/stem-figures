@@ -6,9 +6,9 @@ export const EXAMPLES: ExampleSpec<'seismogram'>[] = [
   {
     slug: 'seismogram-p-wave-s-wave-surface-waves-labeled',
     title: 'Seismogram with P waves, S waves and surface waves labeled',
-    alt: 'A seismograph trace for Station A on a clock-time axis from 10:00 with a tick every 20 seconds. The line is quiet, then small sharp wiggles start under an arrow labeled P, bigger wiggles start under an arrow labeled S, and the largest, slowest wiggles start under an arrow labeled Surface waves. A bracket under the trace from P to S is labeled S − P = 4:20.',
+    alt: 'A seismograph trace for Station A on a clock-time axis from 10:00 with a tick every 20 seconds. The line is quiet, then small sharp wiggles start under an arrow labeled P, bigger wiggles start under an arrow labeled S, and the largest, slowest wiggles start under an arrow labeled Surface waves. A bracket under the trace from P to S is labeled S − P = 4:00.',
     caption:
-      'One seismogram from Station A, 2,600 km from the epicenter of an earthquake that started at 10:00:00. The P wave arrives at 10:05:00, the S wave at 10:09:20 and the surface waves after that, each bigger than the last. The bracket marks the S − P gap of 4 minutes 20 seconds, the time students take to the travel-time graph to find the distance.',
+      'One seismogram from Station A, 2,600 km from the epicenter of an earthquake that started at 10:00:00. The P wave arrives at 10:05:00, the S wave at 10:09:00 and the surface waves after that, each bigger than the last. The bracket marks the S − P gap of 4 minutes, the time students take to the travel-time graph to find the distance.',
     settings: { arrivals: 'pss', gap: 'text' },
   },
   {
@@ -24,7 +24,7 @@ export const EXAMPLES: ExampleSpec<'seismogram'>[] = [
     title: 'Seismograms from three stations for the same earthquake',
     alt: 'Three seismograph traces stacked on one clock-time axis starting at 10:00, labeled Station A, Station B and Station C, each with arrows marking P and S. Station B’s waves arrive first, then Station A’s, then Station C’s, and the gap between P and S is widest at Station C.',
     caption:
-      'One earthquake at 10:00:00 recorded at three stations on the same clock. Station B, 1,600 km away, gets the P wave first at 10:03:20; Station A, 2,600 km away, at 10:05:00; and Station C, 4,400 km away, at 10:07:20. The S − P gaps are 2:40, 4:20 and 6:00, so students can rank the stations by distance or find each one on the travel-time graph.',
+      'One earthquake at 10:00:00 recorded at three stations on the same clock. Station B, 1,600 km away, gets the P wave first at 10:03:20; Station A, 2,600 km away, at 10:05:00; and Station C, 4,400 km away, at 10:07:20. The S − P gaps are 2:40, 4:00 and 6:00, so students can rank the stations by distance or find each one on the travel-time graph.',
     settings: { view: 'stacked', arrivals: 'ps' },
   },
   {
@@ -38,9 +38,9 @@ export const EXAMPLES: ExampleSpec<'seismogram'>[] = [
   {
     slug: 's-p-interval-increases-with-distance-four-seismograms',
     title: 'S − P interval increases with distance: four seismograms',
-    alt: 'Four seismograph traces stacked on an axis in minutes after the earthquake, labeled Station A to Station D, with no arrows. A bracket under each trace gives its S − P time: 1:40, 4:40, 6:20 and 9:20, getting longer from top to bottom.',
+    alt: 'Four seismograph traces stacked on an axis in minutes after the earthquake, labeled Station A to Station D, with no arrows. A bracket under each trace gives its S − P time: 1:40, 4:40, 6:40 and 9:20, getting longer from top to bottom.',
     caption:
-      'Four stations at 1,000, 3,000, 5,000 and 8,000 km from the epicenter, timed in minutes after the earthquake. The first waves arrive later at each station down the stack, at 2:00, 5:40, 8:20 and 11:20, and the S − P gap grows from 1:40 to 4:40, 6:20 and 9:20. Surface waves are left off so only P and S show.',
+      'Four stations at 1,000, 3,000, 5,000 and 8,000 km from the epicenter, timed in minutes after the earthquake. The first waves arrive later at each station down the stack, at 2:00, 5:40, 8:20 and 11:20, and the S − P gap grows from 1:40 to 4:40, 6:40 and 9:20. Surface waves are left off so only P and S show.',
     settings: { view: 'stacked', count: 4, km1: 1000, km2: 3000, km3: 5000, km4: 8000, axis: 'elapsed', gap: 'text', surface: false },
   },
   {
@@ -48,7 +48,7 @@ export const EXAMPLES: ExampleSpec<'seismogram'>[] = [
     title: 'Label the P wave and S wave: seismogram worksheet',
     alt: 'A seismograph trace for Station A on a clock-time axis from 14:05. Three arrows point to where the P wave, the S wave and the surface waves start, each with a blank line for a label, and a bracket from P to S has a blank line for the S − P time.',
     caption:
-      'A seismogram for students to label. Station A is 3,200 km from an earthquake at 14:05:30. The blanks are, in order, the P wave at 14:11:20, the S wave at 14:16:20 and the surface waves, and the S − P gap is 5 minutes. Turn on the answer key to print the times under the figure.',
+      'A seismogram for students to label. Station A is 3,200 km from an earthquake at 14:05:30. The blanks are, in order, the P wave at 14:11:20, the S wave at 14:16:00 and the surface waves, and the S − P gap is 4 minutes 40 seconds. Turn on the answer key to print the times under the figure.',
     settings: { km1: 3200, origin: '14:05:30', arrivals: 'blank', gap: 'blank' },
   },
   {

@@ -45,6 +45,8 @@ export interface OrbitDrawing {
   foci: Point[]
   focusMark: OrbitSettings['focus']
   planets: Point[]
+  /** each planet position's letter or name, in the same order as `planets` */
+  positionNames: string[]
   labels: Label[]
   checkBar: { from: Point; to: Point; label: Label } | null
   /** the orbit itself, untouched by the turn, for tests and the readout */
@@ -320,6 +322,7 @@ export function buildOrbit(s: OrbitSettings): OrbitDrawing {
     foci,
     focusMark: s.focus,
     planets,
+    positionNames: positionLabels.map((p) => p.text ?? ''),
     labels,
     checkBar,
     o,
@@ -360,7 +363,7 @@ export function answerLines(s: OrbitSettings): string[] {
   if (s.positions >= 2 && s.sunAt !== 'none' && s.e > 0) {
     const d = buildOrbit({ ...s, checkBar: false, wedges: false })
     // letters as they are; named positions in lower case, mid-sentence
-    const names = d.labels.slice(0, s.positions).map((l) => (l.text.length > 1 ? l.text.toLowerCase() : l.text))
+    const names = d.positionNames.map((t) => (t.length > 1 ? t.toLowerCase() : t))
     const r = d.planets.map((p) => distance(p, d.sun!.at))
     const near = Math.min(...r)
     const far = Math.max(...r)

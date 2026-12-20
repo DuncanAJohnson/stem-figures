@@ -7,6 +7,7 @@
   // lines are drawn (with H and L, fronts, air masses and line numbers to turn
   // off) or only plotted values are, for students to connect. Lettered
   // points ask where the wind is fastest.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { Dices, Eye, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -98,7 +99,7 @@
         <span>Lines</span>
         <div class="segmented" role="radiogroup" aria-label="Lines">
           {#each LINES as l (l)}
-            <button type="button" role="radio" aria-checked={clean.lines === l} class:on={clean.lines === l} onclick={() => (s.lines = l)}>{LINE_NAMES[l]}</button>
+            <button type="button" role="radio" aria-checked={clean.lines === l} class:on={clean.lines === l} tabindex={radioTabIndex(LINES, clean.lines, l)} onclick={() => (s.lines = l)} onkeydown={(e) => radioKeys(e, LINES, clean.lines, (v) => (s.lines = v))}>{LINE_NAMES[l]}</button>
           {/each}
         </div>
       </div>

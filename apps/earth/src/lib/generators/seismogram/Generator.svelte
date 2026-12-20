@@ -3,6 +3,7 @@
   // time axis, with the P, S and surface-wave arrivals worked out from each
   // station's distance and the origin time through the travel-time table.
   // Arrivals and the S − P gap can be labeled, left blank or left off.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { Activity, Clock, Dices, Tag, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -56,7 +57,7 @@
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void)}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each options as option (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} onclick={() => set(option)}>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} tabindex={radioTabIndex(options, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, options, value, set)}>
         {names[option]}
       </button>
     {/each}
@@ -149,7 +150,7 @@
     <Section title="Labels" icon={Tag} summary={labelSummary}>
       <div class="field setting">
         <span>Arrival arrows</span>
-        {@render segmented('Arrival arrows', ARRIVAL_LABELS, ARRIVAL_NAMES, s.arrivals, (v) => (s.arrivals = v))}
+        {@render segmented('Arrival arrows', clean.surface ? ARRIVAL_LABELS : ARRIVAL_LABELS.filter((a) => a !== 'pss'), ARRIVAL_NAMES, clean.arrivals, (v) => (s.arrivals = v))}
       </div>
       <div class="field setting">
         <span>S − P gap</span>

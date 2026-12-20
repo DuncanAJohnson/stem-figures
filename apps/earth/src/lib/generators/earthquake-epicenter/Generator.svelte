@@ -4,6 +4,7 @@
   // all meeting at the epicenter; or the same stations as a table of P and S
   // arrival times, S − P and distance, any column left blank. A seed places a
   // new epicenter and stations; every time and distance comes from it.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { Dices, Map as MapIcon, Table, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -65,9 +66,10 @@
 </script>
 
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void, off?: (v: string) => boolean)}
+  {@const live = options.filter((o) => !off?.(o))}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each options as option (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} disabled={off?.(option)} onclick={() => set(option)}>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} disabled={off?.(option)} tabindex={radioTabIndex(live, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, live, value, set)}>
         {names[option]}
       </button>
     {/each}

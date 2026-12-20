@@ -5,6 +5,7 @@
   // week of icons. Ready-made figures are in examples.ts. Seen from the Northern Hemisphere (waxing lit on the
   // right) or the Southern (mirrored), with a gray, black, hatched or empty
   // dark part.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { Moon, Tag, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -63,7 +64,7 @@
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void)}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each options as option (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} onclick={() => set(option)}>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} tabindex={radioTabIndex(options, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, options, value, set)}>
         {names[option]}
       </button>
     {/each}

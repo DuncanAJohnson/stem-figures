@@ -3,6 +3,7 @@
   // printed so its major axis is a set number of centimeters long and a
   // student's ruler gives back e = d ÷ L. Adds d and L arrows, lettered
   // planet positions, Kepler's equal-area wedges and part labels.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { ChartPie, CircleDot, RotateCw, Ruler, Sun, Tag, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -61,7 +62,7 @@
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void)}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each options as option (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} onclick={() => set(option)}>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} tabindex={radioTabIndex(options, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, options, value, set)}>
         {names[option]}
       </button>
     {/each}
@@ -146,7 +147,7 @@
         <label class="field">
           <span>Planet positions</span>
           <select bind:value={s.positions}>
-            {#each [0, 1, 2, 3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n === 0 ? 'None' : n}</option>{/each}
+            {#each [0, 2, 3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n === 0 ? 'None' : n}</option>{/each}
           </select>
         </label>
         {#if clean.positions}

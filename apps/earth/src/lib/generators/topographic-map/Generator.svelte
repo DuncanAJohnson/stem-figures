@@ -4,6 +4,7 @@
   // side), with index contours bold and labeled, hilltop ×'s, hachures,
   // lettered points the teacher places by clicking the map, and either the
   // map alone or the map with line A–B and a profile grid under it.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { Dices, Layers, MapPin, Compass, Type, X } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -85,9 +86,10 @@
 </script>
 
 {#snippet segmented(name: string, names: Record<string, string>, value: string, set: (v: any) => void)}
+  {@const options = Object.keys(names)}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each Object.entries(names) as [option, label] (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} onclick={() => set(option)}>{label}</button>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} tabindex={radioTabIndex(options, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, options, value, set)}>{label}</button>
     {/each}
   </div>
 {/snippet}

@@ -253,7 +253,8 @@ function buildGlobe(s: LatLonSettings, f: LatLonFigure, sheet: Sheet, points: Pl
   const lats = latStep ? latitudesEvery(latStep) : []
   const lons = lonStep ? longitudesEvery(lonStep) : []
   const parallelLat = gridNear(s.tilt >= 0 ? 40 : -40, latStep, 0)
-  const meridianLon = gridNear(s.lon0 + 45, lonStep, 0)
+  // Wrapped into −180…180 so it matches the grid's own value for that meridian.
+  const meridianLon = ((((gridNear(s.lon0 + 45, lonStep, 0) + 180) % 360) + 360) % 360) - 180
   // A callout to a line draws the line even when that set of lines is off.
   const extraLats = [
     ...(callouts.has('equator') && !lats.includes(0) ? [0] : []),

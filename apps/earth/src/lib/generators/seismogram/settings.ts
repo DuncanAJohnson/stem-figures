@@ -79,7 +79,8 @@ export const seismogramSettings = defineSettings(
     seed: number({ min: 1, max: MAX_SEED, fallback: 7 }),
     ...figureTextFields(),
   },
-  (s) => ({ ...s, count: Math.round(s.count), km1: Math.round(s.km1), km2: Math.round(s.km2), km3: Math.round(s.km3), km4: Math.round(s.km4), seed: Math.round(s.seed) }),
+  // Surface-wave arrows need surface waves; without them, P and S.
+  (s) => ({ ...s, arrivals: !s.surface && s.arrivals === 'pss' ? 'ps' : s.arrivals, count: Math.round(s.count), km1: Math.round(s.km1), km2: Math.round(s.km2), km3: Math.round(s.km3), km4: Math.round(s.km4), seed: Math.round(s.seed) }),
 )
 
 export type SeismogramSettings = typeof seismogramSettings.defaults

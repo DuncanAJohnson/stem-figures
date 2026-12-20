@@ -311,12 +311,17 @@ export function answerLines(s: StationSettings): string[] {
   const o1 = obsOf(r1, s.units)
   if (s.view === 'time') {
     const times = timesOf(s)
+    const modes = modesOf(s) as Modes
+    // Only the values the models show or leave blank to fill in.
     return slotsOf(s).map((n, i) => {
       const o = obsOf(readingOf(s, n), s.units)
-      const parts = [`${o.temp} °F`.replace('-', '−'), `dew point ${o.dew} °F`.replace('-', '−'), `${o.mb.toFixed(1)} mb`]
-      if (!isCalm(o.knots)) parts.push(`wind ${o.dir} ${Math.round(o.knots / 5) * 5} kt`)
-      else parts.push('calm')
-      return `${times[i]}: ${parts.join(', ')}`
+      const parts: string[] = []
+      if (modes.temp !== 'off') parts.push(`${o.temp} °F`.replace('-', '−'))
+      if (modes.dew !== 'off') parts.push(`dew point ${o.dew} °F`.replace('-', '−'))
+      if (modes.pressure !== 'off') parts.push(`${o.mb.toFixed(1)} mb`)
+      // Wind 'off' means students draw the barb, so the key always gives it.
+      parts.push(isCalm(o.knots) ? 'calm' : `wind ${o.dir} ${Math.round(o.knots / 5) * 5} kt`)
+      return `${times[i]}: ${parts.join(', ') || 'nothing to read'}`
     })
   }
   if (s.view === 'labeled' && s.labels !== 'names') {

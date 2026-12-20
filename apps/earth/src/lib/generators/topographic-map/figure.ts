@@ -142,6 +142,8 @@ export interface TopoFigure {
   contours: ContourLine[]
   labels: ContourLabel[]
   hachures: string
+  /** The levels of the drawn contours that carry hachures, for the answer key. */
+  hachuredLevels: number[]
   stream: { d: string; arrow: { shaft: string; head: string } | null } | null
   peaks: { at: Point; elevation: Placed | null }[]
   points: LetteredPoint[]
@@ -319,14 +321,18 @@ export function buildTopo(s: TopoSettings): TopoFigure {
   // lettered points, so a point's letter keeps clear of the ticks).
   let hachurePath = ''
   const hachureSegs: Segment[] = []
+  const hachuredLevels: number[] = []
   if (!spotsOnly)
     for (const { line: l } of lines)
-      if (ringsLowGround(f, l))
+      if (ringsLowGround(f, l)) {
         // Checked above; the library's own test is fooled by a hill ring with a pit inside, so it's skipped.
-        for (const [p, q] of hachures(f, { ...l, level: Number.POSITIVE_INFINITY }, 8.5 / K, 5.5 / K) ?? []) {
+        const ticks = hachures(f, { ...l, level: Number.POSITIVE_INFINITY }, 8.5 / K, 5.5 / K) ?? []
+        if (ticks.length) hachuredLevels.push(l.level)
+        for (const [p, q] of ticks) {
           hachurePath += `M${r1(p.x * K)} ${r1(p.y * K)}L${r1(q.x * K)} ${r1(q.y * K)}`
           hachureSegs.push(...segmentsOf([px(p), px(q)]))
         }
+      }
 
   // Lettered points where the teacher clicked, each snapped onto a nearby contour line.
   const points: TopoFigure['points'] = []
@@ -457,6 +463,7 @@ export function buildTopo(s: TopoSettings): TopoFigure {
     contours,
     labels,
     hachures: hachurePath,
+    hachuredLevels,
     stream,
     peaks,
     points,
@@ -492,12 +499,10 @@ export function answerLines(s: TopoSettings, fig: TopoFigure = buildTopo(s)): st
     const topContour = Math.ceil(top / ci) * ci - ci
     out.push(`Highest possible elevation of the hilltop: ${fmt(topContour + ci - 1)} ${u}`)
   }
-  if (L.depression && !(s.view === 'map' && s.spots)) {
-    const lows = allIsolines(L.field, levelsBetween(range(L.field).min, range(L.field).max, ci)).filter((l) => ringsLowGround(L.field, l))
-    if (lows.length) {
-      const deepest = Math.min(...lows.map((l) => l.level))
-      out.push(`Lowest possible elevation in the depression: ${fmt(deepest - ci + 1)} ${u}`)
-    }
+  // From the hachured rings actually drawn, so a tiny ring left off the map doesn't count.
+  if (fig.hachuredLevels.length) {
+    const deepest = Math.min(...fig.hachuredLevels)
+    out.push(`Lowest possible elevation in the depression: ${fmt(deepest - ci + 1)} ${u}`)
   }
   if (L.kind === 'valley' && L.stream) out.push('The stream flows south: the V’s point upstream (north).')
   if (L.kind === 'steep') out.push(`Steepest side: ${STEEP_SIDES[s.steepSide].toLowerCase()}, where the contours are closest`)

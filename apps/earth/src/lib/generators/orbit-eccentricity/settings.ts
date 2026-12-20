@@ -86,7 +86,8 @@ export const orbitSettings = defineSettings(
     // a planet's eccentricity is the table's; typing one makes it custom
     e: s.planet === 'custom' ? Math.round(s.e * 1000) / 1000 : ORBIT_PRESETS[s.planet].e,
     cm: Math.round(s.cm * 10) / 10,
-    positions: Math.round(s.positions),
+    // One position alone shows nothing about speed: none, or at least two.
+    positions: Math.round(s.positions) === 1 ? 2 : Math.round(s.positions),
   }),
 )
 

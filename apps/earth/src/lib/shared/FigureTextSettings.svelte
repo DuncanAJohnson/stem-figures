@@ -13,7 +13,7 @@
 </script>
 
 <p class="field-label">Chart title</p>
-<LabelField name="Chart title" bind:mode={titleMode} bind:text={title} placeholder="e.g. Label the cell" blank={false} />
+<LabelField name="Chart title" bind:mode={titleMode} bind:text={title} placeholder="e.g. Label the station model" blank={false} />
 
 <label class="check">
   <input type="checkbox" bind:checked={answerKey} />

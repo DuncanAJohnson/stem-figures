@@ -4,6 +4,7 @@
   // solstice or equinox, with any axial tilt from 0° to 90°. Axes stay
   // parallel, the Tropics and polar circles follow the tilt, and the answer
   // key gives both hemispheres' seasons.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { Globe, Sun, Tag, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -83,7 +84,7 @@
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void)}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each options as option (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} onclick={() => set(option)}>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} tabindex={radioTabIndex(options, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, options, value, set)}>
         {names[option]}
       </button>
     {/each}

@@ -3,6 +3,7 @@
   // or to fill in. One large model, a labeled diagram with leader lines, or
   // the same station at 2–6 times a few hours apart. Pressure is typed in mb
   // and coded; the wind is drawn in knots.
+  import { radioKeys, radioTabIndex } from '$lib/shared/radio'
   import { BookOpen, Clock, Eye, Tag, Thermometer, Type } from '@lucide/svelte'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -90,7 +91,7 @@
 {#snippet segmented(name: string, options: readonly string[], names: Record<string, string>, value: string, set: (v: any) => void)}
   <div class="segmented" role="radiogroup" aria-label={name}>
     {#each options as option (option)}
-      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} onclick={() => set(option)}>
+      <button type="button" role="radio" aria-checked={value === option} class:on={value === option} tabindex={radioTabIndex(options, value, option)} onclick={() => set(option)} onkeydown={(e) => radioKeys(e, options, value, set)}>
         {names[option]}
       </button>
     {/each}
