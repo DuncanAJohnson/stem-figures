@@ -6,10 +6,11 @@
   import HelpTip from '$shared/HelpTip.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Choice from '$lib/shared/Choice.svelte'
+  import { typesTab } from '$lib/shared/typesTab'
   import { toggled } from '$lib/shared/fields'
   import FlowchartFigure from './FlowchartFigure.svelte'
   import { buildFigure } from './figure'
-  import { insertStep, newLine, STEP_KINDS, type Edit, type StepKind } from './insert'
+  import { insertStep, newLine, tabbed, STEP_KINDS, type Edit, type StepKind } from './insert'
   import { moveBlanks } from './program'
   import { MAX_TEXT, SHOWS, WORDS, settings as flowchart } from './settings'
 
@@ -25,12 +26,22 @@
     s.blank = moveBlanks(s.blank, s.steps, next)
     s.steps = next
   }
+  /** Makes the edit by typing over just the part that changes, so the browser's own undo has it. */
   async function edit({ text, from, to }: Edit) {
-    if (text.length > MAX_TEXT) return
-    setSteps(text)
-    await tick()
-    box?.focus()
-    box?.setSelectionRange(from, to)
+    if (text.length > MAX_TEXT || !box) return
+    const old = box.value
+    let [a, b] = [0, 0]
+    while (a < Math.min(old.length, text.length) && old[a] === text[a]) a++
+    while (b < Math.min(old.length, text.length) - a && old.at(-1 - b) === text.at(-1 - b)) b++
+    if (old !== text) {
+      const put = text.slice(a, text.length - b)
+      box.focus()
+      box.setSelectionRange(a, old.length - b)
+      if (!document.execCommand(put ? 'insertText' : 'delete', false, put)) setSteps(text)
+      await tick()
+    }
+    box.focus()
+    box.setSelectionRange(from, to)
   }
   function add(kind: StepKind) {
     edit(insertStep(s.steps, box?.selectionEnd ?? s.steps.length, kind))
@@ -44,7 +55,7 @@
 </script>
 
 <GeneratorPage
-  name="Flowcharts" filename="flowchart" {gen} {svg} bind:labelSize={s.labelSize}
+  name="Flowcharts" filename="flowchart" settingsWidth={30} {gen} {svg} bind:labelSize={s.labelSize}
   printWidth={Math.min(7.5, (fig.width + 32) / 96)} printHeight={Math.min(9.5, (fig.height + 32) / 96)}
 >
   {#snippet inputs()}
@@ -53,11 +64,12 @@
         <label for="flow-steps">Steps</label>
         <HelpTip id="flow-tip" label="How to type the steps">
           One step a line. The first word picks the shape: input, output, if, else if, else, loop, exit if, while or call. Anything
-          else is a process box. Start a line with two more spaces than the one above to put it inside an if or a loop. A loop goes
+          else is a process box. Press Tab to indent a line, which puts it inside the if or loop above, and Shift+Tab to take it back out. A loop goes
           around until one of its exit if lines is true.
         </HelpTip>
       </div>
       <textarea
+        {@attach typesTab((back) => edit(tabbed(s.steps, box!.selectionStart, box!.selectionEnd, back)))}
         id="flow-steps" rows="10" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:this={box}
         bind:value={() => s.steps, setSteps} {onkeydown} aria-invalid={fig.problems.length > 0} aria-describedby="flow-help flow-status"
       ></textarea>
@@ -65,7 +77,7 @@
         <span>Add</span>
         {#each kinds as kind (kind)}<button type="button" onclick={() => add(kind)}>{STEP_KINDS[kind].name}</button>{/each}
       </div>
-      <p class="help" id="flow-help">One on each line. Indent the steps inside an if or a loop.</p>
+      <p class="help" id="flow-help">One on each line. Press Tab to indent the steps inside an if or a loop, and Shift+Tab to undo it.</p>
       <div role="status" id="flow-status">
         {#each fig.problems as p, i (i)}<p class="help problem">{p}</p>{/each}
         {#each fig.notes as n, i (i)}<p class="help">{n}</p>{/each}

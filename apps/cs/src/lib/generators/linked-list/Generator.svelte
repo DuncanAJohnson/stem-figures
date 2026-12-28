@@ -6,6 +6,7 @@
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Choice from '$lib/shared/Choice.svelte'
+  import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
   import ListFigure from './ListFigure.svelte'
@@ -53,6 +54,7 @@
     <section class="typed">
       <label for="ll-items">Items</label>
       <input
+        {@attach typesTab()}
         type="text" id="ll-items" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.items}
         aria-invalid={reading.problems.length > 0} aria-describedby="ll-help ll-status"
       />
@@ -72,7 +74,7 @@
       <Choice name="Change" options={CHANGES} bind:value={s.change} />
       {#if s.change === 'insert'}
         <div class="pair">
-          <label class="field">New item <input type="text" maxlength={MAX_WORD} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.value} /></label>
+          <label class="field">New item <input {@attach typesTab()} type="text" maxlength={MAX_WORD} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.value} /></label>
           <label class="field">
             After
             <select bind:value={() => at, (v) => (s.at = v)}>
@@ -130,6 +132,7 @@
 {#if menu && naming}
   <ClickMenu box={menu.box} label="Pointer name" onclose={() => (menu = undefined)}>
     <input
+      {@attach typesTab()}
       class="field" type="text" aria-label="Pointer name" maxlength={MAX_WORD} spellcheck="false" autocomplete="off" autocapitalize="off"
       bind:value={s[naming]} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); menu = undefined } }}
     />

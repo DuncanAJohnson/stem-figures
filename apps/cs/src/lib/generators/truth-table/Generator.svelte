@@ -6,6 +6,7 @@
   import HelpTip from '$shared/HelpTip.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Choice from '$lib/shared/Choice.svelte'
+  import { typesTab } from '$lib/shared/typesTab'
   import { toggled } from '$lib/shared/fields'
   import TruthTableFigure from './TruthTableFigure.svelte'
   import { buildFigure, readSettings } from './figure'
@@ -40,6 +41,7 @@
         </HelpTip>
       </div>
       <textarea
+        {@attach typesTab()}
         id="tt-expr" rows="3" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.expr}
         aria-invalid={reading.problems.length > 0} aria-describedby="tt-help tt-status"
       ></textarea>

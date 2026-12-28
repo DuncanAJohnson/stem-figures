@@ -6,6 +6,7 @@
   import HelpTip from '$shared/HelpTip.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Choice from '$lib/shared/Choice.svelte'
+  import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
   import ArrayFigure from './ArrayFigure.svelte'
@@ -65,6 +66,7 @@
         </HelpTip>
       </div>
       <textarea
+        {@attach typesTab()}
         id="ar-rows" rows="5" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.rows}
         aria-invalid={reading.problems.length > 0} aria-describedby="ar-help ar-status"
       ></textarea>
@@ -98,6 +100,7 @@
       {#if s.layout !== 'grid'}
         <label class="field" for="ar-pointers">Pointers</label>
         <input
+          {@attach typesTab()}
           type="text" id="ar-pointers" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Top 2, Front 3"
           bind:value={s.pointers} aria-invalid={pointing.problems.length > 0} aria-describedby="ar-pointers-help ar-pointers-status"
         />

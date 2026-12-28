@@ -1,6 +1,5 @@
-// Typing help for the steps box: what the add-step buttons put in, and the
-// indent a new line starts with. Tab is left alone, so it still moves on to
-// the next control.
+// Typing help for the steps box: what the add-step buttons put in, the indent
+// a new line starts with, and what Tab does.
 
 /** The add-step buttons, with the lines each puts in (one more level where
  *  they start with a tab) and the part left selected, ready to type over. */
@@ -53,4 +52,31 @@ export function newLine(text: string, from: number, to: number): Edit {
   const indent = above.split('\n').at(-1)!.trim() ? nextIndent(above.split('\n'), unitOf(text)) : above.split('\n').at(-1)!
   const cursor = from + 1 + indent.length
   return { text: `${above}\n${indent}${text.slice(to)}`, from: cursor, to: cursor }
+}
+
+/** Tab indents one level, the way the rest of the text does it: the line the
+ *  cursor is at the start of, or every line selected. Partway along a line it's
+ *  a tab character. Shift+Tab (`back`) takes a level off. */
+export function tabbed(text: string, from: number, to: number, back = false): Edit {
+  const unit = unitOf(text)
+  const start = text.slice(0, from).lastIndexOf('\n') + 1
+  const picked = text.slice(from, to)
+  if (!back && !picked.includes('\n')) {
+    const typed = text.slice(start, from).trim() ? '\t' : unit
+    return { text: text.slice(0, from) + typed + text.slice(to), from: from + typed.length, to: from + typed.length }
+  }
+  // A selection that ends at the start of a line doesn't take that line in.
+  const last = picked.endsWith('\n') ? to - 1 : to
+  const end = (text.indexOf('\n', last) + 1 || text.length + 1) - 1
+  let [a, b, at] = [from, to, start]
+  const lines = text.slice(start, end).split('\n').map((line) => {
+    const cut = back ? (line.startsWith('\t') ? 1 : Math.min(line.match(/^ */)![0].length, unit === '\t' ? 4 : unit.length)) : 0
+    const added = back ? -cut : line.trim() ? unit.length : 0
+    // The selection keeps hold of the same text.
+    if (from > at) a += back ? -Math.min(cut, from - at) : added
+    if (to > at) b += back ? -Math.min(cut, to - at) : added
+    at += line.length + 1
+    return back ? line.slice(cut) : added ? unit + line : line
+  })
+  return { text: text.slice(0, start) + lines.join('\n') + text.slice(end), from: a, to: b }
 }

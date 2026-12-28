@@ -3,6 +3,7 @@
   // laid out on its own. Clicking a gate hides it behind a "?", and clicking
   // a wire's value leaves it blank.
   import Choice from '$lib/shared/Choice.svelte'
+  import { typesTab } from '$lib/shared/typesTab'
   import { toggled } from '$lib/shared/fields'
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
@@ -42,6 +43,7 @@
         </HelpTip>
       </div>
       <textarea
+        {@attach typesTab()}
         id="logic-text" rows="3" maxlength="400" spellcheck="false" autocapitalize="off" autocomplete="off" bind:value={s.text}
         aria-describedby="logic-status" placeholder="X = (A AND B) OR NOT C"
       ></textarea>

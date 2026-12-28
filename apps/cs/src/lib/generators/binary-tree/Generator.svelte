@@ -6,6 +6,7 @@
   import HelpTip from '$shared/HelpTip.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
   import Choice from '$lib/shared/Choice.svelte'
+  import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
   import TreeFigure from './TreeFigure.svelte'
@@ -74,6 +75,7 @@
         </HelpTip>
       </div>
       <textarea
+        {@attach typesTab()}
         id="bt-values" rows="3" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.values}
         aria-invalid={tree.problems.length > 0} aria-describedby="bt-help bt-status"
       ></textarea>
@@ -142,6 +144,7 @@
     <label class="field rename">
       Rename
       <input
+        {@attach typesTab()}
         type="text" maxlength={MAX_VALUE} spellcheck="false" autocomplete="off" autocapitalize="off" placeholder={typed} value={s.names[picked.key] ?? ''}
         oninput={(e) => rename(picked.key, e.currentTarget.value)} onkeydown={(e) => e.key === 'Enter' && (menu = undefined)}
       />

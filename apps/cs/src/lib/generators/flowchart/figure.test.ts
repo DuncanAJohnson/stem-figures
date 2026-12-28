@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { textWidth } from '$lib/shared/text'
 import { buildFigure, type Figure } from './figure'
-import { insertStep, newLine, STEP_KINDS, type StepKind } from './insert'
+import { insertStep, newLine, tabbed, STEP_KINDS, type StepKind } from './insert'
 import { slantOf, type Point } from './layout'
 import { MAX_STEPS, moveBlanks, readProgram, type Step } from './program'
 import { settings, type Settings } from './settings'
@@ -299,6 +299,32 @@ describe('typing help', () => {
   it('keeps the indent going on Enter', () => {
     expect(newLine('loop', 4, 4)).toEqual({ text: 'loop\n  ', from: 7, to: 7 })
     expect(newLine('loop\n  a', 8, 8).text).toBe('loop\n  a\n  ')
+  })
+})
+
+describe('Tab', () => {
+  /** Presses Tab with | marking the selection's ends (one | for a cursor), and marks them again. */
+  const press = (marked: string, back = false) => {
+    const from = marked.indexOf('|')
+    const rest = marked.replace('|', '')
+    const to = rest.includes('|') ? rest.indexOf('|') : from
+    const e = tabbed(rest.replace('|', ''), from, to, back)
+    return e.from === e.to ? `${e.text.slice(0, e.from)}|${e.text.slice(e.from)}` : `${e.text.slice(0, e.from)}|${e.text.slice(e.from, e.to)}|${e.text.slice(e.to)}`
+  }
+  it('indents the line it is pressed at the start of, as the rest of the text does', () => {
+    expect(press('loop\n|a')).toBe('loop\n  |a')
+    expect(press('loop\n  if x\n  |b')).toBe('loop\n  if x\n    |b')
+    expect(press('loop\n\ta\n|b')).toBe('loop\n\ta\n\t|b')
+    expect(read(tabbed('loop\n  a\nexit if x', 9, 9).text).problems).toEqual([])
+  })
+  it('types a tab partway along a line', () => expect(press('a| b')).toBe('a\t| b'))
+  it('indents every line selected, and Shift+Tab takes it back', () => {
+    expect(press('loop\n|a\n\nb|\nc')).toBe('loop\n|  a\n\n  b|\nc')
+    expect(press('loop\n|a\nb\n|c')).toBe('loop\n|  a\n  b\n|c')
+    expect(press('loop\n|  a\n  b|\nc', true)).toBe('loop\n|a\nb|\nc')
+    expect(press('loop\n  a|b', true)).toBe('loop\na|b')
+    expect(press('loop\n\ta|b', true)).toBe('loop\na|b')
+    expect(press('a|b', true)).toBe('a|b')
   })
 })
 
