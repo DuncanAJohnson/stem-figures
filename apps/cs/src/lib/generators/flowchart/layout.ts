@@ -11,9 +11,10 @@
 //   left side that comes back to the center line under the loop. So a branch
 //   with a way out goes on the left. When both branches have one, the right
 //   one's has to cross the left branch once, drawn as a small hop.
+// - A stop part of the way through gets an End of its own, where it is.
 
 import { textWidth } from '$lib/shared/text'
-import type { Shape, Step } from './program'
+import { idOf, type Shape, type Step } from './program'
 
 export interface Point { x: number; y: number }
 
@@ -146,8 +147,8 @@ export function layoutProgram(steps: Step[], ends: boolean, look: Look): Parts &
       }
       return best!
     }
-    if (shape === 'terminal') return box(Math.max(84, textWidth(text, size) + 44), 30 * Math.max(1, look.scale), [text])
     const lines = wrap(text, 150 * look.scale, size)
+    if (shape === 'terminal') return box(Math.max(84, Math.max(...lines.map((t) => textWidth(t, size))) + 44), 30 * Math.max(1, look.scale) + (lines.length - 1) * lineHeight, lines)
     const h = Math.max(38, lines.length * lineHeight + 16)
     const sides = shape === 'io' ? 2 * slantOf({ h }) + 12 : shape === 'call' ? 40 : 24
     return box(Math.max(shape === 'io' ? 132 : 124, Math.max(...lines.map((t) => textWidth(t, size))) + sides), h, lines)
@@ -158,22 +159,29 @@ export function layoutProgram(steps: Step[], ends: boolean, look: Look): Parts &
   })
 
   /** The word on a decision's arrow, beside its left or right corner or under it. */
-  function answer(step: { line: number }, which: 'yes' | 'no', box: Box, side: 'left' | 'right' | 'under'): Label {
+  function answer(step: Step, which: 'yes' | 'no', box: Box, side: 'left' | 'right' | 'under'): Label {
     const text = look.words[which]
     const w = textWidth(text, size)
     const x = side === 'under' ? 8 : side === 'right' ? box.w / 2 + 7 : -box.w / 2 - 7 - w
-    return { key: `${which[0]}${step.line}`, text, w, x, y: side === 'under' ? box.h + 5 + size * 0.75 : box.y - 7 }
+    return { key: `${which[0]}${idOf(step)}`, text, w, x, y: side === 'under' ? box.h + 5 + size * 0.75 : box.y - 7 }
   }
   /** How far out from a decision's corner its word needs before the line turns. */
   const REACH = wordWidth + 16
   const other = (which: 'yes' | 'no') => (which === 'yes' ? 'no' : 'yes')
 
+  /** A break: its line turns left, out of the loop. */
+  const turnOff = (): Block => ({
+    ...parts(), left: 0, right: 0, height: 0, before: ARROW, after: ARROW, box: false, falls: false, exits: [line([at(0, 0)])],
+  })
+
   function stack(steps: Step[]): Block {
     const out: Block = { ...parts(), left: 0, right: 0, height: 0, before: 0, after: 0, box: false, falls: true, exits: [] }
     steps.forEach((step, i) => {
-      const block = step.kind === 'box' ? boxBlock(boxFor(`b${step.line}`, step.shape, step.text))
+      const block = step.kind === 'box' ? boxBlock(boxFor(`b${idOf(step)}`, step.shape, step.text))
         : step.kind === 'if' ? branch(step)
         : step.kind === 'loop' ? loop(step)
+        : step.kind === 'stop' ? { ...boxBlock(boxFor(`b${idOf(step)}`, 'terminal', step.text)), falls: false }
+        : step.kind === 'break' ? turnOff()
         : leave(step)
       if (i === 0) { out.before = block.before; out.box = block.box }
       else {
@@ -194,7 +202,7 @@ export function layoutProgram(steps: Step[], ends: boolean, look: Look): Parts &
 
   /** A way out part of the way down a loop: out to the left, or on down. */
   function leave(step: Step & { kind: 'exit' }): Block {
-    const box = boxFor(`b${step.line}`, 'decision', step.text)
+    const box = boxFor(`b${idOf(step)}`, 'decision', step.text)
     const block = boxBlock(box)
     block.labels.push(answer(step, step.leaveOn, box, 'left'), answer(step, other(step.leaveOn), box, 'under'))
     block.exits.push(line([at(-box.w / 2, box.y)]))
@@ -202,7 +210,7 @@ export function layoutProgram(steps: Step[], ends: boolean, look: Look): Parts &
   }
 
   function branch(step: Step & { kind: 'if' }): Block {
-    const box = boxFor(`b${step.line}`, 'decision', step.text)
+    const box = boxFor(`b${idOf(step)}`, 'decision', step.text)
     const out = boxBlock(box)
     const sides = { yes: stack(step.yes), no: stack(step.no) }
     const top = box.h + 18
@@ -292,7 +300,7 @@ export function layoutProgram(steps: Step[], ends: boolean, look: Look): Parts &
       return out
     }
 
-    const box = boxFor(`b${exit.line}`, 'decision', exit.text)
+    const box = boxFor(`b${idOf(exit)}`, 'decision', exit.text)
     const corner = box.w / 2
     const whole = main.boxes.length ? main : boxBlock(box)
     const top = whole.box ? ARROW : 14
@@ -317,7 +325,7 @@ export function layoutProgram(steps: Step[], ends: boolean, look: Look): Parts &
       back(at(corner, box.y), at(x, box.y), at(x, 0))
       out.right = x
     } else {
-      const side = boxFor(`b${last.line}`, (last as Step & { kind: 'box' }).shape, (last as Step & { kind: 'box' }).text)
+      const side = boxFor(`b${idOf(last)}`, (last as Step & { kind: 'box' }).shape, (last as Step & { kind: 'box' }).text)
       side.y = box.y
       // A box taller than the decision has to clear what's above too.
       const from = Math.max(corner + REACH + 14, side.h > box.h ? main.right + GAP : 0)

@@ -1,12 +1,13 @@
 // "Fill in a sort": the rows a sort goes through, from the first line typed.
 
+import { NUMBER } from '$lib/shared/typedList'
 import { readRows, writeRow, type Row } from './read'
 import { MAX_TEXT } from './settings'
 
 export const SORTS = { bubble: 'Bubble', insertion: 'Insertion', selection: 'Selection', merge: 'Merge' }
 export type Sort = keyof typeof SORTS
 
-const asNumber = (v: string) => (/^[-−–+]?(\d+\.?\d*|\.\d+)$/.test(v) ? Number(v.replace(/[−–]/, '-')) : NaN)
+const asNumber = (v: string) => (NUMBER.test(v) ? Number(v.replace(/[−–]/, '-')) : NaN)
 
 /** Numbers in number order when every value is one, otherwise alphabetical. */
 export function comparer(values: string[]) {

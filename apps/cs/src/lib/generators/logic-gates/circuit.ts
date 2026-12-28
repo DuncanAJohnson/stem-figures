@@ -27,6 +27,8 @@ export interface Circuit {
   /** → or ↔ was typed, which have no gate of their own */
   arrows: { implies: boolean; iff: boolean }
   problems: string[]
+  /** how anything that could be read two ways was read */
+  notes: string[]
 }
 
 export const MAX_GATES = 20
@@ -99,6 +101,40 @@ export function buildCircuit(text: string, bits = ''): Circuit {
     inputs: nodes.filter((n) => n.kind === 'input').map((n) => n.name),
     outputs: nodes.filter((n) => n.kind === 'output').map((n) => n.name),
     arrows: { implies: kept.some((s) => usesOp(s.expr, 'implies')), iff: kept.some((s) => usesOp(s.expr, 'iff')) },
+    notes: read.notes,
     problems: problems.sort((a, b) => a.line - b.line).map((p) => (several ? `Line ${p.line + 1}: ${p.message}` : p.message)),
   }
+}
+
+/** What every input and gate works out, by its key, in letters: g1 is
+ *  "and(A,B)#1". The order of a gate's inputs doesn't matter, and gates that
+ *  work out the same thing are told apart by their number. */
+function contents(nodes: Node[]) {
+  const says: string[] = []
+  const count = new Map<string, number>()
+  const byKey = new Map<string, string>()
+  for (const n of nodes) {
+    says.push(n.kind === 'gate' ? `${n.gate}(${n.ins.map((i) => says[i]).sort()})` : `${n.kind} ${n.name}`)
+    if (!n.key) continue
+    const what = says.at(-1)!
+    count.set(what, (count.get(what) ?? 0) + 1)
+    byKey.set(n.key, `${what}#${count.get(what)}`)
+  }
+  return byKey
+}
+
+/** The settings with new text: hidden gates, blank values and the inputs' 0s
+ *  and 1s stay with the gate, wire or input they were on, or go with it. */
+export function moveMarks<S extends { text: string; blank: string[]; values: string }>(from: S, text: string): S {
+  const [old, now] = [buildCircuit(from.text), buildCircuit(text)]
+  const was = contents(old.nodes)
+  const is = new Map([...contents(now.nodes)].map(([key, what]) => [what, key]))
+  const blank = from.blank.flatMap((key) => {
+    // A gate's wire (w1) goes with its gate (g1).
+    const to = is.get(was.get(key.replace('w', 'g')) ?? '')
+    return to ? [key[0] === 'w' ? to.replace('g', 'w') : to] : []
+  })
+  const sameInputs = old.inputs.join() === now.inputs.join()
+  const values = !from.values || sameInputs ? from.values : [0, 1, 2, 3].map((i) => (from.values[old.inputs.indexOf(now.inputs[i])] === '1' ? '1' : '0')).join('')
+  return { ...from, text, blank, values }
 }

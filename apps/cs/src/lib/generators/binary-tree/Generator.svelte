@@ -9,9 +9,10 @@
   import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
+  import { marksKeeper } from '$lib/shared/typedList'
   import TreeFigure from './TreeFigure.svelte'
   import { buildFigure } from './figure'
-  import { readTree, traversals } from './read'
+  import { moveMarks, readTree, traversals } from './read'
   import { BESIDES, BUILDS, MAX_TEXT, MAX_VALUE, NODES, settings as binaryTree, type Settings } from './settings'
 
   const gen = generatorState(binaryTree, 'binary-tree')
@@ -31,6 +32,17 @@
   let menu = $state<{ key: string; box: DOMRect }>()
   const picked = $derived(fig.nodes.find((n) => n.key === menu?.key))
   const typed = $derived(tree.nodes.find((n) => n.key === menu?.key)?.value)
+
+  const marks = () => ({ build: clean.build, shade: clean.shade, flip: clean.flip, names: clean.names })
+  const keepMarks = marksKeeper((m: ReturnType<typeof marks>, before, after) => moveMarks(m, before, after))
+  /** New values, with the marks kept on the ones they were on. */
+  function setValues(next: string) {
+    Object.assign(s, keepMarks(marks(), clean.values, next), { values: next })
+  }
+  /** A value has another place in the array when it's built the other way. */
+  function chooseBuild(v: Settings['build']) {
+    Object.assign(s, moveMarks(marks(), clean.values, clean.values, v))
+  }
 
   function pick(key: string, box: DOMRect) {
     if (key.startsWith('n')) menu = { key, box }
@@ -76,7 +88,7 @@
       </div>
       <textarea
         {@attach typesTab()}
-        id="bt-values" rows="3" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.values}
+        id="bt-values" rows="3" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={() => s.values, setValues}
         aria-invalid={tree.problems.length > 0} aria-describedby="bt-help bt-status"
       ></textarea>
       <p class="help" id="bt-help">
@@ -95,7 +107,7 @@
 
   {#snippet settings()}
     <section class="choices">
-      <Choice name="Build" options={BUILDS} bind:value={s.build} />
+      <Choice name="Build" options={BUILDS} bind:value={() => s.build, chooseBuild} />
       <p class="help under">
         {s.build === 'level'
           ? 'Fills the tree from the top, left to right, for heaps, expression trees and any other shape.'

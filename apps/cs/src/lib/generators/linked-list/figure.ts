@@ -13,7 +13,7 @@
 import type { Spot } from '$lib/shared/Spots.svelte'
 import { cellSpots, layoutTable, type TableLayout } from '$lib/shared/table'
 import { INK, r2, textWidth } from '$lib/shared/text'
-import { LABEL_SCALE } from '$shared/labelSize'
+import { LABEL_SCALE, LABEL_SIZES, type LabelSize } from '$shared/labelSize'
 import { NULLS, type Null, type Settings } from './settings'
 import { freeIds, itemIds, readChange, readItems, storeList } from './store'
 
@@ -69,7 +69,23 @@ export function splitRows(count: number, per: number, whole: number[] = []): num
 const n2 = (p: Point) => `${r2(p[0])} ${r2(p[1])}`
 const rectPath = (r: Rect) => `M${r2(r.x)} ${r2(r.y)}h${r2(r.w)}v${r2(r.h)}h${r2(-r.w)}Z`
 
+/** How big the text prints, on a figure that's shrunk to 7.5 inches if it's wider. */
+const printed = (f: Figure, labelSize: LabelSize) => LABEL_SCALE[labelSize] * Math.min(1, 720 / f.width)
+
 export function buildFigure(s: Settings): Figure {
+  let f = drawFigure(s)
+  const sizes = Object.keys(LABEL_SIZES) as LabelSize[]
+  const smaller = sizes[sizes.indexOf(s.labelSize) - 1]
+  if (!smaller) return f
+  // Bigger text makes a wider figure, which can shrink it past the size below.
+  // Fewer nodes on each row keep it from printing smaller.
+  const least = printed(buildFigure({ ...s, labelSize: smaller }), smaller)
+  for (let most = readItems(s.items).items.length - 1; most >= 3 && printed(f, s.labelSize) < least; most--) f = drawFigure(s, most)
+  return f
+}
+
+/** `most` is a limit on the nodes in a row, on top of what fits. */
+function drawFigure(s: Settings, most = Infinity): Figure {
   const k = LABEL_SCALE[s.labelSize]
   const { items } = readItems(s.items)
   const change = s.view === 'table' ? undefined : readChange(s, items.length)
@@ -102,7 +118,7 @@ export function buildFigure(s: Settings): Figure {
   const around = 18
   // A full row, printed 7.5 inches wide, keeps its text at 9 points or more.
   // Three always share a row, so a change is never split across two.
-  const per = Math.max(3, Math.floor((size * 60 - startW) / (nodeW + gap)))
+  const per = Math.max(3, Math.min(most, Math.floor((size * 60 - startW) / (nodeW + gap))))
 
   /** A pointer box, and where its arrow starts when nothing else shares it. */
   interface Cell extends Rect { dotY: number; side: 'p' | 'q' }

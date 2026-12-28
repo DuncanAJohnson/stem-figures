@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { textWidth } from '$lib/shared/text'
-import { buildFigure, columnsOf, grayCode, loopBetween, readLoop, readSettings, type MapFigure, type TableFigure } from './figure'
+import { buildFigure, columnsOf, grayCode, loopBetween, moveMarks, readLoop, readSettings, type MapFigure, type TableFigure } from './figure'
 import { settings, type Settings } from './settings'
 
 const make = (s: Partial<Settings>) => settings.tidy({ ...settings.defaults, ...s })
@@ -134,7 +134,38 @@ describe('the Karnaugh map', () => {
   })
 })
 
+describe('marks when the text changes', () => {
+  const edit = (s: Partial<Settings>, expr: string) => { const from = make(s); return moveMarks(from, { ...from, expr }) }
+  it('keeps loops only while the map’s inputs and values are the same', () => {
+    const s = { view: 'map' as const, expr: '(B AND D) OR (A AND NOT C AND NOT D)', loops: ['c1r1w2h2'] }
+    for (const same of ['X = (B AND D) OR (A AND NOT C AND NOT D)', '(B  AND  D)  OR (A AND NOT C AND NOT D)', "BD + AC'D'"]) expect(edit(s, same).loops, same).toEqual(s.loops)
+    for (const other of ['(B AND D) OR (A AND NOT C AND D)', '(B AND E) OR (A AND NOT C AND NOT E)', 'A AND B', '', 'A AND']) expect(edit(s, other).loops, other).toEqual([])
+  })
+  it('moves clicked cells with their column and drops the rest', () => {
+    const s = { expr: 'A AND B\nNOT A OR B', flip: ['a0r1', 'a1r2', 'h-a1', 's0r3', 'i1r0'] }
+    expect(edit(s, 'P = A AND B\nNOT A OR B').flip).toEqual([...s.flip].sort())
+    expect(edit(s, 'NOT A OR B\nA AND B').flip).toEqual(['a0r2', 'a1r1', 'h-a0', 'i1r0', 's0r3'])
+    expect(edit(s, 'A XOR B\nNOT A OR B').flip).toEqual(['a1r2', 'h-a1', 'i1r0', 's0r3'])
+    expect(edit(s, 'A AND B\nNOT A OR C').flip).toEqual([])
+    expect(edit({ expr: 'P = A AND B\nNOT P OR B', flip: ['s0r0'] }, 'P = A OR B\nNOT P OR B').flip).toEqual([])
+  })
+  it('keeps an answer’s cells when it’s written another way, but not its heading', () => {
+    expect(edit({ expr: 'A OR B', flip: ['a0r1', 'h-a0'] }, 'B OR A').flip).toEqual(['a0r1'])
+  })
+  it('drops cells whose row stands for other inputs on the map', () => {
+    const from = make({ expr: 'C AND D\nA OR B', flip: ['a0r3', 'a1r3'] })
+    expect(moveMarks(from, { ...from, view: 'map' }).flip).toEqual(['a1r3'])
+    const one = make({ expr: 'A AND B', flip: ['a0r3'] })
+    expect(moveMarks(one, { ...one, view: 'map' }).flip).toEqual(['a0r3'])
+  })
+})
+
 describe('what’s typed', () => {
+  it('says how ^ and letters side by side were read', () => {
+    expect(readSettings(make({ expr: 'A ^ B' })).notes).toEqual(['^ is read as AND; for exclusive or, type XOR instead.'])
+    expect(headings({ expr: 'X = AB', view: 'map' })).toEqual(['A', 'B', 'X = A·B'])
+    expect(map({ expr: 'X = AB' }).table.cells.map((c) => c.text).join('')).toBe('0001')
+  })
   it('draws what it can and explains the rest', () => {
     const s = make({ expr: 'A AND B\nA OR (B' })
     expect(readSettings(s).problems).toEqual(['Line 2: A bracket isn’t closed.'])

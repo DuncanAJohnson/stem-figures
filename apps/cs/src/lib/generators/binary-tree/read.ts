@@ -1,5 +1,6 @@
 // Reads the values a teacher types and builds the tree from them.
 
+import { NUMBER, follow } from '$lib/shared/typedList'
 import { MAX_VALUE, type Settings } from './settings'
 
 export const MAX_NODES = 31
@@ -8,7 +9,6 @@ export const MAX_SPOTS = 63
 
 const QUOTE = /["“”]/
 const DASH = /^[-−–]$/
-const NUMBER = /^[-−–+]?(\d+\.?\d*|\.\d+)$/
 const toNumber = (v: string) => Number(v.replace(/^[−–]/, '-'))
 
 interface Piece {
@@ -166,6 +166,33 @@ export function readTree(s: Pick<Settings, 'values' | 'build' | 'names'>): Tree 
     if (levels > 8) notes.push(`This tree is ${levels} levels deep. Values already in sorted order make a chain, so mix up the order for a shorter tree.`)
   }
   return { root: nodes[0], nodes, problems, notes }
+}
+
+type Marks = Pick<Settings, 'build' | 'shade' | 'flip' | 'names'>
+
+/** The marks after the values are edited, or built another way: each stays
+ *  with its value, in the tree, the table and the array, and goes when the
+ *  value does. */
+export function moveMarks(marks: Marks, before: string, after: string, build = marks.build): Marks {
+  const a = readTree({ values: before, build: marks.build, names: {} })
+  const b = readTree({ values: after, build, names: {} })
+  const to = follow(readValues(before).values, readValues(after).values)
+  /** A node's own key, n and its place as typed. */
+  const keyTo = (key: string) => {
+    const at = to[Number(key.slice(1))]
+    return at === undefined ? '' : `n${at}`
+  }
+  const move = (key: string): string[] => {
+    if (/^n\d+$/.test(key)) return keyTo(key) ? [keyTo(key)] : []
+    const m = /^([ta])(\d+)([dlr]?)$/.exec(key)
+    if (!m) return []
+    const node = m[1] === 't' ? a.nodes[Number(m[2])] : a.nodes.find((n) => n.at === Number(m[2]))
+    const now = node ? b.nodes.findIndex((n) => n.key === keyTo(node.key)) : -1
+    if (now < 0) return []
+    return [m[1] === 't' ? `t${now}${m[3]}` : `a${b.nodes[now].at}`]
+  }
+  const names = Object.entries(marks.names).flatMap(([key, name]) => move(key).map((k): [string, string] => [k, name]))
+  return { build, shade: marks.shade.flatMap(move).sort(), flip: marks.flip.flatMap(move).sort(), names: Object.fromEntries(names.sort(([x], [y]) => (x < y ? -1 : 1))) }
 }
 
 /** What each traversal visits, in order. */

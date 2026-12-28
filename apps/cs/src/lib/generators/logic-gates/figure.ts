@@ -71,6 +71,8 @@ export interface Figure {
   labels: Label[]
   label: string
   problems: string[]
+  /** how anything that could be read two ways was read */
+  notes: string[]
   inputs: string[]
   arrows: Circuit['arrows']
   /** a layout rule was broken (see layout.ts) */
@@ -115,7 +117,7 @@ export function buildFigure(s: Settings): Figure {
   const size = 16 * k
   const base: Figure = {
     width: 320, height: 120, none: true, frame: null, segments: [], dots: [], gates: [], values: [], labels: [],
-    label: 'No circuit yet', problems: circuit.problems, inputs: circuit.inputs, arrows: circuit.arrows, clash: false,
+    label: 'No circuit yet', problems: circuit.problems, notes: circuit.notes, inputs: circuit.inputs, arrows: circuit.arrows, clash: false,
   }
   if (!nodes.length) return base
   const ends = `${circuit.inputs.length === 1 ? 'input' : 'inputs'} ${list(circuit.inputs.map(plain)) || 'fixed at 0 or 1'} and ${circuit.outputs.length === 1 ? 'output' : 'outputs'} ${list(circuit.outputs.map(plain))}`

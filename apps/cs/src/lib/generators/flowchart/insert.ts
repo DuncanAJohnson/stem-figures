@@ -1,6 +1,8 @@
 // Typing help for the steps box: what the add-step buttons put in, the indent
 // a new line starts with, and what Tab does.
 
+import { pieces } from './program'
+
 /** The add-step buttons, with the lines each puts in (one more level where
  *  they start with a tab) and the part left selected, ready to type over. */
 export const STEP_KINDS = {
@@ -17,7 +19,7 @@ export type StepKind = keyof typeof STEP_KINDS
 export interface Edit { text: string; from: number; to: number }
 
 const indentIn = (line: string) => line.match(/^\s*/)![0]
-const OPENS = /^\s*(if|else|elif|loop|repeat|while)\b(?! ?=(?!=))/i
+const OPENS = /^(\{$|(if|then|else|elif|elseif|loop|repeat|while|for|do)\b(?! ?(=(?!=)|←|<-|:=)))/i
 
 /** One level of indenting, as this text does it: two spaces until it shows otherwise. */
 const unitOf = (text: string) => {
@@ -28,7 +30,7 @@ const unitOf = (text: string) => {
 /** The indent for a line after these ones: the same, or one more inside an if or a loop. */
 function nextIndent(above: string[], unit: string) {
   const last = above.findLast((l) => l.trim()) ?? ''
-  return indentIn(last) + (OPENS.test(last) ? unit : '')
+  return indentIn(last) + (OPENS.test(pieces(last.trim()).at(-1)!.text) ? unit : '')
 }
 
 /** Puts a step in on a line of its own, after the line the cursor is on, or on it if it's empty. */
@@ -55,16 +57,13 @@ export function newLine(text: string, from: number, to: number): Edit {
 }
 
 /** Tab indents one level, the way the rest of the text does it: the line the
- *  cursor is at the start of, or every line selected. Partway along a line it's
- *  a tab character. Shift+Tab (`back`) takes a level off. */
+ *  cursor is on, or every line selected. Shift+Tab (`back`) takes a level off. */
 export function tabbed(text: string, from: number, to: number, back = false): Edit {
   const unit = unitOf(text)
   const start = text.slice(0, from).lastIndexOf('\n') + 1
   const picked = text.slice(from, to)
-  if (!back && !picked.includes('\n')) {
-    const typed = text.slice(start, from).trim() ? '\t' : unit
-    return { text: text.slice(0, from) + typed + text.slice(to), from: from + typed.length, to: from + typed.length }
-  }
+  // A cursor stays on the same text, wherever on the line it is.
+  if (!back && !picked) return { text: text.slice(0, start) + unit + text.slice(start), from: from + unit.length, to: from + unit.length }
   // A selection that ends at the start of a line doesn't take that line in.
   const last = picked.endsWith('\n') ? to - 1 : to
   const end = (text.indexOf('\n', last) + 1 || text.length + 1) - 1

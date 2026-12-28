@@ -9,8 +9,9 @@
   import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
+  import { marksKeeper } from '$lib/shared/typedList'
   import NumberFigure from './NumberFigure.svelte'
-  import { buildFigure, fillAll } from './figure'
+  import { buildFigure, fillAll, moveFlip } from './figure'
   import { readNumbers } from './numbers'
   import { BASES, BITS, HEADS, LAYOUTS, MAX_TEXT, NEGATIVES, STARTERS, settings as binaryHex, type Settings } from './settings'
 
@@ -30,6 +31,12 @@
   const cells = $derived(fillAll(reading.rows))
   const filled = $derived(cells.length > 0 && fig.spots.every((spot) => !spot.on))
 
+  const keepFlip = marksKeeper((m: { flip: string[] }, before, after) => ({ flip: moveFlip({ ...clean, numbers: before, flip: m.flip }, after) }))
+  /** New numbers, with what was clicked kept on the lines it was on. */
+  function setNumbers(next: string) {
+    Object.assign(s, keepFlip({ flip: clean.flip }, clean.numbers, next), { numbers: next })
+  }
+
   /** Another layout brings its own starting numbers, unless some were typed. */
   function chooseLayout(v: Settings['layout']) {
     if (s.numbers === STARTERS[s.layout] && s.base === 'dec') s.numbers = STARTERS[v]
@@ -40,6 +47,12 @@
   function chooseHead(v: Settings['head']) {
     s.head = v
     s.flip = s.flip.filter((k) => !/^[hc]\d/.test(k))
+  }
+
+  /** A whole answer that's blank stays blank with more bits in it, or fewer. */
+  function chooseBits(v: Settings['bits']) {
+    if (answerBlank) s.flip = [...s.flip.filter((k) => !/^a\d/.test(k)), ...Array.from({ length: Number(v) }, (_, p) => `a${p}`)].sort()
+    s.bits = v
   }
 
   function pick(key: string, box: DOMRect) {
@@ -71,13 +84,13 @@
         <label for="bh-numbers">Numbers</label>
         <HelpTip id="bh-tip" label="How to type numbers">
           Start with 0b for binary (0b1011) or 0x for hex (0xB2), whatever is picked below. Before: 00101100 puts a label beside
-          the row, and After: with no number makes empty boxes. Bits can have a point, like 0.1011, and | splits a line into
+          the row, and After: with no number makes empty boxes. Binary shorter than the bits picked gets zeros on the left. Bits can have a point, like 0.1011, and | splits a line into
           groups, like Mantissa: 0.1011000 | Exponent: 0011.
         </HelpTip>
       </div>
       <textarea
         {@attach typesTab()}
-        id="bh-numbers" rows="4" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.numbers}
+        id="bh-numbers" rows="4" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={() => s.numbers, setNumbers}
         aria-invalid={reading.problems.length > 0} aria-describedby="bh-help bh-status"
       ></textarea>
       <p class="help" id="bh-help">One on each line.</p>
@@ -93,7 +106,7 @@
   {#snippet settings()}
     <section class="choices">
       <Choice name="Layout" options={LAYOUTS} bind:value={() => s.layout, chooseLayout} />
-      <Choice name="Bits" options={BITS} bind:value={s.bits} />
+      <Choice name="Bits" options={BITS} bind:value={() => s.bits, chooseBits} />
       <Choice name="Negative numbers" options={NEGATIVES} bind:value={s.neg} />
       {#if clean.layout !== 'table'}
         <Choice name={clean.layout === 'sum' ? 'Carries' : 'Headings'} options={HEADS} bind:value={() => s.head, chooseHead} />

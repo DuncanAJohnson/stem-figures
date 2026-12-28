@@ -9,6 +9,7 @@
 import { LABEL_SCALE } from '$shared/labelSize'
 import { cellSpots, layoutTable, type Cell, type TableLayout } from '$lib/shared/table'
 import type { Spot } from '$lib/shared/Spots.svelte'
+import { follow } from '$lib/shared/typedList'
 import { textWidth } from '$lib/shared/text'
 import { addUp, readNumbers, written, type Group, type Row } from './numbers'
 import type { Settings } from './settings'
@@ -219,6 +220,42 @@ function layoutConversion(s: Settings, rows: Row[], k: number): Figure {
   const spots = cellSpots(table).map((spot) => (spot.key === 'denary' ? { ...spot, on: undefined } : spot))
   const rowWords = rows.length === 1 ? '1 row' : `${rows.length} rows`
   return { ...parts(), table, spots, width: table.width, height: table.height, label: `Conversion table with columns ${names.join(', ')} and ${rowWords}` }
+}
+
+/** The clicked parts after the numbers are edited: each stays with its line,
+ *  and goes when the line does. Headings belong to a run of rows of one shape,
+ *  and carries and the answer to the whole sum. */
+export function moveFlip(s: Settings, next: string): string[] {
+  const [a, b] = [readNumbers(s).rows, readNumbers({ ...s, numbers: next }).rows]
+  const linesOf = (text: string) => text.split('\n').map((l) => l.trim())
+  const to = follow(linesOf(s.numbers), linesOf(next))
+  const kept = a.some((r) => b.some((n) => n.line === to[r.line]))
+  const allBlank = Array.from({ length: Number(s.bits) }, (_, p) => `a${p}`).every((key) => s.flip.includes(key))
+  /** The line whose row has the headings for this one. */
+  const headLine = (line: number) => {
+    let n = b.findIndex((r) => r.line === line)
+    while (n > 0 && shapeOf(b[n - 1]) === shapeOf(b[n])) n--
+    return b[n]?.line
+  }
+  const moved = s.flip.flatMap((key) => {
+    const m = /^([bhnv])(\d+)(.*)$/.exec(key)
+    if (m) {
+      const line = to[Number(m[2])]
+      const at = m[1] === 'h' && line !== undefined ? headLine(line) : line
+      return at === undefined ? [] : [`${m[1]}${at}${m[3]}`]
+    }
+    if (/^t\d/.test(key)) return []
+    if (/^a\d/.test(key)) return kept || allBlank ? [key] : []
+    return kept || !/^c\d/.test(key) ? [key] : []
+  })
+  // Which cell a table row starts with depends on its place, so a row that
+  // was clicked keeps what it shows, not what was flipped.
+  const cells = a.flatMap((r, i) => {
+    const now = b.findIndex((n) => n.line === to[r.line])
+    if (now < 0 || !COLUMNS.some((c) => s.flip.includes(`t${r.line}${c}`))) return []
+    return COLUMNS.filter((c, n) => ((n !== i % 3) !== s.flip.includes(`t${r.line}${c}`)) !== (n !== now % 3)).map((c) => `t${b[now].line}${c}`)
+  })
+  return [...new Set([...moved, ...cells])].sort()
 }
 
 export function buildFigure(s: Settings): Figure {

@@ -18,7 +18,11 @@ export const copy: GeneratorCopy = {
   faqs: [
     {
       q: 'How do I type the symbols?',
-      a: 'You don’t need a special keyboard. Type p ^ ~q -> r and the headings show p ∧ ¬q → r. Use v for ∨ and <-> for ↔. For Boolean algebra, type A.B or AB for A·B, and put \' after a letter or bracket to draw a bar over it.',
+      a: 'You don’t need a special keyboard. Type p ^ ~q -> r and the headings show p ∧ ¬q → r. Use v for ∨ and <-> for ↔. For Boolean algebra, type A.B or AB for A·B, and put \' after a letter or bracket to draw a bar over it. In algebra an input with a longer name needs a capital and small letters, like Rain.',
+    },
+    {
+      q: 'Does ^ mean AND or XOR?',
+      a: 'It means AND beside logic symbols or letters such as p and q, and XOR in code with & or |. Where it could be either, a note under the box says how it was read. Type AND or XOR to be sure.',
     },
     {
       q: 'Can I put two outputs in one table?',
@@ -30,11 +34,11 @@ export const copy: GeneratorCopy = {
     },
     {
       q: 'How do I fill in one row as a worked example?',
-      a: 'Set Leave blank to Answers, then click the cells you want shown. Clicking a blank cell fills it in, and clicking a filled cell blanks it. Do the clicking last, since choosing a new Leave blank option starts over.',
+      a: 'Set Leave blank to Answers, then click the cells you want shown. Clicking a blank cell fills it in, and clicking a filled cell blanks it. Do the clicking last, since choosing a new Leave blank option starts over. If you change the expression, cells that no longer mean the same thing go back to normal.',
     },
     {
       q: 'Does it find the groups on a Karnaugh map?',
-      a: 'No, you choose them. Press on a square and drag to loop a group. Drag past an edge to make a group that wraps around to the other side. Click a loop’s line to remove it.',
+      a: 'No, you choose them. Press on a square and drag to loop a group. Drag past an edge to make a group that wraps around to the other side. Click a loop’s line to remove it. Loops are cleared if you change the expression to one with a different map.',
     },
   ],
   imageAlt: 'A truth table for p ∧ ¬q with columns p, q, ¬q and p ∧ ¬q, and arrows showing which columns each step uses.',

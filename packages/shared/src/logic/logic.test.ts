@@ -19,7 +19,7 @@ const again = (text: string, notation?: Notation) => {
 describe('reading', () => {
   it.each([
     ['A AND B', '0001'], ['a or b', '0111'], ['A XOR B', '0110'], ['A NAND B', '1110'], ['A NOR B', '1000'], ['A XNOR B', '1001'],
-    ['p -> q', '1101'], ['p → q', '1101'], ['p <-> q', '1001'], ['p ∧ ¬q', '0010'], ['p v q', '0111'], ['p ^ ~q', '0010'], ['A ^ B', '0110'],
+    ['p -> q', '1101'], ['p → q', '1101'], ['p <-> q', '1001'], ['p ∧ ¬q', '0010'], ['p v q', '0111'], ['p ^ ~q', '0010'], ['A ^ B', '0001'],
     ['A·B', '0001'], ["A.B'", '0010'], ["AB'", '0010'], ["A'B + AB'", '0110'], ['A(B + C)', '00000111'], ["(A + B)'", '1000'], ['A\u0305 + B', '1101'],
     ['A && !B', '0010'], ['A || B', '0111'], ['A ∩ B′', '0010'], ['A − B', '0010'], ['A \\ B', '0010'], ['A ∪ B', '0111'],
     ['NOT A AND B', '0100'], ['NOT (A AND B)', '1110'], ['A OR B AND C', '00011111'], ['NOT NOT A', '01'], ['A OR 1', '11'],
@@ -30,6 +30,70 @@ describe('reading', () => {
     const r = readExpr(text)
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error.length).toBeGreaterThan(5)
+  })
+})
+
+describe('what one symbol or line can’t settle', () => {
+  const box = (text: string) => {
+    const { statements, inputs, notes, errors } = readLines(text)
+    return { answers: statements.map((s) => inputRows(inputs).map((row) => +evaluate(s.full, row)).join('')), inputs: inputs.join(' '), notes, errors: errors.map((e) => e.message) }
+  }
+  const AND = '^ is read as AND; for exclusive or, type XOR instead.'
+  const XOR = '^ is read as XOR (exclusive or); for AND, type AND instead.'
+
+  it.each<[string, string[], string[]]>([
+    ['p ^ q', ['0001'], []],
+    ['p v q\np ^ q', ['0111', '0001'], []],
+    ['p ^ q\np -> q', ['0001', '1101'], []],
+    ['A ^ B\n~A', ['0001', '1100'], []],
+    ['A ^ B', ['0001'], [AND]],
+    ['x ^ y', ['0001'], [AND]],
+    ['A OR B\nA ^ B', ['0111', '0001'], [AND]],
+    ['A AND B\nA ^ B', ['0001', '0110'], [XOR]],
+    ['!A ^ B', ['1001'], [XOR]],
+    ['A & B\nA ^ B', ['0001', '0110'], []],
+    ['a && b\na ^ b', ['0001', '0110'], []],
+  ])('reads ^ by the whole box: %j', (text, answers, notes) => expect(box(text)).toMatchObject({ answers, notes, errors: [] }))
+
+  it.each([
+    ['A V B', '0111'], ['pvq', '0111'], ['~pv~q', '1110'], ['(pvq)^p', '0011'], ['p v(q)', '0111'],
+  ])('reads v as OR: %s', (text, answers) => expect(box(text).answers).toEqual([answers]))
+
+  it.each<[string, string, string, number]>([
+    ["F = xyz' + xy'z", '00000110', 'x y z', 0],
+    ['ab + c', '01010111', 'a b c', 0],
+    ["x'y + z", '01110101', 'x y z', 0],
+    ['x1x2 + x3', '01010111', 'x1 x2 x3', 0],
+    ['F = xy', '0001', 'x y', 1],
+    ['X = AB', '0001', 'A B', 1],
+    ['AB', '0001', 'A B', 1],
+    ["AB'", '0010', 'A B', 1],
+    ['NOT AB', '1110', 'A B', 1],
+    ['~AB', '0100', 'A B', 1],
+    ["AB' OR C", '01011101', 'A B C', 1],
+    ['AB ⊕ C', '01010110', 'A B C', 1],
+    ['on + A', '00011111', 'A n o', 1],
+  ])('splits letters in algebra: %s', (text, answers, inputs, notes) => {
+    const b = box(text)
+    expect(b.answers).toEqual([answers])
+    expect([b.inputs, b.notes.length, b.errors]).toEqual([inputs, notes, []])
+  })
+
+  it.each<[string, string, number]>([
+    ['rain AND wind', 'rain wind', 0], ['sensor1 OR B', 'B sensor1', 0], ['X = door', 'door', 0], ['NOT rain', 'rain', 0], ['rain -> wet', 'rain wet', 0],
+    ['Rain + Wind', 'Rain Wind', 0], ['doorOpen + sensor1', 'doorOpen sensor1', 0], ['rain AND wind\nX = A·B', 'A B rain wind', 0], ["door'", 'door', 0], ['X = jk', 'jk', 1],
+    ['AB OR C', 'AB C', 1], ['Ab', 'Ab', 0], ['AB = A·B\nX = AB + C', 'A B C', 0], ['AB OR C\nX = AB', 'AB C', 1],
+  ])('keeps names whole: %s', (text, inputs, notes) => {
+    const b = box(text)
+    expect([b.inputs, b.notes.length, b.errors]).toEqual([inputs, notes, []])
+  })
+
+  it('says how a run was read and what to type instead', () => {
+    expect(box('X = AB').notes).toEqual(['“AB” is read as A AND B; for a single input, type “Ab”.'])
+    expect(box('NOT AB').notes).toEqual(['“NOT AB” is read as NOT (A AND B); for a single input, type “Ab”.'])
+    expect(box('~AB').notes).toEqual(['“~AB” is read as (NOT A) AND B; for a single input, type “Ab”.'])
+    expect(box('AB OR C').notes).toEqual(['“AB” is read as one input; for more than one, type A AND B.'])
+    expect(box('window + A').errors).toEqual(['That makes 6 inputs. The most is 4. Letters side by side are multiplied, so for one input called window, type “Window”.'])
   })
 })
 

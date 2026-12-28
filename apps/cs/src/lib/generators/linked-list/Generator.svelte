@@ -9,10 +9,11 @@
   import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
+  import { marksKeeper } from '$lib/shared/typedList'
   import ListFigure from './ListFigure.svelte'
   import { buildFigure } from './figure'
   import { CHANGES, FREES, LINKS, MAX_TEXT, MAX_WORD, NULLS, VIEWS, settings as linkedList, type Null } from './settings'
-  import { moveRow, readChange, readItems, storeList } from './store'
+  import { moveMarks, moveRow, readChange, readItems, storeList } from './store'
 
   const gen = generatorState(linkedList, 'linked-list')
   const s = gen.s
@@ -28,6 +29,21 @@
   let menu = $state<{ key: string; box: DOMRect }>()
   const naming = $derived(menu?.key.startsWith('name-s') ? 'start' : menu?.key.startsWith('name-f') ? 'freeName' : undefined)
   const sign = $derived(menu ? fig.nulls[menu.key] : undefined)
+
+  const keepMarks = marksKeeper(moveMarks)
+  /** New items, with the blanks, stored order and change kept on the ones they were on. */
+  function setItems(next: string) {
+    const { blank, order, free, change, at } = clean
+    Object.assign(s, keepMarks({ blank, order, free, change, at }, clean.items, next), { items: next })
+  }
+
+  /** A pasted column goes in with commas: a one-line box would run its lines together. */
+  function onpaste(e: ClipboardEvent) {
+    const lines = (e.clipboardData?.getData('text') ?? '').split(/[\r\n]+/).filter((l) => l.trim())
+    if (lines.length < 2) return
+    e.preventDefault()
+    document.execCommand('insertText', false, lines.join(', ').slice(0, MAX_TEXT))
+  }
 
   function pick(key: string, box: DOMRect) {
     if (key.startsWith('name-') || fig.nulls[key]) menu = { key, box }
@@ -55,7 +71,7 @@
       <label for="ll-items">Items</label>
       <input
         {@attach typesTab()}
-        type="text" id="ll-items" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.items}
+        type="text" id="ll-items" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={() => s.items, setItems} {onpaste}
         aria-invalid={reading.problems.length > 0} aria-describedby="ll-help ll-status"
       />
       <p class="help" id="ll-help">In list order, with commas between them. Up to 8.</p>

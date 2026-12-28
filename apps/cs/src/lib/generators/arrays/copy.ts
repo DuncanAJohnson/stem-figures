@@ -18,6 +18,10 @@ export const copy: GeneratorCopy = {
   ],
   faqs: [
     {
+      q: 'Can I paste values from a spreadsheet or from code?',
+      a: 'Yes. Each spreadsheet cell becomes a box, and an empty cell between two others is an empty box. An array from code works too, like [4, 9, 15] or int[] nums = {4, 9, 15}, with the variable’s name as the row’s label. [[1, 2], [3, 4]] makes two rows, with no label.',
+    },
+    {
       q: 'How do I draw a stack?',
       a: 'Type the values from the bottom up, with nothing between commas for the free spaces, like Ana, Raj, Mei, , , and choose Column. Then type Top 2 under Pointers. Top −1 points just below the stack, for an empty one.',
     },

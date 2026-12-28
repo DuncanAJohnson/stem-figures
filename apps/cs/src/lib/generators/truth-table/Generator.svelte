@@ -5,11 +5,12 @@
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
+  import { followText } from '$shared/logic/followText'
   import Choice from '$lib/shared/Choice.svelte'
   import { typesTab } from '$lib/shared/typesTab'
   import { toggled } from '$lib/shared/fields'
   import TruthTableFigure from './TruthTableFigure.svelte'
-  import { buildFigure, readSettings } from './figure'
+  import { buildFigure, moveMarks, readSettings } from './figure'
   import { BLANKS, MAX_TEXT, MIDDLES, VALUES, VIEWS, settings as truthTable, type Settings } from './settings'
 
   const gen = generatorState(truthTable, 'truth-table')
@@ -21,6 +22,8 @@
   const fig = $derived(buildFigure(clean))
   const isMap = $derived(fig.kind === 'map')
   const filename = $derived(isMap ? 'karnaugh-map' : 'truth-table')
+
+  const type = followText(gen, (from, expr) => moveMarks(from, { ...from, expr }))
 
   /** A new Leave blank starts over, without the cells clicked before. */
   function chooseBlank(v: Settings['blank']) {
@@ -36,13 +39,14 @@
         <label for="tt-expr">Expressions</label>
         <HelpTip id="tt-tip" label="How to type an expression">
           Words: A AND NOT B, also OR, XOR, NAND and NOR. Symbols: p ^ ~q -&gt; r gives p ∧ ¬q → r, with v for ∨ and
-          &lt;-&gt; for ↔. Algebra: A·B + C' or AB + C', where ' draws a bar. Start a line with a name, like S = A XOR B, to
+          &lt;-&gt; for ↔. Algebra: A·B + C' or ab + c', where ' draws a bar and letters
+          side by side are multiplied. An input with a longer name, like Rain, needs a capital there. Start a line with a name, like S = A XOR B, to
           head its column.
         </HelpTip>
       </div>
       <textarea
         {@attach typesTab()}
-        id="tt-expr" rows="3" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.expr}
+        id="tt-expr" rows="3" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={() => s.expr, type}
         aria-invalid={reading.problems.length > 0} aria-describedby="tt-help tt-status"
       ></textarea>
       <p class="help" id="tt-help">One on each line, up to 3, with up to 4 inputs in all.</p>
@@ -55,7 +59,7 @@
 
   {#snippet settings()}
     <section class="choices">
-      <Choice name="Show as" options={VIEWS} bind:value={s.view} />
+      <Choice name="Show as" options={VIEWS} bind:value={() => s.view, (view) => gen.apply(moveMarks(clean, { ...clean, view }))} />
       {#if !isMap}<Choice name="Middle columns" options={MIDDLES} bind:value={s.middle} wrap />{/if}
       <Choice name="Values" options={VALUES} bind:value={s.values} />
       <Choice name="Leave blank" options={BLANKS} bind:value={() => s.blank, chooseBlank} wrap />

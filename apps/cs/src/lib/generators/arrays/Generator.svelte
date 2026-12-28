@@ -9,9 +9,11 @@
   import { typesTab } from '$lib/shared/typesTab'
   import ClickMenu from '$lib/shared/ClickMenu.svelte'
   import { toggled } from '$lib/shared/fields'
+  import { marksKeeper } from '$lib/shared/typedList'
   import ArrayFigure from './ArrayFigure.svelte'
   import { buildFigure, placePointers, readFigure } from './figure'
-  import { INDEXES, LAYOUTS, MAX_START, MAX_TEXT, settings as arrays } from './settings'
+  import { moveMarks } from './read'
+  import { INDEXES, LAYOUTS, MAX_START, MAX_TEXT, settings as arrays, type Settings } from './settings'
   import { SORTS, fillSort, type Sort } from './sorts'
 
   const gen = generatorState(arrays, 'arrays')
@@ -25,6 +27,21 @@
 
   let menu = $state<{ key: string; box: DOMRect }>()
   const picked = $derived(fig.boxes.find((b) => b.key === menu?.key))
+
+  // Whether the pointers were typed, so they aren't the opening example's.
+  let ownPointers = false
+  const keepMarks = marksKeeper<Pick<Settings, 'shade' | 'blank' | 'pointers'>>((marks, before, after) => moveMarks(marks, before, after, ownPointers))
+
+  /** New values, with the marks kept on the boxes they were on. */
+  function setRows(next: string) {
+    const { shade, blank, pointers } = clean
+    Object.assign(s, keepMarks({ shade, blank, pointers }, clean.rows, next), { rows: next })
+  }
+
+  function setPointers(next: string) {
+    ownPointers = true
+    s.pointers = next
+  }
 
   function pick(key: string, box: DOMRect) {
     // An empty box has nothing to blank, so the click shades it.
@@ -62,16 +79,17 @@
         <label for="ar-rows">Values</label>
         <HelpTip id="ar-tip" label="How to type values">
           Type nothing between two commas for an empty box. Type | for a gap between separate arrays. Start a line with a label and
-          a colon, like Pass 1: 3, 7, 2. Put double quotes around a value that has a comma in it.
+          a colon, like Pass 1: 3, 7, 2. Put double quotes around a value that has a comma in it. You can also paste cells from a
+          spreadsheet, or an array from code, like [4, 9, 15].
         </HelpTip>
       </div>
       <textarea
         {@attach typesTab()}
-        id="ar-rows" rows="5" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={s.rows}
+        id="ar-rows" rows="5" maxlength={MAX_TEXT} spellcheck="false" autocomplete="off" autocapitalize="off" bind:value={() => s.rows, setRows}
         aria-invalid={reading.problems.length > 0} aria-describedby="ar-help ar-status"
       ></textarea>
       <p class="help" id="ar-help">
-        Commas between boxes. {s.layout === 'column' ? 'Each line is a column, from the bottom up.' : 'Each line is a row.'}
+        Commas or tabs between boxes. {s.layout === 'column' ? 'Each line is a column, from the bottom up.' : 'Each line is a row.'}
       </p>
       <div role="status" id="ar-status">
         {#each reading.problems as p, i (i)}<p class="help problem">{p}</p>{/each}
@@ -102,7 +120,7 @@
         <input
           {@attach typesTab()}
           type="text" id="ar-pointers" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Top 2, Front 3"
-          bind:value={s.pointers} aria-invalid={pointing.problems.length > 0} aria-describedby="ar-pointers-help ar-pointers-status"
+          bind:value={() => s.pointers, setPointers} aria-invalid={pointing.problems.length > 0} aria-describedby="ar-pointers-help ar-pointers-status"
         />
         <p class="help" id="ar-pointers-help">
           A name and an index for each, like Top 2, Front 3. Up to 4.

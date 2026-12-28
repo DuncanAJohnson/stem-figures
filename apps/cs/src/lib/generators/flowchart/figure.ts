@@ -6,7 +6,7 @@ import { r2, textWidth } from '$lib/shared/text'
 import type { Spot } from '$lib/shared/Spots.svelte'
 import { LABEL_SCALE } from '$shared/labelSize'
 import { BASE_SIZE, layoutProgram, slantOf, type Box, type Label, type Line, type Point } from './layout'
-import { readProgram, type Program } from './program'
+import { boxed, idOf, readProgram, type Program } from './program'
 import type { Settings } from './settings'
 
 export interface Text { key: string; text: string; x: number; y: number; anchor: 'middle' | 'start' }
@@ -101,7 +101,7 @@ export function buildFigure(s: Settings, program: Program = readProgram(s.steps)
       return { key: l.key, name: `Arrow label: ${l.text}${box ? `, from ${written(box)}` : ''}`, x: l.x - 3, y: l.y - size * 0.75 - 4, w: l.w + 6, h: size + 5, on: blank.has(l.key) }
     }),
   ]
-  const inOrder = [...plan.boxes].sort((a, b) => Number(a.key.slice(1)) - Number(b.key.slice(1))).filter((b) => b.shape !== 'terminal')
+  const inOrder = boxed(program.steps).map((step) => plan.boxes.find((b) => b.key === `b${idOf(step)}`)!)
   const list = inOrder.map((b) => (blank.has(b.key) ? `blank ${b.shape === 'decision' ? 'decision' : 'box'}` : written(b)))
   const label = `Flowchart from Start${program.ends ? ' to End' : ''}${list.length ? `. Steps: ${list.join('; ')}` : ''}`
   return {

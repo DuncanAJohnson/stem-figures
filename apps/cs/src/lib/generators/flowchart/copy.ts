@@ -9,7 +9,8 @@ export const copy: GeneratorCopy = {
     'Click boxes or arrow labels to blank them for students to fill in. For a question where students draw the whole flowchart, print just START and END in an empty frame.',
   ],
   settings: [
-    'Up to 30 steps: input, output, if, else if, else, loop, exit if, while, call and process boxes',
+    'Up to 30 boxes: input, output, process, decision, call and End',
+    'If, else if and else, with for, while, repeat until and do while loops',
     'Loops with the test at the top, in the middle or at the bottom, and loops and ifs inside each other',
     'Yes and No, or True and False, on the arrows out of a decision',
     'Any box or arrow label blank, by clicking it',
@@ -17,8 +18,20 @@ export const copy: GeneratorCopy = {
   ],
   faqs: [
     {
+      q: 'What pseudocode can I type?',
+      a: 'Most of what exam boards use, such as AP CSP, OCR, AQA and Cambridge, and simple Python. Blocks can be indented or in braces, and words like ENDIF and NEXT i are fine. Case statements, procedures and functions can’t be drawn, and a message says what to type instead.',
+    },
+    {
+      q: 'How is a for loop drawn?',
+      a: 'As a box that sets the start, a decision that tests it, and a box that adds the step before going back to the test. For i = 1 to 5 tests i <= 5, and for i in range(5) tests i < 5. A loop through a list asks if there is another item.',
+    },
+    {
       q: 'How do I make a while loop or a repeat until loop?',
-      a: 'Use loop, and put exit if where the test belongs. At the bottom it repeats until something is true. At the top it tests before each time around. You can also type while x < 5, or end a loop with until x == 5, and the test is put in the right place.',
+      a: 'Type while x < 5 with the steps indented under it, or repeat, the steps, and then until x == 5. For a test anywhere else, use loop and put exit if where the test belongs.',
+    },
+    {
+      q: 'How do I end the program early?',
+      a: 'Type stop inside an if or a loop. That branch gets its own End. Break leaves only the loop it is in.',
     },
     {
       q: 'What do the shapes mean?',

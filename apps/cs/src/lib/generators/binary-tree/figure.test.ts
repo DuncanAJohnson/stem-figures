@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { textWidth } from '$lib/shared/text'
 import { MAX_BOXES, buildFigure, type Figure } from './figure'
 import { touches } from './layout'
-import { MAX_NODES, readTree, readValues, traversals, type Node } from './read'
+import { MAX_NODES, moveMarks, readTree, readValues, traversals, type Node } from './read'
 import { settings, type Settings } from './settings'
 
 const make = (s: Partial<Settings>) => settings.tidy({ ...settings.defaults, ...s })
@@ -156,6 +156,45 @@ describe('clicks', () => {
   })
   it('ignores parts that are gone', () => {
     expect(fig({ values: '5', shade: ['n9'], flip: ['t8l', 'n7'], names: { n30: 'x' } })).toEqual(fig({ values: '5' }))
+  })
+})
+
+describe('editing the values', () => {
+  const marks = { build: 'order' as const, shade: ['n1'], flip: ['a1', 'n1', 't1l'], names: { n0: 'root' } }
+  it('keeps marks with their values', () => {
+    // 5 goes to the root, so 45 is its right child and 20 the left child of that.
+    expect(moveMarks(marks, '45, 20, 60', '5, 45, 20, 60')).toEqual({ ...marks, shade: ['n2'], flip: ['a5', 'n2', 't2l'], names: { n1: 'root' } })
+    expect(moveMarks(marks, '45, 20, 60', '46, 20, 60')).toEqual(marks)
+  })
+  it('drops marks on values that are gone', () => {
+    const none = { ...marks, shade: [], flip: [], names: {} }
+    expect(moveMarks(marks, '45, 20, 60, 10, 30, 75, 25', '8, 3, 10, 1, 6')).toEqual(none)
+    expect(moveMarks(marks, '45, 20, 60', '45, 60')).toEqual({ ...none, names: { n0: 'root' } })
+  })
+  it('keeps an array box with its value when the tree is built another way', () => {
+    expect(moveMarks({ ...marks, flip: ['a3', 't3d'] }, '9, 20, 5, 30', '9, 20, 5, 30', 'level')).toMatchObject({ build: 'level', flip: ['t3d'] })
+    expect(moveMarks({ ...marks, flip: ['a6'] }, '9, 20, 5, 30', '9, 20, 5, 30', 'level').flip).toEqual(['a3'])
+  })
+  it('never puts a mark on another value, whatever is pasted over', () => {
+    let seed = 5
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    const list = () => Array.from({ length: 2 + random(8) }, () => (random(9) ? String(random(30)) : '_'))
+    for (let run = 0; run < 3000; run++) {
+      const a = list()
+      const b = [...a]
+      // Any stretch replaced with another, except one value with one, which is an edit.
+      const [from, out] = [random(a.length), random(4)]
+      b.splice(from, out, ...list().slice(0, random(4)))
+      const build = (['order', 'level'] as const)[random(2)]
+      const [before, after] = [readTree(make({ values: a.join(' '), build })), readTree(make({ values: b.join(' '), build }))]
+      const all = { build, shade: before.nodes.map((n) => n.key), flip: before.nodes.flatMap((n, i) => [`t${i}d`, `a${n.at}`]), names: Object.fromEntries(before.nodes.map((n) => [n.key, n.value])) }
+      const moved = moveMarks(all, a.join(' '), b.join(' '))
+      const wrong = Object.entries(moved.names).filter(([key, was]) => after.nodes.find((n) => n.key === key)?.value !== was && after.nodes.some((n) => n.key === key))
+      if (values(a.join(' ')).length !== values(b.join(' ')).length) expect(wrong, `${a} to ${b}`).toEqual([])
+      else expect(wrong.length).toBeLessThan(2)
+      const shown = (t: typeof after, key: string) => (key[0] === 't' ? t.nodes[parseInt(key.slice(1))] : t.nodes.find((n) => n.at === Number(key.slice(1))))?.value
+      if (!wrong.length) for (const key of moved.flip) expect(Object.values(all.names)).toContain(shown(after, key))
+    }
   })
 })
 

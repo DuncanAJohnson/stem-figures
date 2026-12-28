@@ -8,7 +8,9 @@
   import GeneratorPage from '$shared/GeneratorPage.svelte'
   import HelpTip from '$shared/HelpTip.svelte'
   import { generatorState } from '$shared/generatorState.svelte'
+  import { followText } from '$shared/logic/followText'
   import CircuitFigure from './CircuitFigure.svelte'
+  import { moveMarks } from './circuit'
   import { buildFigure } from './figure'
   import { LABEL_NAMES, SHOW_NAMES, SYMBOL_NAMES, settings } from './settings'
 
@@ -16,14 +18,33 @@
   const s = gen.s
   let svg = $state<SVGSVGElement>()
   const clean = $derived(gen.snapshot())
-  const typed = $derived(buildFigure(clean))
+  const fig = $derived(buildFigure(clean))
 
-  // Half-typed input keeps the last circuit on the page, so it doesn't blink away at every AND.
-  let lastText = $state('')
-  $effect(() => { if (!typed.none) lastText = clean.text })
-  const kept = $derived(typed.none && !!clean.text.trim() && !!lastText)
-  const shown = $derived(kept ? { ...clean, text: lastText } : clean)
-  const fig = $derived(buildFigure(shown))
+  // Half-typed input keeps the last circuit on the page, so it doesn't blink
+  // away at every AND. It stays in the box as a draft, out of the settings, so
+  // the address, links and presets always hold the circuit that's shown.
+  let draft = $state<{ text: string; over: string } | null>(null)
+  const box = $derived(draft?.over === s.text ? draft.text : s.text)
+  const kept = $derived(box !== s.text)
+  const typed = $derived(kept ? buildFigure({ ...clean, text: box }) : fig)
+  // Undo or a preset puts other text in the box, and the draft is over.
+  $effect(() => { if (draft && draft.over !== s.text) draft = null })
+
+  const setText = followText(gen, moveMarks)
+  function type(text: string) {
+    const unreadable = !!text.trim() && buildFigure({ ...clean, text }).none
+    if (unreadable && !fig.none) draft = { text, over: s.text }
+    else {
+      draft = null
+      setText(text)
+    }
+  }
+
+  // The Undo button takes a draft back first, before any step it recorded.
+  const history: typeof gen.history = Object.create(gen.history, {
+    canUndo: { get: () => kept || gen.history.canUndo },
+    undo: { value: () => { if (kept) draft = null; else gen.history.undo() } },
+  })
 
   const empty = $derived(clean.show === 'empty')
   const valueOf = (i: number) => (clean.values[i] === '1' ? '1' : '0')
@@ -32,25 +53,27 @@
   }
 </script>
 
-<GeneratorPage name="Logic Gate Circuits" filename="logic-circuit" {gen} {svg} printWidth={Math.min(7.5, (fig.width + 32) / 96)} bind:labelSize={s.labelSize}>
+<GeneratorPage name="Logic Gate Circuits" filename="logic-circuit" gen={{ ...gen, history }} {svg} printWidth={Math.min(7.5, (fig.width + 32) / 96)} bind:labelSize={s.labelSize}>
   {#snippet inputs()}
     <section class="typed">
       <div class="head-row">
         <label for="logic-text">Expressions</label>
         <HelpTip id="logic-tip" label="How to type an expression">
           One expression a line, up to 3, with up to 4 inputs. Each line is an output, and a line can use the name of one above it.
-          Type AND, OR, NOT, XOR, NAND, NOR and XNOR, or symbols: A·B + C', p ∧ ¬q.
+          Type AND, OR, NOT, XOR, NAND, NOR and XNOR, or symbols: p ^ ~q for p ∧ ¬q, A·B + C'
+          or ab + c' for algebra. In algebra, letters side by side are multiplied, so start a longer input name with a capital, like Rain.
         </HelpTip>
       </div>
       <textarea
         {@attach typesTab()}
-        id="logic-text" rows="3" maxlength="400" spellcheck="false" autocapitalize="off" autocomplete="off" bind:value={s.text}
+        id="logic-text" rows="3" maxlength="400" spellcheck="false" autocapitalize="off" autocomplete="off" bind:value={() => box, type}
         aria-describedby="logic-status" placeholder="X = (A AND B) OR NOT C"
       ></textarea>
       <div id="logic-status" role="status">
         {#each typed.problems as problem (problem)}<p class="help problem">{problem}</p>{/each}
-        {#if !clean.text.trim()}<p class="help problem">Type an expression, like X = A AND B.</p>{/if}
-        {#if kept}<p class="help">The figure still shows the last circuit that could be read.</p>{/if}
+        {#each typed.notes as note (note)}<p class="help">{note}</p>{/each}
+        {#if !box.trim()}<p class="help problem">Type an expression, like X = A AND B.</p>{/if}
+        {#if kept}<p class="help">The figure and its link still use the last text that could be read.</p>{/if}
         {#if fig.arrows.implies}<p class="help">There is no gate for →, so A → B is drawn as (NOT A) OR B.</p>{/if}
         {#if fig.arrows.iff}<p class="help">There is no gate called ↔, so it is drawn as XNOR, which means the same.</p>{/if}
       </div>
@@ -79,7 +102,7 @@
   {/snippet}
 
   {#snippet figure()}
-    <CircuitFigure settings={shown} bind:svg onpick={(key) => (s.blank = toggled(s.blank, key))} />
+    <CircuitFigure settings={clean} bind:svg onpick={(key) => (s.blank = toggled(s.blank, key))} />
   {/snippet}
 </GeneratorPage>
 

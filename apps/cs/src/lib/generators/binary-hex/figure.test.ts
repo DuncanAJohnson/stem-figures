@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { textWidth } from '$lib/shared/text'
-import { buildFigure, fillAll, headingOf } from './figure'
+import { buildFigure, fillAll, headingOf, moveFlip } from './figure'
 import { addUp, bitsOf, readNumbers } from './numbers'
 import { settings, type Settings } from './settings'
 
@@ -15,22 +15,46 @@ const cells = (s: Partial<Settings>) => fig(s).table!.cells.map((c) => (c.blank 
 
 describe('reading numbers', () => {
   it('reads each base, a prefix winning over the picked base', () => {
-    expect(bits({ numbers: '178\n0b1011\n0xB2' })).toEqual(['10110010', '1011', '10110010'])
-    expect(bits({ numbers: 'B2\n0b1011\n0B', base: 'hex' })).toEqual(['10110010', '1011', '00001011'])
+    expect(bits({ numbers: '178\n0b1011\n0xB2' })).toEqual(['10110010', '00001011', '10110010'])
+    expect(bits({ numbers: 'B2\n0b1011\n0B', base: 'hex' })).toEqual(['10110010', '00001011', '00001011'])
     expect(bits({ numbers: '0010 1100', base: 'bin' })).toEqual(['00101100'])
   })
-  it('pads decimal and hex to the bits, and leaves typed bits as they are', () => {
-    expect(bits({ numbers: '5\n0x5\n0b00101', bits: '16' })).toEqual(['0000000000000101', '0000000000000101', '00101'])
+  it('pads every number to the bits picked', () => {
+    expect(bits({ numbers: '5\n0x5\n0b00101', bits: '16' })).toEqual(['0000000000000101', '0000000000000101', '0000000000000101'])
+    expect(['4', '8', '16'].map((b) => bits({ numbers: '1011', base: 'bin', bits: b as Settings['bits'] })[0])).toEqual(['1011', '00001011', '0000000000001011'])
   })
   it('converts negatives in two’s complement', () => {
     expect(bits({ numbers: '-73\n−128\n127\n-1', neg: 'twos' })).toEqual(['10110111', '10000000', '01111111', '11111111'])
-    expect(values({ numbers: '-73\n0xB2\n0b1011', neg: 'twos' })).toEqual([-73, -78, -5])
+    expect(values({ numbers: '-73\n0xB2\n0b10111011', neg: 'twos' })).toEqual([-73, -78, -69])
   })
   it('gives empty boxes the shape of the row above', () => {
     const { rows } = read({ numbers: 'Before: 001011\nAfter:', base: 'bin' })
-    expect(rows[1].groups[0]).toMatchObject({ label: 'After', bits: null, length: 6 })
+    expect(rows[1].groups[0]).toMatchObject({ label: 'After', bits: null, length: 8 })
     const float = read({ numbers: 'Mantissa: 0.1011 | Exponent: 001\nMantissa: | Exponent:', base: 'bin' }).rows[1]
     expect(float.groups.map((g) => [g.length, g.point])).toEqual([[5, 1], [3, null]])
+  })
+  it('keeps bits typed in groups, with a point or past the bits picked at their own length', () => {
+    expect(bits({ numbers: '101 | 11', base: 'bin' })).toEqual(['101|11'])
+    expect(bits({ numbers: '0.101', base: 'bin' })).toEqual(['0101'])
+    const long = read({ numbers: '101100101', base: 'bin' })
+    expect(long.rows[0].groups[0]).toMatchObject({ bits: '101100101', value: 357 })
+    expect(long.notes).toEqual(['“101100101” has 9 bits, more than the 8 picked, so it gets 9 boxes.'])
+  })
+  it('fills out short bits with zeros in two’s complement, and says so when they looked negative', () => {
+    for (const layout of ['boxes', 'table'] as const) {
+      const short = read({ numbers: '1011', base: 'bin', neg: 'twos', layout })
+      expect(short.rows[0].groups[0].value).toBe(11)
+      expect(short.notes).toEqual(['“1011” is filled out with zeros to 00001011, which is 11. For a negative number, type all 8 bits.'])
+    }
+    expect(read({ numbers: '1011', base: 'bin', neg: 'twos', bits: '4' })).toMatchObject({ notes: [], rows: [{ groups: [{ value: -5 }] }] })
+    expect(read({ numbers: '0011', base: 'bin', neg: 'twos' }).notes).toEqual([])
+  })
+  it('notes that numbers of only 0s and 1s are read as decimal', () => {
+    const note = ['These numbers are read as decimal. If they’re binary, pick Binary.']
+    expect(read({ numbers: '110\n101', layout: 'sum' }).notes).toEqual(note)
+    expect(read({ numbers: '0110\nB: 0101' }).notes).toEqual(note)
+    expect(read({ numbers: '110' }).notes).toEqual(['“110” is read as the decimal number 110. If it’s binary, pick Binary.'])
+    for (const s of [{ numbers: '110\n101', base: 'bin' as const }, { numbers: '110\n12' }, { numbers: '1\n0' }, { numbers: '0b110\n101' }, {}]) expect(read(s).notes).toEqual([])
   })
   it('explains what it can’t read and keeps the rest', () => {
     const cases: [Partial<Settings>, RegExp][] = [
@@ -70,7 +94,8 @@ describe('boxes', () => {
   })
   it('heads rows of the same shape once', () => {
     expect(headings({ numbers: '5\n6' })).toHaveLength(8)
-    expect(headings({ numbers: '5\n0b1010' })).toHaveLength(12)
+    expect(headings({ numbers: '5\n0b1010' })).toHaveLength(8)
+    expect(headings({ numbers: '5\n0b101000001010' })).toHaveLength(20)
   })
   it('shows the value beside a headed row, and none beside empty or split rows', () => {
     expect(words({})).toContain('= 178')
@@ -172,6 +197,32 @@ describe('the conversion table', () => {
   })
   it('names its columns for the bits and the exam', () => {
     expect(cells({ numbers: '5', layout: 'table', bits: '16', flip: ['denary', 't0b', 't0h'] })).toEqual(['Denary', '16-bit binary', 'Hexadecimal', '5', '0000 0000 0000 0101', '0005'])
+  })
+})
+
+describe('clicked parts after an edit', () => {
+  const move = (from: Partial<Settings>, next: string) => moveFlip(make(from), next)
+  it('stay with their line', () => {
+    expect(move({ numbers: '178\n45', flip: ['b1g0p3', 'v1'] }, '7\n178\n45')).toEqual(['b2g0p3', 'v2'])
+    expect(move({ numbers: '178\n45', flip: ['b0g0p3', 'v1'] }, '45')).toEqual(['v0'])
+    expect(move({ numbers: '178', flip: ['b0g0p3'] }, '179')).toEqual(['b0g0p3'])
+    expect(move({ numbers: '5\n6', layout: 'sum', flip: ['a0', 'c1', 'n1p2'] }, '7\n5\n6')).toEqual(['a0', 'c1', 'n2p2'])
+  })
+  it('go with a new list, but for an answer that is blank as a whole', () => {
+    const whole = Array.from({ length: 8 }, (_, p) => `a${p}`)
+    expect(move({ numbers: '5\n6', layout: 'sum', flip: ['a0', 'c1', 'n1p2'] }, '20\n30')).toEqual([])
+    expect(move({ numbers: '5\n6', layout: 'sum', flip: whole }, '20\n30')).toEqual(whole)
+  })
+  it('keep headings over the first row of a run', () => {
+    expect(move({ numbers: '178', flip: ['h0g0p7'] }, '5\n178')).toEqual(['h0g0p7'])
+    expect(move({ numbers: '178', flip: ['h0g0p7'] }, '1 | 2\n178')).toEqual(['h1g0p7'])
+  })
+  it('keep what a table row shows, wherever it goes', () => {
+    const from = { numbers: '45\n90\n171', layout: 'table' as const, flip: ['denary', 't1d'] }
+    const row = (s: Partial<Settings>, n: number) => cells(s).slice(3 * n + 3, 3 * n + 6)
+    const next = '7\n45\n90\n171'
+    expect(row({ ...from, numbers: next, flip: move(from, next) }, 2)).toEqual(row(from, 1))
+    expect(move(from, next)).toContain('denary')
   })
 })
 

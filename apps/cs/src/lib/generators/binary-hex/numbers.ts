@@ -72,7 +72,7 @@ export function addUp(rows: string[]): { answer: string; carries: number[] } {
 
 type Read = { bits: string; point: number | null; note?: string } | { problem: string }
 
-/** Reads one number to its bits. Typed bits keep their length; decimal and hex are padded to `length`. */
+/** Reads one number to its bits. Typed bits keep the length they're typed; decimal and hex are padded to `length`. */
 function readNumber(typed: string, base: Settings['base'], length: number, signed: boolean): Read {
   const t = typed.replace(/[−–]/g, '-')
   const quoted = `“${typed.length > 24 ? `${typed.slice(0, 23)}…` : typed}”`
@@ -135,6 +135,9 @@ export function readNumbers(s: Settings): Reading {
   const lines = s.numbers.split('\n').map((text, line) => ({ text: text.trim(), line })).filter((l) => l.text)
   const say = (list: string[], line: number, message: string) => { list.push(lines.length > 1 ? `Line ${line + 1}: ${message}` : message) }
   const most = MAX_ROWS[s.layout]
+  // Numbers like 110 and 101 may be binary. One note covers them all.
+  const numbers = lines.flatMap((l) => l.text.split('|')).map((part) => part.slice(part.indexOf(':') + 1).replace(/\s/g, '')).filter(Boolean)
+  const looksBinary = s.base === 'dec' && numbers.length > 0 && numbers.every((n) => /^[01]{2,}$/.test(n))
 
   for (const { text, line } of lines) {
     if (rows.length === most) {
@@ -169,8 +172,16 @@ export function readNumbers(s: Settings): Reading {
       const read = readNumber(typed, s.base, length, signed)
       let problem = 'problem' in read ? read.problem : ''
       if ('bits' in read) {
-        if (read.note) say(notes, line, read.note)
+        if (read.note && !looksBinary) say(notes, line, read.note)
         let bits: string | null = read.bits
+        // Bits typed with a point or in groups are the length they're typed.
+        if (s.layout === 'boxes' && parts.length === 1 && read.point === null) {
+          if (bits.length > length) say(notes, line, `“${typed}” has ${bits.length} bits, more than the ${length} picked, so it gets ${bits.length} boxes.`)
+          bits = bits.padStart(length, '0')
+        }
+        if (signed && read.bits[0] === '1' && read.bits.length < length && parts.length === 1 && read.point === null) {
+          say(notes, line, `“${typed}” is filled out with zeros to ${bits.padStart(length, '0')}, which is ${parseInt(bits, 2)}. For a negative number, type all ${length} bits.`)
+        }
         if (s.layout !== 'boxes') {
           if (read.point !== null) problem = 'A binary point only works in the Boxes layout.'
           else if ((bits = fitted(bits, length)) === null) problem = `“${typed}” doesn’t fit in ${length} bits.`
@@ -186,6 +197,9 @@ export function readNumbers(s: Settings): Reading {
     if (ok) rows.push({ line, groups })
   }
 
+  if (looksBinary && rows.some((r) => r.groups.some((g) => g.bits))) {
+    notes.unshift(numbers.length > 1 ? 'These numbers are read as decimal. If they’re binary, pick Binary.' : `“${numbers[0]}” is read as the decimal number ${Number(numbers[0])}. If it’s binary, pick Binary.`)
+  }
   if (!lines.length) problems.push(s.layout === 'sum' ? 'Type two or three numbers, one on each line.' : 'Type a number, like 178.')
   let overflow = ''
   if (s.layout === 'sum' && lines.length) {

@@ -63,9 +63,9 @@
       <div class="head-row">
         <label for="flow-steps">Steps</label>
         <HelpTip id="flow-tip" label="How to type the steps">
-          One step a line. The first word picks the shape: input, output, if, else if, else, loop, exit if, while or call. Anything
-          else is a process box. Press Tab to indent a line, which puts it inside the if or loop above, and Shift+Tab to take it back out. A loop goes
-          around until one of its exit if lines is true.
+          One step a line. The first word picks the shape: input, output, if, else, for, while, loop, exit if, stop or call. Anything
+          else is a process box. Most exam-board pseudocode and simple Python work too. Press Tab to indent a line, which puts it inside
+          the if or loop above, and Shift+Tab to take it back out.
         </HelpTip>
       </div>
       <textarea

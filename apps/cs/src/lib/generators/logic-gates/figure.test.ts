@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCircuit } from './circuit'
+import { buildCircuit, moveMarks } from './circuit'
 import { buildFigure, labelWidth, type Figure, type Segment } from './figure'
 import { settings, type Settings } from './settings'
 
@@ -183,6 +183,28 @@ describe('layout', () => {
     const f = make({ text: 'A OR B' })
     const g = f.gates[0].box
     for (const s of f.segments.filter((s) => s.x1 < g.x)) expect(s.x2 - g.x).toBeCloseTo(4.88, 1)
+  })
+})
+
+describe('marks when the text changes', () => {
+  const edit = (from: Partial<Settings>, text: string) => {
+    const { blank, values } = moveMarks({ ...settings.defaults, ...from }, text)
+    return { blank, values }
+  }
+  const s = { text: 'X = (A AND B) OR NOT C', blank: ['g1', 'i3', 'w2'], values: '101' }
+  it('stay on the gate and wire they were put on', () => {
+    expect(edit(s, 'Y  = (A AND B) OR NOT C')).toEqual({ blank: ['g1', 'i3', 'w2'], values: '101' })
+    expect(edit(s, 'X = NOT C OR (B AND A)')).toEqual({ blank: ['g2', 'i3', 'w1'], values: '101' })
+    expect(edit(s, 'W = NOT A\nX = (A AND B) OR NOT C').blank).toEqual(['g2', 'i3', 'w3'])
+  })
+  it('go when their gate does', () => {
+    expect(edit(s, 'X = (A OR B) OR NOT C').blank).toEqual(['i3', 'w2'])
+    expect(edit(s, '').blank).toEqual([])
+    expect(edit({ text: 'S = A XOR B\nT = NOT S', blank: ['g2'] }, 'S = A AND B\nT = NOT S').blank).toEqual([])
+  })
+  it('keep each input’s 0 or 1 with its name', () => {
+    expect(edit({ text: 'A AND C', values: '01' }, 'A AND B AND C')).toEqual({ blank: [], values: '0010' })
+    expect(edit({ text: 'A AND C' }, 'A AND B AND C').values).toBe('')
   })
 })
 

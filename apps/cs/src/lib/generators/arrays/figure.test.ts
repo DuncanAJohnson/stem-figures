@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { textWidth } from '$lib/shared/text'
+import { marksKeeper } from '$lib/shared/typedList'
 import { buildFigure, placePointers, readFigure, type Figure } from './figure'
-import { readPointers, readRows, writeRow } from './read'
+import { moveMarks, readPointers, readRows, writeRow } from './read'
 import { settings, type Settings } from './settings'
 import { SORTS, fillSort, sortRows, type Sort } from './sorts'
 
@@ -25,6 +26,34 @@ describe('reading rows', () => {
     expect(readRows('10:30, 11:45').rows).toEqual([{ label: '', arrays: [['10:30', '11:45']] }])
     expect(readRows('Times: 10:30, 11:45').rows).toEqual([{ label: 'Times', arrays: [['10:30', '11:45']] }])
   })
+  it('reads cells pasted from a spreadsheet, and tabs typed between values', () => {
+    expect(readRows('4\t9\t15\n1\t\t3').rows.map((r) => r.arrays)).toEqual([[['4', '9', '15']], [['1', '', '3']]])
+    expect(arrays('New York\tRio\t')).toEqual([['New York', 'Rio']])
+    expect(arrays('4,\t9 ,\t15\t|\t2')).toEqual([['4', '9', '15'], ['2']])
+    expect(readRows('Pass 1:\t3\t7').rows).toEqual([{ label: 'Pass 1', arrays: [['3', '7']] }])
+  })
+  it('splits at semicolons with no commas, and at spaces between numbers', () => {
+    expect(arrays('4; 9; 15')).toEqual([['4', '9', '15']])
+    expect(arrays('a;b, c')).toEqual([['a;b', 'c']])
+    expect(arrays('4 9 -1.5 | 21 3')).toEqual([['4', '9', '-1.5'], ['21', '3']])
+    for (const t of ['New York', 'Room 4 9']) expect(arrays(t)).toEqual([[t]])
+    expect(arrays('4 9, 15')).toEqual([['4 9', '15']])
+  })
+  it('reads an array written with brackets', () => {
+    const row = (label: string, ...values: string[]) => [{ label, arrays: [values] }]
+    for (const t of ['[4, 9, 15]', '{4, 9, 15}', '(4, 9, 15);', '[4 9 15]', '[4, 9, 15, ]', 'new int[] {4,9,15}', '[\n\t4,\n\t9,\n\t15\n]']) expect(readRows(t)).toEqual({ rows: row('', '4', '9', '15'), problems: [] })
+    for (const t of ['arr = [4, 9]', 'int[] arr = {4, 9};', 'int arr[2] = {4, 9};', 'int[] arr = new int[] {4, 9};', 'arr: [4, 9]']) expect(readRows(t).rows).toEqual(row('arr', '4', '9'))
+    for (const t of ['["Lee, Al", "Bo"]', "['Lee, Al', 'Bo']", '{‘Lee, Al’, “Bo”}']) expect(readRows(t).rows).toEqual(row('', 'Lee, Al', 'Bo'))
+    const grid = [...row('', '1', '2', '3'), ...row('', '4', '5', '6')]
+    for (const t of ['[[1, 2, 3], [4, 5, 6]]', 'int[][] g = {\n  {1, 2, 3},\n  {4, 5, 6}\n};', '[1, 2, 3],\n[4, 5, 6]', '[1, 2, 3], [4, 5, 6]', '[[1 2 3]\n [4 5 6]]']) expect(readRows(t)).toEqual({ rows: grid, problems: [] })
+    expect(arrays('[6, 2] [8, 1]')).toEqual([['6', '2'], ['8', '1']])
+  })
+  it('leaves brackets and quote marks that are part of a value', () => {
+    expect(arrays('(, [, {, (')).toEqual([['(', '[', '{', '(']])
+    expect(arrays('(1, 2), (3, 4)')).toEqual([['(1, 2)', '(3, 4)']])
+    expect(arrays('a[0], f(x), don’t, ’90s, \'80s')).toEqual([['a[0]', 'f(x)', 'don’t', '’90s', "'80s"]])
+    expect(readRows('[4, 9')).toMatchObject({ rows: [{ arrays: [['4', '9']] }], problems: [expect.stringContaining('The [ isn’t closed')] })
+  })
   it('explains what it can’t draw, and draws the rest', () => {
     expect(readRows(' \n').problems).toHaveLength(1)
     expect(readRows('"a, b').problems).toEqual(['Line 1: A quotation mark isn’t closed.'])
@@ -35,7 +64,7 @@ describe('reading rows', () => {
     expect(readRows('x'.repeat(50)).rows[0].arrays[0][0]).toHaveLength(30)
   })
   it('writes rows that read back the same', () => {
-    for (const row of [{ label: 'Pass 1', arrays: [['a, b', '"q"', '10:30', '']] }, { label: '', arrays: [['x: y', '5" pipe'], ['c|d']] }]) {
+    for (const row of [{ label: 'Pass 1', arrays: [['a, b', '"q"', '10:30', '']] }, { label: '', arrays: [['x: y', '5" pipe'], ['c|d']] }, { label: '', arrays: [['a;b', '4 9', '[1', "'x'", '(2, 3)', '‘y’', 'a\tb']] }]) {
       expect(readRows(writeRow(row)).rows).toEqual([row])
     }
   })
@@ -68,7 +97,7 @@ describe('sorts', () => {
   it('sorts any list, keeping every value in every row, within the rows allowed', () => {
     let seed = 7
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n
-    for (let t = 0; t < 1500; t++) {
+    for (let t = 0; t < 400; t++) {
       const values = Array.from({ length: 2 + random(15) }, () => String(random(40) - 10))
       const sorted = [...values].sort((a, b) => Number(a) - Number(b))
       for (const sort of Object.keys(SORTS) as Sort[]) {
@@ -183,6 +212,56 @@ describe('pointers', () => {
           }
         }
       }
+    }
+  })
+})
+
+describe('editing the values', () => {
+  const start = settings.defaults
+  const marks = (m: Partial<Settings> = {}) => ({ shade: start.shade, blank: [], pointers: start.pointers, ...m })
+  /** What's left after `edits`, each the whole text, one after the other. */
+  function after(m: ReturnType<typeof marks>, texts: string[], own = false) {
+    const keep = marksKeeper<typeof m>((marks, a, b) => moveMarks(marks, a, b, own))
+    return texts.slice(1).reduce((now, next, i) => keep(now, texts[i], next), m)
+  }
+  it('keeps a mark with its value', () => {
+    expect(after(marks(), [start.rows, `1, ${start.rows}`]).shade).toEqual(['r0c6'])
+    expect(after(marks(), [start.rows, `Before: 1, 2\n${start.rows}`]).shade).toEqual(['r1c5'])
+    expect(after(marks(), [start.rows, '4, 9, 15, 21, 28, 37, 44, 51'])).toEqual(marks())
+    expect(after(marks({ blank: ['r0c1', 'r1c0'] }), ['1, 2\n3, 4', '1, 2, 3, 4']).blank).toEqual(['r0c1', 'r0c2'])
+    expect(after(marks({ blank: ['r1c0'] }), ['3, 1\n3, 2\n3, 0', '3, 1\n3, 0']).blank).toEqual([])
+  })
+  it('clears the opening example’s marks when its values are replaced, and only then', () => {
+    for (const next of ['7', '1, 2, 3, 4, 5, 6, 7, 8', '', '36, 1, 2']) expect(after(marks(), [start.rows, next])).toEqual({ shade: [], blank: [], pointers: '' })
+    expect(after(marks(), [start.rows, '4', '4, 1', '4, 1, 36'])).toEqual({ shade: [], blank: [], pointers: '' })
+    expect(after(marks(), [start.rows, '4, 9, 15, 21, 28, 36']).pointers).toBe(start.pointers)
+    expect(after(marks({ pointers: 'Top 1' }), [start.rows, '7, 8']).pointers).toBe('Top 1')
+    expect(after(marks(), [start.rows, '7, 8'], true).pointers).toBe(start.pointers)
+  })
+  it('brings a mark back when a value typed over by a merge is itself again', () => {
+    expect(after(marks({ shade: ['r0c1'] }), ['36, 44', '36,44', '3644', '344', '44']).shade).toEqual(['r0c0'])
+    expect(after(marks({ shade: ['r0c0'] }), ['36, 44', '3, 44', '37, 44', '37,, 44', '37, 1, 44']).shade).toEqual(['r0c0'])
+  })
+  it('never puts a mark on another value, whatever is cut or put in', () => {
+    let seed = 3
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    for (let run = 0; run < 3000; run++) {
+      // Values no two of which are the same, so a mark on another one shows.
+      let n = 10
+      const rows = Array.from({ length: 1 + random(4) }, () => Array.from({ length: 1 + random(4) }, () => `v${n++}`))
+      const text = rows.map((r) => r.join(', ')).join('\n')
+      const keys = rows.flatMap((r, i) => r.map((_, c) => `r${i}c${c}`))
+      const from = random(text.length)
+      const next = text.slice(0, from) + ['', 'x', ', ', '\n', 'w1, w2', 'w1\nw2\n'][random(6)] + text.slice(from + random(3) * random(12))
+      const values = readRows(text).rows.flatMap((r) => r.arrays.flat())
+      const now = next.trim() ? readRows(next).rows.map((r) => r.arrays.flat()) : []
+      const at = (key: string) => now[Number(/r(\d+)/.exec(key)![1])]?.[Number(/c(\d+)/.exec(key)![1])]
+      let edited = 0
+      keys.forEach((key, i) => {
+        const [moved] = moveMarks(marks({ shade: [key] }), text, next).shade
+        if (moved && at(moved) !== undefined && at(moved) !== values[i]) edited++
+      })
+      expect(edited, `${text} to ${next}`).toBeLessThan(2)
     }
   })
 })

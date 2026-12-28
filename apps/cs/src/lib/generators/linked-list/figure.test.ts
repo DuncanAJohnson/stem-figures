@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { textWidth } from '$lib/shared/text'
+import { marksKeeper } from '$lib/shared/typedList'
+import { LABEL_SCALE } from '$shared/labelSize'
 import { buildFigure, splitRows, type Figure } from './figure'
 import { settings, type Settings } from './settings'
-import { moveRow, readChange, readItems, storeList, storedOrder } from './store'
+import { moveMarks, moveRow, readChange, readItems, storeList, storedOrder } from './store'
 
 const make = (s: Partial<Settings>) => settings.tidy({ ...settings.defaults, ...s })
 const fig = (s: Partial<Settings>) => buildFigure(make(s))
@@ -28,8 +30,14 @@ describe('reading items', () => {
     expect(readItems('  ')).toEqual({ items: [], problems: [] })
     expect(readItems(' , ,').items).toEqual([])
   })
+  it('splits at commas, tabs, semicolons, lines and the spaces between numbers', () => {
+    for (const t of ['12 25 31', '12\t25\t31', '12; 25; 31', '12\n25\n31\n', '12,\t25,\t31\t']) expect(readItems(t)).toEqual({ items: ['12', '25', '31'], problems: [] })
+    for (const t of ['New York, Rio', 'New York\tRio', 'New York; Rio']) expect(readItems(t).items).toEqual(['New York', 'Rio'])
+    expect(readItems('New York').items).toEqual(['New York'])
+    expect(readItems('12\t\t31')).toMatchObject({ items: ['12', '31'], problems: [expect.any(String)] })
+  })
   it('explains what it can’t draw, and draws the rest', () => {
-    expect(readItems('1,,2')).toMatchObject({ items: ['1', '2'], problems: [expect.stringContaining('nothing between')] })
+    expect(readItems('1,,2')).toMatchObject({ items: ['1', '2'], problems: [expect.stringContaining('nothing typed between')] })
     expect(readItems(`${EIGHT}, 9`)).toMatchObject({ items: EIGHT.split(', '), problems: ['Only the first 8 items are drawn.'] })
     expect(readItems('x'.repeat(30))).toMatchObject({ items: ['x'.repeat(16)], problems: [expect.stringContaining('cut off')] })
   })
@@ -141,6 +149,21 @@ describe('the layout', () => {
     }
   })
 
+  it('never prints a larger label size smaller', () => {
+    const printed = (s: Partial<Settings>) => {
+      const f = fig(s)
+      return LABEL_SCALE[s.labelSize!] * Math.min(1, 720 / f.width)
+    }
+    for (const items of [EIGHT, '1, 2, 3, 4, 5, 6', '12, 25, 31, 47, 58, 60, 71', 'Constantinople, Rio, Wagga Wagga WWW, Ouagadougou, Bo'])
+      for (const links of ['one', 'both'] as const)
+        for (const change of ['none', 'insert', 'delete'] as const)
+          for (const view of ['boxes', 'both'] as const)
+            for (const at of [1, 3, 5]) {
+              const sizes = (['small', 'medium', 'large'] as const).map((labelSize) => printed({ items, links, change, at, view, labelSize }))
+              expect(sizes, JSON.stringify({ items, links, change, view, at })).toEqual([...sizes].sort((a, b) => a - b))
+            }
+  })
+
   const every: Partial<Settings>[] = []
   for (const items of ['', 'a', '12, 25', EIGHT, 'Constantinople, Rio, Wagga Wagga WWW, Ouagadougou, Bo, Cy, Di, Ed'])
     for (const links of ['one', 'both'] as const)
@@ -198,6 +221,54 @@ describe('blanking', () => {
     for (const change of ['none', 'insert', 'delete'] as const) {
       const all = fig({ view: 'both', links: 'both', free: '4', change, at: 2 }).spots.map((p) => p.key)
       expect(new Set(all).size).toBe(all.length)
+    }
+  })
+})
+
+describe('editing the items', () => {
+  const marks = { blank: ['d1', 'np1', 'pa', 'ps', 'tp1'], order: '102a', free: '1' as const, change: 'delete' as const, at: 2 }
+  it('keeps blanks, stored rows and the change with their items', () => {
+    expect(moveMarks(marks, '12, 25, 31', '5, 12, 25, 31')).toEqual({ ...marks, blank: ['d2', 'np2', 'pa', 'ps', 'tp2'], order: '213a', at: 3 })
+    expect(moveMarks(marks, '12, 25, 31', '12, 26, 31')).toEqual(marks)
+    expect(moveMarks(marks, '12, 25, 31', '25, 31')).toEqual({ ...marks, blank: ['d0', 'np0', 'pa', 'ps', 'tp0'], order: '', at: 1 })
+  })
+  it('drops what belonged to an item that’s gone', () => {
+    expect(moveMarks(marks, '12, 25, 31', '12, 31')).toEqual({ ...marks, blank: ['pa', 'ps'], order: '', change: 'none', at: 1 })
+    expect(moveMarks({ ...marks, change: 'insert' }, '12, 25, 31', '12, 31')).toMatchObject({ change: 'insert', at: 1 })
+    expect(moveMarks({ ...marks, change: 'insert' }, '12, 25, 31', '7, 8')).toMatchObject({ change: 'insert', at: 0 })
+    expect(moveMarks({ ...marks, change: 'none', at: 1 }, '12, 25, 31', '7, 8')).toMatchObject({ change: 'none', at: 1 })
+  })
+  it('keeps every mark on its own value as values are typed and taken out', () => {
+    for (let run = 0; run < 400; run++) {
+      // Every value is different, so a mark on another one shows.
+      let values = Array.from({ length: 1 + random(6) }, (_, i) => String(100 + i))
+      let text = values.join(', ')
+      const on = random(values.length)
+      const value = values[on]
+      const keep = marksKeeper(moveMarks)
+      let now: Parameters<typeof keep>[0] = { blank: [`d${on}`], order: shuffled('012345'), free: '0', change: 'delete', at: on + 1 }
+      const type = (next: string) => {
+        now = keep(now, text, next)
+        text = next
+      }
+      for (let edit = 0; edit < 4; edit++) {
+        const i = random(values.length)
+        const start = values.slice(0, i).join(', ').length + (i ? 2 : 0)
+        if (random(2) && values.length > 1 && values[i] !== value) {
+          // Backspace over a value and its comma, a letter at a time.
+          const last = i === values.length - 1
+          const [from, count] = last ? [start - 2, values[i].length + 2] : [start, values[i].length + 2]
+          for (let n = count - 1; n >= 0; n--) type(text.slice(0, from + n) + text.slice(from + n + 1))
+          values = values.filter((_, j) => j !== i)
+        } else if (values.length < 8) {
+          const fresh = String(200 + run + edit * 1000)
+          for (const [n, ch] of [...`${fresh}, `].entries()) type(text.slice(0, start + n) + ch + text.slice(start + n))
+          values.splice(i, 0, fresh)
+        }
+        expect(text).toBe(values.join(', '))
+        expect(now.blank.map((k) => values[Number(k[1])])).toEqual([value])
+        expect([now.change, values[now.at - 1]]).toEqual(['delete', value])
+      }
     }
   })
 })

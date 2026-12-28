@@ -91,7 +91,7 @@ export function readSettings(s: Settings): Reading {
   const many = s.expr.trim().includes('\n')
   const problems = lines.errors.map((e) => (many && !e.message.startsWith('Only the first') ? `Line ${e.line + 1}: ${e.message}` : e.message))
   if (!lines.statements.length && !problems.length) problems.push('Type an expression, like A AND B.')
-  const notes: string[] = []
+  const notes = [...lines.notes]
   const first = lines.statements[0]
   let mapped: Statement | null = null
   if (s.view === 'map' && first) {
@@ -118,13 +118,15 @@ interface Column {
   /** what a screen reader calls the column */
   name: string
   value: (row: Record<string, boolean>) => boolean
+  /** what it works out, in inputs alone */
+  says: string
   /** the columns it's worked out from, by position */
   uses: number[]
 }
 
 /** The table's columns, left to right: the inputs, each step once, then each answer. */
 export function columnsOf(s: Settings, { statements, inputs }: Lines): Column[] {
-  const columns: Column[] = inputs.map((name, i) => ({ key: `i${i}`, kind: 'input', heading: name, name, value: (row) => row[name], uses: [] }))
+  const columns: Column[] = inputs.map((name, i) => ({ key: `i${i}`, kind: 'input', heading: name, name, says: name, value: (row) => row[name], uses: [] }))
   const stepwise = s.middle === 'steps' || s.middle === 'color'
   const known = new Map(statements.filter((st) => st.name).map((st) => [st.name, st.full]))
   const full = (e: Expr) => substitute(e, known)
@@ -153,15 +155,15 @@ export function columnsOf(s: Settings, { statements, inputs }: Lines): Column[] 
   found.forEach((f, i) => at.set(f.key, inputs.length + i))
   found.forEach(({ step, st }, i) => {
     const e = full(step)
-    columns.push({ key: `s${i}`, kind: 'step', heading: write(step, st.notation), name: plainText(step, st.notation), value: (row) => evaluate(e, row), uses: usesOf(step) })
+    columns.push({ key: `s${i}`, kind: 'step', heading: write(step, st.notation), name: plainText(step, st.notation), says: exprKey(e), value: (row) => evaluate(e, row), uses: usesOf(step) })
   })
-  if (s.middle === 'space') columns.push({ key: 'space', kind: 'space', heading: 'Working space', name: 'Working space', value: () => false, uses: [] })
+  if (s.middle === 'space') columns.push({ key: 'space', kind: 'space', heading: 'Working space', name: 'Working space', says: '', value: () => false, uses: [] })
   statements.forEach((st, n) => {
     const text = write(st.expr, st.notation)
     columns.push({
       key: `a${n}`, kind: 'answer', name: st.name || plainText(st.expr, st.notation),
       heading: !st.name ? text : stepwise ? after(`${st.name} = `, text) : st.name,
-      value: (row) => evaluate(st.full, row), uses: usesOf(st.expr),
+      says: exprKey(st.full), value: (row) => evaluate(st.full, row), uses: usesOf(st.expr),
     })
   })
   return columns
@@ -179,6 +181,57 @@ export function buildFigure(s: Settings): Figure {
   return reading.mapped ? buildMap(s, reading.mapped) : buildTable(s, reading.lines)
 }
 
+// ---------- marks, as the text changes
+
+/** The inputs a column's row numbers count through. */
+const rowsOf = ({ mapped, lines }: Reading, column: string) => (mapped && column === 'a0' ? sortedInputs(mapped) : lines.inputs).join()
+
+/** A line's inputs and its answer for every row of them: what its Karnaugh map shows. */
+const answersOf = (st: Statement, inputs = sortedInputs(st)) => `${inputs} ${inputRows(inputs).map((row) => +evaluate(st.full, row)).join('')}`
+
+/** The new settings with only the old ones' clicked cells and loops that still
+ *  mean the same. A cell goes with its column, and stays while its row stands
+ *  for the same inputs. Loops stay while the map's inputs and values do. */
+export function moveMarks(from: Settings, to: Settings): Settings {
+  const [old, now] = [readSettings(from), readSettings(to)]
+  /** Each column by what it works out, the same thing twice told apart by its number. */
+  const contents = ({ lines }: Reading) => {
+    const count = new Map<string, number>()
+    // Steps count whether or not they're showing.
+    return (lines.statements.length ? columnsOf({ ...to, middle: 'steps' }, lines) : []).map(({ key, kind, says }) => {
+      const what = `${kind} ${says}`
+      count.set(what, (count.get(what) ?? 0) + 1)
+      return { key, what: `${what}#${count.get(what)}`, values: kind === 'answer' ? `${key} ${answersOf(lines.statements[Number(key.slice(1))], lines.inputs)}` : '' }
+    })
+  }
+  const [before, after] = [contents(old), contents(now)]
+  /** Old columns to new: the same expression, or for an answer the same values on the same line. */
+  const moved = new Map<string, { key: string; exact: boolean }>()
+  const taken = new Set<string>()
+  for (const exact of [true, false]) {
+    for (const c of before) {
+      const found = moved.has(c.key) ? undefined : after.find((n) => !taken.has(n.key) && (exact ? n.what === c.what : !!c.values && n.values === c.values))
+      if (!found) continue
+      moved.set(c.key, { key: found.key, exact })
+      taken.add(found.key)
+    }
+  }
+
+  const [was, is] = [old, now].map(({ lines }) => lines.statements[0])
+  const flip = from.flip.flatMap((key) => {
+    if (['h-in', 'h-out', 'h-space'].includes(key)) return [key]
+    // The codes along the map's edges.
+    if (/^k[cr]\d$/.test(key)) return was && is && sortedInputs(was).join() === sortedInputs(is).join() ? [key] : []
+    const [, head, column, row] = /^(h-)?([isa]\d+)(r\d+)?$/.exec(key) ?? []
+    const c = moved.get(column)
+    if (!c || !head === !row) return []
+    if (head) return c.exact ? [`h-${c.key}`] : []
+    return rowsOf(old, column) === rowsOf(now, c.key) ? [c.key + row] : []
+  })
+  const loops = was && is && answersOf(was) === answersOf(is) ? from.loops : []
+  return { ...to, flip: flip.sort(), loops }
+}
+
 // ---------- the table
 
 function buildTable(s: Settings, lines: Lines): Figure {
@@ -190,7 +243,7 @@ function buildTable(s: Settings, lines: Lines): Figure {
   const nothing = !lines.statements.length
   const inputs = nothing ? ['A', 'B'] : lines.inputs
   const columns = columnsOf(s, { ...lines, inputs })
-  if (nothing) columns.push({ key: 'a0', kind: 'answer', heading: '', name: 'Answer', value: () => false, uses: [] })
+  if (nothing) columns.push({ key: 'a0', kind: 'answer', heading: '', name: 'Answer', says: '', value: () => false, uses: [] })
 
   const colored = s.middle === 'color'
   const firstWorked = columns.findIndex((c) => c.kind !== 'input')

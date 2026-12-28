@@ -20,7 +20,7 @@ export const copy: GeneratorCopy = {
   faqs: [
     {
       q: 'What can I type in an expression?',
-      a: 'The words AND, OR, NOT, XOR, NAND, NOR and XNOR, or symbols: A·B + C′ as in algebra, or p ∧ ¬q as in logic. Use brackets to group. NOT is done first, then AND and NAND, then XOR and XNOR, then OR and NOR.',
+      a: 'The words AND, OR, NOT, XOR, NAND, NOR and XNOR, or symbols: A·B + C′ or ab + c′ as in algebra, or p ∧ ¬q as in logic (type p ^ ~q). If something could be read two ways, a note under the box says how it was read. Use brackets to group. NOT is done first, then AND and NAND, then XOR and XNOR, then OR and NOR.',
     },
     {
       q: 'How do I draw a half adder or a full adder?',
@@ -29,6 +29,10 @@ export const copy: GeneratorCopy = {
     {
       q: 'Can I move the gates?',
       a: 'No. The circuit is laid out for you, with wires that cross as little as possible. A dot marks where one wire branches. Wires that cross without a dot are not connected.',
+    },
+    {
+      q: 'What happens to hidden gates when I change the expression?',
+      a: 'A “?” or a blank value stays with its own gate, wherever the new circuit puts it. If that gate is gone, so is the mark. The Undo button brings both back.',
     },
     {
       q: 'Why is my → drawn with two gates?',
