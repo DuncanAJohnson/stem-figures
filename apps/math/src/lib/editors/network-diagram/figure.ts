@@ -5,7 +5,10 @@
 //
 // An edge is straight, unless two vertices are joined by several edges: then
 // they bow apart as gentle arcs, symmetric about the straight line (the middle
-// one straight when there's an odd number). A loop is a small round loop off
+// one straight when there's an odd number). When the vertices are too close to
+// show an edge between them, or a one-way edge's arrowhead (which shrinks a
+// little first), their edges arch over from one to the other instead, so a
+// one-way edge always shows its direction. A loop is a small round loop off
 // its vertex, pointing into the widest gap between the vertex's other edges;
 // several loops at a vertex spread over its gaps, sharing a wide one evenly,
 // and a loop in a tight gap is drawn narrower so it keeps off its neighbors.
@@ -43,6 +46,9 @@ export const BOLD_W = 5
 export const DASH = '10 7'
 const HEAD_LEN = 14
 const HEAD_HALF = 6
+/** The shortest an arrowhead gets between two close vertices, and how high an edge arches over them when even that won't fit. */
+const HEAD_MIN = 10
+const ARCH = 22
 /** How far apart the arcs of several edges joining the same two vertices bow, at their middles. */
 export const ARC_GAP = 40
 /** A loop's size: how far its control points reach, and how wide it opens. */
@@ -238,6 +244,9 @@ function betweenCircles(c: Curve, r: number): Curve {
   return upTo(upTo(c, t1).reverse(), 1 - t0 / t1).reverse()
 }
 
+/** How much of an edge shows between its two vertices, end to end; `inset` is how far a dot covers each end. */
+const showing = (c: Curve, inset: number) => len(sub(c[c.length - 1], c[0])) - 2 * inset
+
 /** A direction turned by angle a (clockwise on the page, y being down). */
 const turn = (d: Vec, a: number): Vec => [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)]
 const angleBetween = (p: Vec, q: Vec) => Math.acos(Math.max(-1, Math.min(1, dot(p, q))))
@@ -254,6 +263,8 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
   const nameScale = Math.min(1, (LONGEST_NAME * fs) / longest)
   /** How far a vertex reaches: its dot's or circle's radius. */
   const R = n.circles ? Math.round(Math.max(1.15 * fs, Math.hypot(longest * nameScale, 0.7 * fs) / 2 + 0.15 * fs + DOUBLE_GAP)) : DOT_R
+  /** How far an arrowhead's tip is from the end of its edge's curve, which stops at a circle but runs under a dot to its middle. */
+  const inset = n.circles ? 0 : DOT_R
   const loopReach = n.circles ? LOOP_REACH * 0.85 + 2.1 * R : LOOP_REACH
 
   // Each edge's curve, from e.a to e.b. Edges joining the same two vertices
@@ -269,20 +280,56 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     const key = [e.a, e.b].sort().join(' ')
     groups.set(key, [...(groups.get(key) ?? []), e])
   }
+  /** Edges between two vertices that are too close, even one on top of the other: arches out of one and into the other, on each side in turn, each further out. */
+  const arches = (lo: string, hi: string, es: Edge[]) => {
+    const [p, q] = [at.get(lo)!, at.get(hi)!]
+    const apart = len(sub(q, p))
+    const along: Vec = apart > 0 ? unit(sub(q, p)) : [1, 0]
+    /** The k-th arch out on one side, from lo to hi. */
+    const arch = (out: Vec, k: number): Curve => {
+      const lean = Math.min(0.8, 18 / R) * k
+      // Its middle is three quarters as high as its control points.
+      const high = (R + ARCH + k * ARC_GAP) / 0.75
+      const wide = Math.max(0, Math.max(R, 24) - apart / 2) + lean * high
+      return [p, add(p, sub(mul(out, high), mul(along, wide))), add(q, add(mul(out, high), mul(along, wide))), q]
+    }
+    // The first goes above (or left), unless another vertex or the board's edge is in the way there and not below.
+    const nrm = perp(along)
+    const up = nrm[1] < -0.01 || (Math.abs(nrm[1]) <= 0.01 && nrm[0] < 0) ? nrm : mul(nrm, -1)
+    const inWay = (out: Vec) => {
+      const c = arch(out, 0)
+      const pts = Array.from({ length: 13 }, (_, k) => pointAt(c, k / 12))
+      return n.vertices.filter((v) => v.id !== lo && v.id !== hi && pts.some((s) => len(sub(s, [v.x, v.y])) < R + 6)).length
+        + (pts.some(([x, y]) => x < 0 || y < 0 || x > BOARD.w || y > BOARD.h) ? 0.5 : 0)
+    }
+    const first = inWay(mul(up, -1)) < inWay(up) ? mul(up, -1) : up
+    return es.map((e, i) => {
+      const bow = i % 2 ? mul(first, -1) : first
+      const c = arch(bow, Math.floor(i / 2))
+      return { e, c: e.a === lo ? c : [...c].reverse(), bow }
+    })
+  }
   for (const [key, es] of groups) {
     const [lo, hi] = key.split(' ')
     const [p, q] = [at.get(lo)!, at.get(hi)!]
     const length = len(sub(q, p))
     const nrm = length > 0 ? perp(unit(sub(q, p))) : ([0, -1] as Vec)
     const spread = Math.min(ARC_GAP, (0.7 * length) / Math.max(1, es.length - 1))
-    for (const [i, e] of es.entries()) {
+    let shapes = es.map((e, i) => {
       // How far this arc's middle sits off the straight line: the quadratic's control point is twice as far.
       const bow = (i - (es.length - 1) / 2) * spread
       const ctrl = add(mul(add(p, q), 0.5), mul(nrm, 2 * bow))
       const [a, b] = [at.get(e.a)!, at.get(e.b)!]
       const c: Curve = Math.abs(bow) < 0.01 ? [a, b] : [a, ctrl, b]
+      return { e, c, bow: mul(nrm, Math.sign(bow)) }
+    })
+    // Too close for one of them to show: a one-way edge needs its arrowhead, at full size when a weight or another edge has to fit beside it.
+    const need = (e: Edge) => (e.direction === 'both' ? 1 : es.length > 1 || e.weight.trim() ? HEAD_LEN : HEAD_MIN)
+    if (shapes.some(({ e, c }) => showing(n.circles ? betweenCircles(c, R) : c, inset) < need(e))) shapes = arches(lo, hi, es)
+    for (const { e, c, bow } of shapes) {
+      const [a, b] = [c[0], c[c.length - 1]]
       curves.set(e.id, c)
-      bows.set(e.id, mul(nrm, Math.sign(bow)))
+      bows.set(e.id, bow)
       leaving.get(e.a)!.push(unit(sub(c[1], a)))
       leaving.get(e.b)!.push(unit(sub(c[c.length - 2], b)))
     }
@@ -366,10 +413,8 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     }
   }
 
-  // Edges stop at the circles' edges. (They run under a dot to its middle.)
+  // Edges stop at the circles' edges.
   if (n.circles) for (const [id, c] of curves) curves.set(id, betweenCircles(c, R))
-  /** How far an arrowhead's tip is from the end of its edge's curve. */
-  const inset = n.circles ? 0 : DOT_R
 
   const edges: DrawnEdge[] = []
   const heads: Vec[][] = []
@@ -383,8 +428,10 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     // A one-way edge runs from its start to its arrowhead; a loop's curve already runs its way.
     const run = e.direction === 'back' && e.a !== e.b ? [...whole].reverse() : whole
     let shown = whole
-    if (e.direction !== 'both' && (e.a === e.b || len(sub(run[run.length - 1], run[0])) > 2 * inset + HEAD_LEN)) {
-      const scale = e.highlight ? 1.3 : 1
+    if (e.direction !== 'both') {
+      // Smaller when there isn't room for all of it on a straight edge between two close vertices.
+      const room = run.length === 2 ? showing(run, inset) : HEAD_LEN
+      const scale = room < HEAD_LEN ? room / HEAD_LEN : e.highlight ? 1.3 : 1
       const tTip = tAwayFromEnd(run, inset)
       const tBack = tAwayFromEnd(run, inset + HEAD_LEN * scale)
       const [tip, back] = [pointAt(run, tTip), pointAt(run, tBack)]

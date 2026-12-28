@@ -559,6 +559,49 @@ describe('circles', () => {
     }
   })
 
+  it('too close for an arrowhead still show which way every one-way edge runs, whatever the spacing', () => {
+    const area = ([a, b, c]: [number, number][]) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+    const check = (n: Network, size: 'small' | 'medium' | 'large', id: string) => {
+      const d = drawNetwork(n, size)
+      const r = d.circles?.r ?? DOT_R
+      const one = n.edges.filter((e) => e.direction !== 'both')
+      expect(d.heads, id).toHaveLength(one.length)
+      for (const [i, e] of one.entries()) {
+        const head = d.heads[i] as [number, number][]
+        const [from, to] = (e.direction === 'forward' ? [e.a, e.b] : [e.b, e.a]).map((v) => n.vertices.find((x) => x.id === v)!)
+        // Big enough to read, touching the vertex it points to, with none of it under either one.
+        expect(area(head), id).toBeGreaterThan(40)
+        expect(Math.hypot(head[0][0] - to.x, head[0][1] - to.y), id).toBeCloseTo(r, 1)
+        const mid = [0, 1].map((k) => (head[0][k] + head[1][k] + head[2][k]) / 3)
+        for (const v of [from, to]) expect(Math.hypot(mid[0] - v.x, mid[1] - v.y), id).toBeGreaterThan(r)
+      }
+      for (const l of d.labels.filter((l) => l.of.kind === 'edge')) for (const v of n.vertices) {
+        expect(Math.hypot(v.x - Math.max(l.rect.x0, Math.min(v.x, l.rect.x1)), v.y - Math.max(l.rect.y0, Math.min(v.y, l.rect.y1))), `${id} ${l.key}`).toBeGreaterThan(r)
+      }
+    }
+    // As reported: "Waiting" and "Running" 130 apart with large labels, and S0 and S1 60 apart.
+    const two = (apart: number, names: string[]) =>
+      renameVertex(renameVertex(setEdge(circled(built([[300, 300], [300 + apart, 300]], ['AB'])), 'e1', { direction: 'forward', weight: '1' }), 'v1', names[0]), 'v2', names[1])
+    check(two(130, ['Waiting', 'Running']), 'large', 'waiting')
+    check(two(60, ['S_0', 'S_1']), 'medium', 'states')
+    for (const circles of [true, undefined] as const) for (const pairs of [['AB'], ['BA'], ['AB', 'BA']]) for (const weight of ['', '1']) {
+      for (let apart = 0; apart <= 90; apart += 9) for (const t of [0, 0.7, Math.PI / 2, 2.5]) {
+        let n = setLook(built([[400, 300], [400 + apart * Math.cos(t), 300 + apart * Math.sin(t)]], pairs), { circles })
+        for (const e of n.edges) n = setEdge(n, e.id, { direction: apart % 2 ? 'forward' : 'back' })
+        check(n, 'medium', `${circles} ${pairs} ${apart} ${t}`)
+        if (weight) for (const e of n.edges) n = setEdge(n, e.id, { weight })
+        expect(drawNetwork(n, 'medium').heads).toHaveLength(pairs.length)
+      }
+    }
+  })
+
+  it('that touch or overlap still show the edges joining them', () => {
+    for (const apart of [0, 20, 44]) {
+      const d = drawNetwork(circled(built([[200, 300], [200 + apart, 300]], ['AB', 'AB', 'AB'])), 'medium')
+      for (const e of d.edges) expect(Math.max(...e.pts.map(([, y]) => Math.abs(y - 300)))).toBeGreaterThan(d.circles!.r + 10)
+    }
+  })
+
   it('that overlap still draw', () => {
     const n = setEdge(circled(built([[200, 300], [220, 300], [220, 300]], ['AB', 'BC', 'AB'])), 'e1', { direction: 'forward', weight: '3' })
     expect(JSON.stringify(drawNetwork(n, 'large'))).not.toMatch(/null|NaN/)

@@ -13,7 +13,8 @@
   // and an adjacency matrix or list. That table has its own sheet by the board,
   // where a click on a cell blanks it.
   // The network is kept in this browser (nothing goes in the address), with
-  // undo and redo, and exports cropped to just the network and its labels.
+  // undo and redo, and exports and prints cropped to just the network and its
+  // labels, and its table.
   import { CirclePlus, Copy, FileDown, ImageDown, LayoutTemplate, MousePointer2, Redo2, Spline, Undo2 } from '@lucide/svelte'
   import { onMount } from 'svelte'
   import { copyPng, downloadPng, downloadSvg } from '$shared/exporting'
@@ -586,7 +587,7 @@
     </div>
   </aside>
 
-  <div class="stage" bind:clientWidth={stageW} bind:clientHeight={stageH}>
+  <div class="stage" style:--crop-w={figure.crop?.w ?? 0} style:--crop-h={figure.crop?.h ?? 1} bind:clientWidth={stageW} bind:clientHeight={stageH}>
     <!-- The board's toolbar, as wide as the board just above it: history on the left, label size and getting it out on the right. -->
     <div class="bar no-print" style:left="{view.left}px" style:top="{view.top - 56}px" style:width="{view.boardW}px">
     <div class="dock actions" role="toolbar" aria-label="Network actions">
@@ -612,8 +613,11 @@
     </div>
     {#if message}<p class="message no-print" aria-live="polite">{message}</p>{/if}
 
-    <!-- The figure as it prints, unseen, for copying and downloading. -->
-    <svg bind:this={exportSvg} class="export-source" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- The figure as it prints, unseen but when printing, for copying and downloading too. -->
+    <svg
+      bind:this={exportSvg} class="export-source" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+      viewBox={figure.crop ? `${figure.crop.x} ${figure.crop.y} ${figure.crop.w} ${figure.crop.h}` : undefined}
+    >
       <NetworkDrawing {drawn} />
       {#if figure.beside}<g transform="translate({figure.beside.x} {figure.beside.y})"><BesideDrawing table={figure.beside.table} /></g>{/if}
     </svg>
@@ -805,5 +809,17 @@
     .clear { padding: 0.4rem 0.45rem; }
     .dock { gap: 0; }
     .dock .divider { margin: 0 0.1rem; }
+  }
+
+  /* Just the figure, the size it downloads, or smaller to fit one page (with the room every page leaves at the bottom for the Help button). */
+  @media print {
+    @page { size: letter portrait; margin: 0.5in; }
+    .editor { display: block; height: auto; background: none; }
+    .page { display: none; }
+    .stage { overflow: visible; }
+    .export-source {
+      position: static; display: block; visibility: visible; height: auto;
+      width: min(var(--crop-w) * 1px, 100%, 9.3in * var(--crop-w) / var(--crop-h)); break-inside: avoid;
+    }
   }
 </style>
