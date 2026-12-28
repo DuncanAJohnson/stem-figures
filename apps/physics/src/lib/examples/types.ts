@@ -8,6 +8,7 @@ import type { FieldSettings } from '$lib/generators/fields/settings'
 import type { FbdSettings } from '$lib/generators/free-body-diagram/settings'
 import type { InclineSettings } from '$lib/generators/inclined-plane/settings'
 import type { LengthSettings } from '$lib/generators/length-reading/settings'
+import type { MagneticSettings } from '$lib/generators/magnetic-force/settings'
 import type { LeverSettings } from '$lib/generators/lever/settings'
 import type { MotionSettings } from '$lib/generators/motion-graphs/settings'
 import type { MapSettings } from '$lib/generators/motion-map/settings'
@@ -42,6 +43,7 @@ export interface SettingsById {
   'circular-motion': CircularSettings
   'torque': TorqueSettings
   'pendulum': PendulumSettings
+  'magnetic-force-on-a-wire': MagneticSettings
   'spring': SpringSettings
 }
 

@@ -631,6 +631,52 @@ export const COPY: Record<string, GeneratorCopy> = {
     educationalLevel: ['Middle school', 'High school', 'AP Physics'],
   },
 
+  'magnetic-force-on-a-wire': {
+    heading: 'Magnetic force on a wire: the Laplace force and the motor effect',
+    intro: [
+      'The Magnetic Force on a Wire Generator draws a current-carrying wire in a magnetic field and the force the field exerts on it, F = I ℓ × B: the Laplace force, or the motor effect. Pick one of five setups: a straight wire in a field into the page, out of it or along it; a wire between the poles of a magnet, in perspective; Laplace rails seen from above, with a battery and a rod across them; inclined rails seen from the side, with the rod end-on; or a rod hanging on a thread, swung out by the force.',
+      'You choose the current and the field, and the force is always worked out from them with conventional current, so the figure is right. Then each of the current, the field and the force can be shown, hidden for students to find with a hand rule, or reversed on purpose to make a wrong answer for a multiple-choice question. The answer key gives the true direction of anything hidden or reversed.',
+    ],
+    settings: [
+      'The setup: Straight wire, Wire between poles, Laplace rails, Inclined rails or Hanging rod',
+      'Straight wire: the current right, left, up or down, and the field into the page (×), out of it (•) or along it at any angle, with the angle α marked',
+      'Wire between poles: the current toward you or away, the N pole on the left or right, and N and S lettered or left off',
+      'Laplace rails: which rail the battery’s + terminal is on, the field into or out of the page, and the rod’s length ℓ',
+      'Inclined rails: the slope from 10° to 35°, the field up, down or at right angles to the rails, and the current in the rod, with its weight and the normal force',
+      'Hanging rod: the angle from the vertical, the field up or down and the current in the rod, with its weight and the tension',
+      'The current, the field and the magnetic force each shown, hidden or reversed',
+      'Every label editable or blank, vector notation with an arrow or in bold, a chart title, an answer key and color for slides',
+    ],
+    faqs: [
+      {
+        q: 'Which way does the force point?',
+        a: 'It is worked out as F = I ℓ × B, with the current flowing from + to − (conventional current). Point the fingers of your right hand along the current, curl them toward the field, and your thumb gives the force; Fleming’s left-hand rule gives the same answer. With the current to the right and the field into the page, the force on the wire is up.',
+      },
+      {
+        q: 'How do I make a “find the current” or “find the field” question?',
+        a: 'Under What students see, choose Hide for the current, the field or the force. On the Laplace rails, hiding the current also leaves off the battery’s + and −, which would give it away. On the wire between poles, turn off Letter the poles N and S to ask which pole is north: both poles are then drawn alike. Turn on the answer key to print the true direction under the figure.',
+      },
+      {
+        q: 'Can I make a wrong figure for a multiple-choice answer?',
+        a: 'Yes. Choose Reverse for the current, the field or the force, and that arrow is drawn the wrong way round. Nothing else changes, so you can make several figures that differ in one arrow. The answer key says which arrow is reversed and which way it really points.',
+      },
+      {
+        q: 'Why is there no Mirror switch?',
+        a: 'A mirrored figure would turn the force the wrong way: a mirror image of a right-hand rule is a left-hand rule. Instead, every setup lets you choose the current and the field, which gives every way round with the force still right.',
+      },
+      {
+        q: 'Is this the Laplace force or the motor effect?',
+        a: 'Both: they are the same force. French, Spanish and North African courses call it the Laplace force (la force de Laplace) and its experiment the Laplace rails; UK courses call it the motor effect and use Fleming’s left-hand rule; US courses call it the magnetic force on a current-carrying wire, F = ILB sin θ.',
+      },
+      {
+        q: 'Are the arrows drawn to scale?',
+        a: 'No. Every arrow is the same length and shows only a direction. Type values into the labels, such as B = 0.2 T or I = 3 A, if your question needs them.',
+      },
+    ],
+    imageAlt: 'A printable figure of a straight wire carrying a current I to the right in a magnetic field B into the page, drawn as a grid of crosses, with the force F on the wire pointing up, made with the Magnetic Force on a Wire Generator',
+    educationalLevel: ['High school', 'AP Physics'],
+  },
+
   'circular-motion': {
     heading: 'Circular motion diagrams with velocity, acceleration and forces',
     intro: [

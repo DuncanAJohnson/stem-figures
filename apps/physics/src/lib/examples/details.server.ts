@@ -17,6 +17,8 @@ import { lengthSettings, workingLines as lengthWorking } from '$lib/generators/l
 import { answerLines as leverAnswer, leverSettings } from '$lib/generators/lever/settings'
 import { motionOf, numberText, segmentLines, tangentAt } from '$lib/generators/motion-graphs/motion'
 import { motionSettings, viewsOf } from '$lib/generators/motion-graphs/settings'
+import { answerLines as magneticAnswer } from '$lib/generators/magnetic-force/force'
+import { magneticSettings } from '$lib/generators/magnetic-force/settings'
 import { mapAnswer } from '$lib/generators/motion-map/map'
 import { mapSettings } from '$lib/generators/motion-map/settings'
 import { pendulumSettings } from '$lib/generators/pendulum/settings'
@@ -131,6 +133,7 @@ const GENERATORS: { [G in ExampleGeneratorId]: { definition: Definition<Settings
   'torque': { definition: physics(torqueSettings), answer: (s) => ({ heading: 'Answer key (directions as drawn)', lines: torqueAnswer(s) }) },
   'pendulum': { definition: pendulumSettings, answer: none },
   'spring': { definition: springSettings, answer: none },
+  'magnetic-force-on-a-wire': { definition: magneticSettings, answer: (s) => ({ heading: 'Answer key', lines: magneticAnswer(s) }) },
 }
 
 function detailsOf<G extends ExampleGeneratorId>(generator: G, example: Example): ExampleDetails {

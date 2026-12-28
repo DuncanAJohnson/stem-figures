@@ -1113,6 +1113,56 @@ export const EXAMPLES: Example[] = [
       settings: { picture: 'one', arc: false, heightMark: false },
     },
   ]),
+  ...examplesOf('magnetic-force-on-a-wire', [
+    {
+      slug: 'magnetic-force-on-a-current-carrying-wire-field-into-the-page',
+      title: 'Magnetic force on a current-carrying wire in a field into the page',
+      alt: 'A straight wire across a magnetic field B into the page, drawn as a grid of crosses, carrying a current I to the right, with the force F on the wire pointing up',
+      caption:
+        'A straight wire carries a current I to the right through a uniform magnetic field B into the page. The field pushes the wire up, at right angles to both: F = I ℓ × B. Point your right hand’s fingers along the current and curl them toward the field, and your thumb points along the force.',
+      settings: {},
+    },
+    {
+      slug: 'motor-effect-wire-between-the-poles-of-a-magnet',
+      title: 'Motor effect: a wire between the poles of a magnet',
+      alt: 'Two magnets in perspective, N on the left and S on the right, with field lines B from N to S across the gap and a wire running front to back between them carrying a current I toward the viewer, and the force F on the wire pointing up',
+      caption:
+        'The motor effect: a wire runs through the gap between a north pole and a south pole, carrying a current I toward you. The field B runs from N to S across the gap, and the force F on the wire is up. By Fleming’s left-hand rule, the first finger points along the field, the second along the current and the thumb along the force.',
+      settings: { setup: 'poles' },
+    },
+    {
+      slug: 'laplace-rails-force-on-a-rod',
+      title: 'Laplace rails: the force on a rod across two rails',
+      alt: 'Two horizontal rails seen from above, joined at the left by a battery with its + terminal on the top rail, and a rod across the rails carrying a current I down from the top rail, in a field B into the page drawn as crosses, with the force F on the rod pointing right, away from the battery, and the rod’s length ℓ between the rails marked',
+      caption:
+        'Laplace rails seen from above: a battery drives a current I along the top rail, down through the rod and back along the bottom rail. In a field B into the page, the force on the rod, F = I ℓ B, is to the right, away from the battery, so the rod rolls along the rails. ℓ is the length of rod between the rails.',
+      settings: { setup: 'rails' },
+    },
+    {
+      slug: 'rod-on-inclined-rails-in-a-vertical-magnetic-field',
+      title: 'Rod on inclined rails in a vertical magnetic field',
+      alt: 'A slope rising to the right at angle α, with a rod seen end-on resting on it, carrying a current I into the page, in a vertical magnetic field B pointing up, with the rod’s weight mg straight down, the normal force F_N at right angles to the slope and the magnetic force F horizontal, to the right',
+      caption:
+        'A rod carrying a current I into the page rests on rails sloping at α, in a vertical magnetic field B. The magnetic force F is horizontal, toward the slope, so along with the normal force F_N it can hold the rod against its weight mg. Use it to find the current that keeps the rod at rest: F cos α = mg sin α.',
+      settings: { setup: 'incline' },
+    },
+    {
+      slug: 'hanging-rod-swung-out-by-a-magnetic-force',
+      title: 'Hanging rod swung out by a magnetic force',
+      alt: 'A rod seen end-on hanging on a thread from a hatched ceiling, carrying a current I out of the page, swung to the left at angle θ from a dashed vertical, in a vertical magnetic field B pointing up, with the tension T along the thread, the weight mg down and the magnetic force F to the left',
+      caption:
+        'A rod carrying a current I out of the page hangs on a thread in a vertical magnetic field B. The magnetic force F pushes it sideways, to the left, until the thread hangs at θ from the vertical. The tension T, the weight mg and F balance: tan θ = F / mg.',
+      settings: { setup: 'hanging' },
+    },
+    {
+      slug: 'find-the-direction-of-the-current-in-a-wire',
+      title: 'Find the direction of the current in a wire',
+      alt: 'A straight wire across a magnetic field B out of the page, drawn as dots, with the force F on the wire pointing down and the current left off for students to find',
+      caption:
+        'A wire in a magnetic field B out of the page feels a force F down. Which way does the current flow? Students use a hand rule backward: the current must be to the right, since a current to the right crossed with a field out of the page points down.',
+      settings: { wireField: 'out', currentShown: 'hide' },
+    },
+  ]),
   ...examplesOf('spring', [
     {
       slug: 'hookes-law-spring-extension-before-and-after',

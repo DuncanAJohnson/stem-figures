@@ -200,6 +200,25 @@ export const PHYSICS: CatalogEntry[] = [
     ],
   },
   {
+    id: 'magnetic-force-on-a-wire',
+    site: 'physics',
+    name: 'Magnetic Force on a Wire Generator',
+    path: '/magnetic-force-on-a-wire',
+    blurb: 'The Laplace force or motor effect on a wire, rails or a hanging rod in a field.',
+    description:
+      'Make printable figures of the magnetic force on a current-carrying wire, the Laplace force or motor effect: a wire in a field, between poles, on Laplace rails, on inclined rails or hanging. Hide or reverse the current, field or force.',
+    keywords: [
+      'magnetic force', 'magnetic force on a wire', 'force on a wire', 'force on a current-carrying wire',
+      'current-carrying wire', 'current-carrying conductor', 'conductor in a magnetic field', 'laplace force', 'laplace',
+      'force de laplace', 'loi de laplace', 'fuerza de laplace', 'rails de laplace', 'laplace rails', 'rails', 'rod on rails',
+      'inclined rails', 'motor effect', 'motor principle', 'catapult field', 'f = bil', 'bil', 'f = ilb', 'ilb sin theta',
+      'lorentz force', 'lorentzkraft', 'leiterschaukel', 'conductor swing', 'hanging rod', 'current balance',
+      "fleming's left-hand rule", 'left hand rule', 'right hand rule', 'right-hand rule', 'three-finger rule',
+      'hand rule', 'magnet', 'horseshoe magnet', 'poles', 'north', 'south', 'magnetic field', 'into the page',
+      'out of the page', 'dot', 'cross', 'electromagnetism', 'e&m', 'printable',
+    ],
+  },
+  {
     id: 'circular-motion',
     site: 'physics',
     name: 'Circular Motion Generator',

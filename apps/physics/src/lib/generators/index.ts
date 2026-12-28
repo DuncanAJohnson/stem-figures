@@ -17,6 +17,7 @@ import FreeBodyPreview from './free-body-diagram/Preview.svelte'
 import InclinedPlanePreview from './inclined-plane/Preview.svelte'
 import LeverPreview from './lever/Preview.svelte'
 import LengthReadingPreview from './length-reading/Preview.svelte'
+import MagneticForcePreview from './magnetic-force/Preview.svelte'
 import MotionGraphsPreview from './motion-graphs/Preview.svelte'
 import MotionMapPreview from './motion-map/Preview.svelte'
 import PendulumPreview from './pendulum/Preview.svelte'
@@ -47,6 +48,7 @@ export const PREVIEWS: Record<string, Component> = {
   'ray-diagram': RayDiagramPreview,
   'roller-coaster': RollerCoasterPreview,
   'electric-and-magnetic-fields': FieldsPreview,
+  'magnetic-force-on-a-wire': MagneticForcePreview,
   'circular-motion': CircularMotionPreview,
   'lever': LeverPreview,
   'torque': TorquePreview,
