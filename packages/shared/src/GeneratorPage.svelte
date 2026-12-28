@@ -82,7 +82,8 @@
       padding: 1.25rem;
       gap: 1.25rem;
     }
-    .settings-side { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; padding: 0.15rem 0.25rem 0.5rem 0.15rem; }
+    /* Positioned, so text hidden for screen readers scrolls with the settings instead of making the page taller. */
+    .settings-side { position: relative; grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; padding: 0.15rem 0.25rem 0.5rem 0.15rem; }
     .figure-side { grid-column: 2; grid-row: 1; display: flex; min-height: 0; }
     .figure-side > :global(.canvas) { width: 100%; }
   }
