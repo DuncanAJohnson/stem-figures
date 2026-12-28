@@ -22,6 +22,12 @@
 //     network, when both are clear;
 //   - a loop's weight goes just beyond the loop.
 // Names go first, so weights make room for them.
+//
+// With circles, names go inside the circles instead, all of one size, and each
+// edge, arrowhead and loop ends at the circle's edge. A start state's arrow
+// comes in on a side with no edge, from the left when it can, and a loop goes
+// above its circle when there's room. Weights are written as they were typed,
+// upright, so they can be a state machine's labels ("0, 1" or "a | b").
 
 import { LABEL_SCALE, type LabelSize } from '$shared/labelSize'
 import { layoutMath, type MathBox } from '$lib/shared/mathSvg.js'
@@ -45,8 +51,14 @@ const LOOP_OPEN = (50 * Math.PI) / 180
 /** How narrow a loop may get to fit between a busy vertex's edges, and the room it keeps from them. */
 const LOOP_OPEN_MIN = (25 * Math.PI) / 180
 const LOOP_MARGIN = (10 * Math.PI) / 180
+/** A circle's outline, the space inside a double one, and the longest name (in text sizes) a circle grows for: longer names are written smaller. */
+export const CIRCLE_W = 1.5
+export const DOUBLE_GAP = 5
+const LONGEST_NAME = 4.5
+/** How long a start state's arrow is. */
+const START_LEN = 42
 /** White space round the figure when it's copied or downloaded. */
-const EDGE = 8
+export const EDGE = 8
 
 export type Rect = { x0: number; y0: number; x1: number; y1: number }
 export interface DrawnEdge {
@@ -76,6 +88,8 @@ export interface Drawn {
   heads: Vec[][]
   dots: { id: string; at: Vec }[]
   labels: DrawnLabel[]
+  /** with circles: the size they all are, the double ones, and the start states' arrows (their heads are with the others) */
+  circles?: { r: number; double: Set<string>; starts: { id: string; d: string }[] }
   /** the box round everything, with a little white space; null when there's nothing */
   crop: { x: number; y: number; w: number; h: number } | null
 }
@@ -127,6 +141,37 @@ export function segmentToRect(p: Vec, q: Vec, r: Rect): number {
 function rectAt(box: MathBox, c: Vec): Rect {
   const h = box.asc + box.desc
   return { x0: c[0] - box.w / 2, y0: c[1] - h / 2, x1: c[0] + box.w / 2, y1: c[1] + h / 2 }
+}
+
+// ----- Text as typed
+
+/** Text on one line, upright and with its spaces, with "S_0" or "S₀" written with a subscript. */
+export function plainText(text: string, fs: number): MathBox | null {
+  if (!text.trim()) return null
+  const box: MathBox = { w: 0, asc: 0, desc: 0, items: [] }
+  for (const part of text.trim().split(/(_\d+|[₀-₉]+)/)) {
+    if (!part) continue
+    const sub = /^(_\d|[₀-₉])/.test(part)
+    const shown = sub ? [...part.replace('_', '')].map((c) => (c >= '₀' ? String.fromCharCode(c.charCodeAt(0) - 0x2050) : c)).join('') : part
+    // Nothing to read as math, and the text after it: layoutMath's plain text.
+    const run = layoutMath('', sub ? fs * 0.7 : fs, { suffix: shown })
+    if (!run) continue
+    const down = sub ? fs * 0.18 : 0
+    for (const it of run.items) if (it.kind === 'text') box.items.push({ ...it, x: it.x + box.w, y: it.y + down })
+    // The widths don't know "|" and "∞", which are narrower and wider than their guess.
+    box.w += run.w + ([...shown].filter((c) => c === '∞').length * 0.16 - [...shown].filter((c) => c === '|').length * 0.35) * fs
+    box.asc = Math.max(box.asc, run.asc - down)
+    box.desc = Math.max(box.desc, run.desc + down)
+  }
+  return box
+}
+
+/** An edge's weight: math, or with circles upright and, when it's a list of labels or has spaces, just as typed. */
+export function weightText(n: Network, weight: string, fs: number): MathBox | null {
+  const text = weight.trim()
+  if (!text) return null
+  // The math field never leaves a space round a "|", so with dots that's a label typed with circles.
+  return (n.circles ? /[,|\s_₀-₉]/ : / \| /).test(text) ? plainText(text, fs) : layoutMath(text, fs, { upright: n.circles })
 }
 
 // ----- Curves: a straight line (2 points), a quadratic (3) or a cubic (4), as Bézier control points
@@ -185,6 +230,14 @@ function tAwayFromEnd(c: Curve, r: number): number {
   return lo
 }
 
+/** A curve between two circles of radius r, from the edge of one to the edge of the other (just a point when they overlap). */
+function betweenCircles(c: Curve, r: number): Curve {
+  const t1 = tAwayFromEnd(c, r)
+  const t0 = 1 - tAwayFromEnd([...c].reverse(), r)
+  if (t0 >= t1) return [pointAt(c, 0.5), pointAt(c, 0.5)]
+  return upTo(upTo(c, t1).reverse(), 1 - t0 / t1).reverse()
+}
+
 /** A direction turned by angle a (clockwise on the page, y being down). */
 const turn = (d: Vec, a: number): Vec => [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)]
 const angleBetween = (p: Vec, q: Vec) => Math.acos(Math.max(-1, Math.min(1, dot(p, q))))
@@ -195,6 +248,13 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
   const fs = BASE_FS * LABEL_SCALE[labelSize]
   const gap = fs * 0.25
   const at = new Map(n.vertices.map((v) => [v.id, [v.x, v.y] as Vec]))
+  // With circles, the names go inside: their size, and the circles', suit the longest.
+  const names = new Map(n.circles ? n.vertices.map((v) => [v.id, plainText(v.name, fs)]) : [])
+  const longest = Math.max(0, ...[...names.values()].map((b) => b?.w ?? 0))
+  const nameScale = Math.min(1, (LONGEST_NAME * fs) / longest)
+  /** How far a vertex reaches: its dot's or circle's radius. */
+  const R = n.circles ? Math.round(Math.max(1.15 * fs, Math.hypot(longest * nameScale, 0.7 * fs) / 2 + 0.15 * fs + DOUBLE_GAP)) : DOT_R
+  const loopReach = n.circles ? LOOP_REACH * 0.85 + 2.1 * R : LOOP_REACH
 
   // Each edge's curve, from e.a to e.b. Edges joining the same two vertices
   // bow apart; loops wait until every other edge's ends are known.
@@ -227,6 +287,28 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
       leaving.get(e.b)!.push(unit(sub(c[c.length - 2], b)))
     }
   }
+  // Start states' arrows, each on the side with the most room (the left, when that has enough), clear of the rest.
+  const starts: { id: string; from: Vec; to: Vec }[] = []
+  for (const v of n.circles ? n.vertices.filter((v) => v.start) : []) {
+    const p = at.get(v.id)!
+    const others = [...curves.values()].map((c) => Array.from({ length: 13 }, (_, k) => pointAt(c, k / 12)))
+    let best: { d: Vec; cost: number } | null = null
+    // From the left, then a little up or down from there, and so on round to the right.
+    for (let k = 0; k < 24; k++) {
+      const d = turn([-1, 0], (Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI) / 12)
+      const [near, far] = [add(p, mul(d, R + 3)), add(p, mul(d, R + START_LEN))]
+      const clear = Math.min(Math.PI, ...leaving.get(v.id)!.filter((e) => len(e) > 0).map((e) => angleBetween(d, e)))
+      const box = { x0: Math.min(near[0], far[0]) - 6, y0: Math.min(near[1], far[1]) - 6, x1: Math.max(near[0], far[0]) + 6, y1: Math.max(near[1], far[1]) + 6 }
+      const crossed = others.filter((pts) => pts.some((q, i) => i > 0 && segmentHitsRect(pts[i - 1], q, box))).length
+      const onOther = n.vertices.filter((u) => u.id !== v.id && segmentToPoint(near, far, [u.x, u.y]) < R + 6).length
+      const off = far[0] < 0 || far[1] < 0 || far[0] > BOARD.w || far[1] > BOARD.h
+      const cost = (crossed + onOther) * 10 + (off ? 5 : 0) + Math.max(0, Math.PI / 4 - clear) * 20 + k * 0.05
+      if (!best || cost < best.cost - 1e-9) best = { d, cost }
+    }
+    starts.push({ id: v.id, from: add(p, mul(best!.d, R + START_LEN)), to: add(p, mul(best!.d, R)) })
+    leaving.get(v.id)!.push(best!.d)
+  }
+
   /** Where each loop points, out from its vertex. */
   const loopDirs = new Map<string, Vec>()
   for (const v of n.vertices) {
@@ -235,7 +317,8 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     const p = at.get(v.id)!
     // The gaps between its other edges, as a start angle and a width (clockwise on the page);
     // with no other edges, one gap all the way round, starting straight up.
-    const angles = leaving.get(v.id)!.filter((d) => len(d) > 0).map((d) => Math.atan2(d[1], d[0])).sort((x, y) => x - y)
+    const sides = leaving.get(v.id)!.filter((d) => len(d) > 0)
+    const angles = sides.map((d) => Math.atan2(d[1], d[0])).sort((x, y) => x - y)
     const gaps = angles.length
       ? angles.map((t, i) => ({ start: t, width: i + 1 < angles.length ? angles[i + 1] - t : angles[0] + 2 * Math.PI - t, loops: 0 }))
       : [{ start: -Math.PI / 2, width: 2 * Math.PI, loops: 0 }]
@@ -245,7 +328,7 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
       g.start + (around ? (k * g.width) / c : ((k + 0.5) * g.width) / c)
     const dirAt = (t: number): Vec => [Math.cos(t), Math.sin(t)]
     const offBoard = (t: number) => {
-      const far = add(p, mul(dirAt(t), LOOP_REACH * 0.8))
+      const far = add(p, mul(dirAt(t), loopReach * 0.8))
       return far[0] < 0 || far[1] < 0 || far[0] > BOARD.w || far[1] > BOARD.h
     }
     // Each loop in turn goes to the gap that leaves it the most room, sharing it evenly with any loops already there.
@@ -260,23 +343,33 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
       }
       best.loops++
     }
+    // A circle's one loop goes straight up, or else down, when there's room there.
+    const upright = n.circles && loops.length === 1
+      ? [-Math.PI / 2, Math.PI / 2].find((t) => !offBoard(t) && sides.every((d) => angleBetween(d, dirAt(t)) > LOOP_OPEN + LOOP_MARGIN))
+      : undefined
+    if (upright !== undefined) gaps.splice(0, gaps.length, { start: upright - Math.PI, width: 2 * Math.PI, loops: 1 })
     let next = 0
     for (const g of gaps) {
       // Narrower when sharing a tight gap, so it keeps off the edges and loops beside it.
       const open = Math.max(LOOP_OPEN_MIN, Math.min(LOOP_OPEN, g.width / g.loops / 2 - LOOP_MARGIN))
       for (let i = 0; i < g.loops; i++) {
         const e = loops[next++]
-        const d = dirAt(slot(g, i, g.loops))
+        const d = dirAt(upright ?? slot(g, i, g.loops))
         loopDirs.set(e.id, d)
         // Out on the left of d and back on its right, so 'forward' runs clockwise on the page.
         const [l, r] = [turn(d, -open), turn(d, open)]
         curves.set(e.id, e.direction === 'back'
-          ? [p, add(p, mul(r, LOOP_REACH)), add(p, mul(l, LOOP_REACH)), p]
-          : [p, add(p, mul(l, LOOP_REACH)), add(p, mul(r, LOOP_REACH)), p])
+          ? [p, add(p, mul(r, loopReach)), add(p, mul(l, loopReach)), p]
+          : [p, add(p, mul(l, loopReach)), add(p, mul(r, loopReach)), p])
         leaving.get(v.id)!.push(l, r, d)
       }
     }
   }
+
+  // Edges stop at the circles' edges. (They run under a dot to its middle.)
+  if (n.circles) for (const [id, c] of curves) curves.set(id, betweenCircles(c, R))
+  /** How far an arrowhead's tip is from the end of its edge's curve. */
+  const inset = n.circles ? 0 : DOT_R
 
   const edges: DrawnEdge[] = []
   const heads: Vec[][] = []
@@ -290,10 +383,10 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     // A one-way edge runs from its start to its arrowhead; a loop's curve already runs its way.
     const run = e.direction === 'back' && e.a !== e.b ? [...whole].reverse() : whole
     let shown = whole
-    if (e.direction !== 'both' && (e.a === e.b || len(sub(run[run.length - 1], run[0])) > 2 * DOT_R + HEAD_LEN)) {
+    if (e.direction !== 'both' && (e.a === e.b || len(sub(run[run.length - 1], run[0])) > 2 * inset + HEAD_LEN)) {
       const scale = e.highlight ? 1.3 : 1
-      const tTip = tAwayFromEnd(run, DOT_R)
-      const tBack = tAwayFromEnd(run, DOT_R + HEAD_LEN * scale)
+      const tTip = tAwayFromEnd(run, inset)
+      const tBack = tAwayFromEnd(run, inset + HEAD_LEN * scale)
       const [tip, back] = [pointAt(run, tTip), pointAt(run, tBack)]
       const nrm = perp(unit(sub(tip, back)))
       const head = [tip, add(back, mul(nrm, HEAD_HALF * scale)), sub(back, mul(nrm, HEAD_HALF * scale))]
@@ -304,6 +397,14 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     }
     edges.push({ id: e.id, d: pathOf(shown), whole: pathOf(whole), pts, width, dashed: e.dashed })
   }
+  const startLines = starts.map(({ id, from, to }) => {
+    const d = unit(sub(to, from))
+    const back = sub(to, mul(d, HEAD_LEN))
+    const side = mul(perp(d), HEAD_HALF)
+    heads.push([to, add(back, side), sub(back, side)])
+    lines.push({ p: from, q: to, half: HEAD_HALF })
+    return { id, d: pathOf([from, add(back, mul(d, 2))]) }
+  })
   /** Loops, as polygons: a label inside one would read as belonging to it. */
   const loopShapes = edges.filter((d) => n.edges.find((e) => e.id === d.id)!.a === n.edges.find((e) => e.id === d.id)!.b).map((d) => d.pts)
   const inside = (q: Vec, poly: Vec[]) => {
@@ -322,7 +423,7 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     const mid: Vec = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2]
     for (const poly of loopShapes) if (inside(mid, poly)) k++
     for (const l of near.lines) if (segmentHitsRect(l.p, l.q, grow(r, l.half + 1))) k++
-    for (const v of near.dots) if (pointToRect(v, r) < DOT_R + 2) k++
+    for (const v of near.dots) if (pointToRect(v, r) < R + 2) k++
     for (const p of placed) if (rectsMeet(grow(r, 1), p)) k++
     return k
   }
@@ -343,9 +444,15 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
   /** How much room a name wants between it and any line or other dot. */
   const want = fs * 0.4
   for (const v of n.vertices) {
+    const p: Vec = [v.x, v.y]
+    if (n.circles) {
+      const box = nameScale < 1 ? plainText(v.name, fs * nameScale) : names.get(v.id)
+      // Capitals and digits stand on the baseline, so that's what is centered.
+      if (box) labels.push({ key: `v:${v.id}`, of: { kind: 'vertex', id: v.id }, box, x: p[0] - box.w / 2, y: p[1] + box.asc / 2, rect: rectAt(box, p) })
+      continue
+    }
     const box = layoutMath(v.name.trim(), fs, { upright: true })
     if (!box) continue
-    const p: Vec = [v.x, v.y]
     const out = leaving.get(v.id)!.filter((d) => len(d) > 0)
     // Only what's near this vertex can crowd its name.
     const near = LOOP_REACH + 3 * fs + box.w
@@ -383,7 +490,7 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     ? mul(n.vertices.reduce<Vec>((s, v) => add(s, [v.x, v.y]), [0, 0]), 1 / n.vertices.length)
     : [0, 0]
   for (const e of n.edges) {
-    const box = e.weight.trim() ? layoutMath(e.weight.trim(), fs) : null
+    const box = weightText(n, e.weight, fs)
     if (!box) continue
     const c0 = curves.get(e.id)!
     const half = (e.highlight ? BOLD_W : LINE_W) / 2
@@ -426,7 +533,8 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
       box.x1 = Math.max(box.x1, r.x1)
       box.y1 = Math.max(box.y1, r.y1)
     }
-    for (const v of n.vertices) take({ x0: v.x - DOT_R, y0: v.y - DOT_R, x1: v.x + DOT_R, y1: v.y + DOT_R })
+    for (const v of n.vertices) take({ x0: v.x - R, y0: v.y - R, x1: v.x + R, y1: v.y + R })
+    for (const { from: [x, y] } of starts) take({ x0: x - LINE_W, y0: y - LINE_W, x1: x + LINE_W, y1: y + LINE_W })
     for (const l of labels) take(l.rect)
     for (const h of heads) for (const [x, y] of h) take({ x0: x - 1, y0: y - 1, x1: x + 1, y1: y + 1 })
     for (const e of edges) for (const [x, y] of e.pts) take({ x0: x - e.width / 2, y0: y - e.width / 2, x1: x + e.width / 2, y1: y + e.width / 2 })
@@ -435,5 +543,7 @@ export function drawNetwork(n: Network, labelSize: LabelSize): Drawn {
     crop = { x, y, w: Math.ceil(box.x1 + EDGE) - x, h: Math.ceil(box.y1 + EDGE) - y }
   }
 
-  return { edges, heads, dots: n.vertices.map((v) => ({ id: v.id, at: [v.x, v.y] as Vec })), labels, crop }
+  const drawn: Drawn = { edges, heads, dots: n.vertices.map((v) => ({ id: v.id, at: [v.x, v.y] as Vec })), labels, crop }
+  if (n.circles) drawn.circles = { r: R, double: new Set(n.vertices.filter((v) => v.accept).map((v) => v.id)), starts: startLines }
+  return drawn
 }

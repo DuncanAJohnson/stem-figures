@@ -1291,13 +1291,13 @@ export const COPY: Record<string, GeneratorCopy> = {
       'One, two or three sets; two sets overlapping, separate, or one inside the other',
       'Each set’s name, as a letter or a word',
       'The universal set’s name: U, ξ, S, ε, a word or nothing',
-      'Any regions shaded, in a color tint, gray or a black-and-white pattern',
+      'Any regions shaded, picked one by one or by typing an expression like A ∩ B′ or A AND (B OR C), in a color tint, gray or a black-and-white pattern',
       'Empty regions left empty or given a blank line for students',
     ],
     faqs: [
       {
         q: 'How do I shade a region, like A ∩ B′?',
-        a: 'Click the region on the figure and tick Shaded, or tick it in the list of regions under Sets. A ∩ B′ is the part of A outside B, called A only in the list. Pick the fill under Shading: a color tint, gray, or hatching or dots that photocopy well.',
+        a: 'Type A ∩ B′ in the Shade box under Shading, with the buttons beside it for ∩, ∪ and ′, or type it in words as A AND NOT B. You can also click the region on the figure and tick Shaded, or tick it in the list of regions under Sets, where the part of A outside B is called A only. Pick the fill under Shading too: a color tint, gray, or hatching or dots that photocopy well.',
       },
       {
         q: 'Can it sort numbers into the diagram for me?',

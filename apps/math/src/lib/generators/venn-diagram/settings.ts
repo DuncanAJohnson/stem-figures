@@ -9,6 +9,7 @@
 
 import { cleanLabelSize, type LabelSize } from '$shared/labelSize'
 import { fmt } from '$shared/graph/numbering'
+import { evaluate, readExpr, variables } from '$shared/logic/logic'
 import { FILLS, type Fill } from '$lib/stats/fills'
 import { readValue } from '$lib/stats/table'
 
@@ -62,6 +63,8 @@ export type Settings = {
   listC: string
   /** the regions shaded, in REGION_KEYS order */
   shaded: RegionKey[]
+  /** the expression typed to shade them, like A ∩ B′: kept only while it says what `shaded` shows, '' otherwise */
+  shadeText: string
   shade: Shade
   empty: Empty
   labelSize: LabelSize
@@ -84,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   listB: '',
   listC: '',
   shaded: [],
+  shadeText: '',
   shade: 'blue',
   empty: 'none',
   labelSize: 'medium',
@@ -106,7 +110,7 @@ export function cleanSettings(s: RawSettings): Settings {
     if (v.trim()) values[k] = v
   }
   const shaded = Array.isArray(s.shaded) ? s.shaded : []
-  return {
+  const clean: Settings = {
     mode: oneOf(MODES, OLD_MODES[s.mode] ?? s.mode, d.mode),
     sets: (SET_COUNTS as readonly number[]).includes(Number(s.sets)) ? (Number(s.sets) as SetCount) : d.sets,
     arrangement: oneOf(ARRANGEMENTS, s.arrangement, d.arrangement),
@@ -121,10 +125,13 @@ export function cleanSettings(s: RawSettings): Settings {
     listB: text(s.listB, d.listB),
     listC: text(s.listC, d.listC),
     shaded: REGION_KEYS.filter((k) => shaded.includes(k)),
+    shadeText: text(s.shadeText, d.shadeText).trim(),
     shade: (SHADES as readonly string[]).includes(s.shade) ? s.shade : d.shade,
     empty: oneOf(EMPTIES, s.empty, d.empty),
     labelSize: cleanLabelSize(s.labelSize),
   }
+  if (clean.shadeText && !shadeMatches(clean)) clean.shadeText = ''
+  return clean
 }
 
 export function settingsToQuery(s: Settings): string {
@@ -180,6 +187,39 @@ export function regionName(s: Settings, key: RegionKey): string {
   if (inside.length === 1) return `${inside[0]} only`
   if (inside.length === 2) return s.sets === 3 ? `${inside[0]} and ${inside[1]} only` : `${inside[0]} and ${inside[1]}`
   return `${A}, ${B} and ${C}`
+}
+
+const COUNT_WORDS = ['no sets', 'one set', 'two sets', 'three sets']
+/** Accents off, so a name like Café reads as one word; a bar over a letter stays, as it means NOT. */
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u0303\u0306-\u036f]/g, '')
+
+/**
+ * The regions an expression like A ∩ B′ or A AND (B OR C) takes in, or why it
+ * can't be read. The sets are A, B and C by position, or their own names
+ * where those are single words. Regions the arrangement doesn't draw count
+ * too, so B still means all of B when separate sets are made to overlap.
+ */
+export function readShading(s: Settings, typed: string): { ok: true; regions: RegionKey[] } | { ok: false; error: string } {
+  const names = setNames(s).slice(0, s.sets).map(plain)
+  // The names in capitals too, so CAT′ isn't taken for C·A·T′.
+  const read = readExpr(plain(typed), names.flatMap((n) => [n, n.toUpperCase()]))
+  if (!read.ok) return read
+  const setOf = new Map<string, number>()
+  for (const v of variables(read.expr)) {
+    const letter = (LETTERS as readonly string[]).indexOf(v.toUpperCase())
+    const i = letter >= 0 && letter < s.sets ? letter : names.findIndex((n) => n.toLowerCase() === v.toLowerCase())
+    if (i < 0 && letter >= 0) return { ok: false, error: `${LETTERS[letter]} needs ${COUNT_WORDS[letter + 1]}, and this diagram has ${COUNT_WORDS[s.sets].split(' ')[0]}.` }
+    if (i < 0) return { ok: false, error: `There’s no set called “${v}” in this diagram.` }
+    setOf.set(v, i)
+  }
+  const holds = (mask: number) => evaluate(read.expr, Object.fromEntries([...setOf].map(([v, i]) => [v, !!(mask & (1 << i))])))
+  return { ok: true, regions: REGION_KEYS.filter((k) => maskOf(k) < 1 << s.sets && holds(maskOf(k))) }
+}
+
+/** Whether the typed expression says exactly which of the drawn regions are shaded. */
+function shadeMatches(s: Settings) {
+  const read = readShading(s, s.shadeText)
+  return read.ok && regionsOf(s.sets, s.arrangement).every((k) => read.regions.includes(k) === s.shaded.includes(k))
 }
 
 /** The universal set's symbol as written on the figure, '' for none. */

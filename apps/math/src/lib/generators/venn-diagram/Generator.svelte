@@ -17,7 +17,7 @@
   import VennDiagram from './VennDiagram.svelte'
   import {
     ARRANGEMENTS, EMPTIES, LETTERS, MODES, REGION_KEYS, SET_COUNTS, SHADES, SHADE_NAMES, UNIVERSES,
-    cleanSettings, regionName, settingsFromParams, settingsToQuery, universeText,
+    cleanSettings, readShading, regionName, settingsFromParams, settingsToQuery, universeText,
     type RawSettings, type RegionKey, type Settings,
   } from './settings.js'
 
@@ -48,6 +48,41 @@
   const isShaded = (k: RegionKey) => clean.shaded.includes(k)
   function setShaded(k: RegionKey, on: boolean) {
     s.shaded = on ? REGION_KEYS.filter((r) => r === k || s.shaded.includes(r)) : s.shaded.filter((r) => r !== k)
+    // The regions are picked by hand now, so a typed expression no longer says which they are.
+    s.shadeText = ''
+  }
+
+  // Shading by a typed expression. One that can't be read leaves the shading alone.
+  const SHADE_PLACEHOLDERS = { 1: 'A′', 2: 'A ∩ B′', 3: 'A ∩ (B ∪ C)' }
+  const SHADE_SYMBOLS = [['∩', 'and, intersection'], ['∪', 'or, union'], ['′', 'not, complement']]
+  function shadeBy(typed: string) {
+    // Emptying the box takes its shading away, but not shading picked by hand.
+    const wasTyped = !!clean.shadeText
+    s.shadeText = typed
+    const read = readShading(clean, typed)
+    if (read.ok) s.shaded = read.regions
+    else if (!typed.trim() && wasTyped) s.shaded = []
+  }
+  const shadeNote = $derived.by(() => {
+    if (!s.shadeText.trim()) return null
+    const read = readShading(clean, s.shadeText)
+    if (!read.ok) return { problem: true, text: read.error }
+    if (!clean.shadeText) return { problem: true, text: 'This no longer matches the shading on the figure.' }
+    return read.regions.some((k) => drawing.read.keys.includes(k)) ? null : { problem: false, text: 'No region of this diagram fits, so nothing is shaded.' }
+  })
+  let shadeInput = $state<HTMLInputElement>()
+  function insertSymbol(symbol: string) {
+    const el = shadeInput!
+    el.setRangeText(symbol, el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length, 'end')
+    el.focus()
+    shadeBy(el.value)
+  }
+
+  function choose(key: keyof Settings, v: string) {
+    const typed = clean.shadeText
+    ;(s as any)[key] = key === 'sets' ? Number(v) : v
+    // A ∩ B′ takes in more regions once there's a third set.
+    if (key === 'sets' && typed) shadeBy(typed)
   }
 
   // The popup open for one region of the figure, and where.
@@ -89,7 +124,7 @@
     <span class="part-name" id="{key}-label">{name}</span>
     <div class="segmented" role="radiogroup" aria-labelledby="{key}-label">
       {#each Object.entries(options) as [v, title]}
-        <button type="button" role="radio" aria-checked={String(clean[key]) === v} class:on={String(clean[key]) === v} onclick={() => ((s as any)[key] = key === 'sets' ? Number(v) : v)}>{title}</button>
+        <button type="button" role="radio" aria-checked={String(clean[key]) === v} class:on={String(clean[key]) === v} onclick={() => choose(key, v)}>{title}</button>
       {/each}
     </div>
   </div>
@@ -170,6 +205,16 @@
     </Section>
 
     <Section title="Shading" icon={PaintBucket} summary={shadingSummary}>
+      <div class="field">
+        <label for="shade-text">Shade</label>
+        <div class="shade-by">
+          <input type="text" id="shade-text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={SHADE_PLACEHOLDERS[clean.sets]} aria-describedby={shadeNote ? 'shade-note' : undefined} aria-invalid={!!shadeNote?.problem} bind:this={shadeInput} bind:value={() => s.shadeText, shadeBy} />
+          {#each SHADE_SYMBOLS as [symbol, meaning]}
+            <button type="button" class="symbol" aria-label="Insert {symbol} ({meaning})" title={meaning} onclick={() => insertSymbol(symbol)}>{symbol}</button>
+          {/each}
+        </div>
+        {#if shadeNote}<p class="help" class:problem={shadeNote.problem} id="shade-note" role="status">{shadeNote.text}</p>{/if}
+      </div>
       <label class="field">
         <span>Fill</span>
         <select bind:value={s.shade}>
@@ -219,6 +264,12 @@
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.75rem; }
   .card-body .field { margin-bottom: 0; }
   .field:last-child { margin-bottom: 0; }
+
+  .shade-by { display: flex; gap: 0.35rem; }
+  .shade-by input { flex: 1; min-width: 0; }
+  .symbol { flex: none; width: 2.3rem; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 1.05rem; cursor: pointer; }
+  .symbol:hover { background: var(--blue-soft); border-color: var(--blue-border); }
+  .symbol:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
   .names { display: flex; gap: 0.4rem; }
   .names input { flex: 1; min-width: 0; }

@@ -3,7 +3,7 @@ import { EXAMPLES } from '$lib/examples/examples'
 import { buildVenn } from './layout.js'
 import { buildRegions, circlesFor, maskAt, pathCovers, type Vec } from './regions.js'
 import {
-  cleanSettings, maskOf, parseList, readVenn, regionsOf, settingsFromParams, settingsToQuery, sortElements, splitAtCommas, type RawSettings,
+  cleanSettings, maskOf, parseList, readShading, readVenn, regionsOf, settingsFromParams, settingsToQuery, sortElements, splitAtCommas, type RawSettings,
 } from './settings.js'
 
 const venn = (s: RawSettings) => buildVenn(cleanSettings(s))
@@ -92,6 +92,98 @@ describe('regions', () => {
     expect(g.regions.map((r) => r.key)).toEqual(['a', 'b', 'out'])
     expect(g.items.map((p) => p.box.items.map((i) => (i.kind === 'text' ? i.text : '')).join(''))).toEqual(['4', '6'])
     expect(g.regions.some((r) => r.fill)).toBe(false)
+  })
+})
+
+describe('shading by an expression', () => {
+  const shade = (typed: string, raw: RawSettings = {}) => readShading(cleanSettings(raw), typed)
+  const regions = (typed: string, raw: RawSettings = {}) => {
+    const read = shade(typed, raw)
+    return read.ok ? read.regions.join(' ') : read.error
+  }
+  const three = { sets: 3 }
+
+  test.each([
+    ['A', 'a ab'],
+    ['a', 'a ab'],
+    ['A ∩ B', 'ab'],
+    ['A ∪ B', 'a b ab'],
+    ['A ∩ B′', 'a'],
+    ["A ∩ B'", 'a'],
+    ['A AND NOT B', 'a'],
+    ['A − B', 'a'],
+    ['A \\ B', 'a'],
+    ['A·B′', 'a'],
+    ["AB'", 'a'],
+    ['A′', 'b out'],
+    ['A̅', 'b out'],
+    ['(A ∪ B)′', 'out'],
+    ['A′ ∩ B′', 'out'],
+    ['(A ∩ B)′', 'a b out'],
+    ['A XOR B', 'a b'],
+    ['A ∪ A′', 'a b ab out'],
+    ['A ∩ A′', ''],
+  ])('two sets: %s', (typed, expected) => expect(regions(typed)).toBe(expected))
+
+  test.each([
+    ['C', 'c ac bc abc'],
+    ['A′', 'b c bc out'],
+    ['A ∩ B', 'ab abc'],
+    ['A ∩ B ∩ C', 'abc'],
+    ['A ∩ B ∩ C′', 'ab'],
+    ['A AND (B OR C)', 'ab ac abc'],
+    ['(A ∩ B) ∪ (A ∩ C)', 'ab ac abc'],
+    ['A ∪ B ∪ C', 'a b ab c ac bc abc'],
+    ['(A ∪ B ∪ C)′', 'out'],
+    ['(A ∪ B) ∩ C′', 'a b ab'],
+    ['A ∪ (B ∩ C)', 'a ab ac bc abc'],
+    ['A − (B ∪ C)', 'a'],
+    ['A ⊕ B ⊕ C', 'a b c abc'],
+  ])('three sets: %s', (typed, expected) => expect(regions(typed, three)).toBe(expected))
+
+  test('one set has its inside and its outside', () => {
+    expect(regions('A', { sets: 1 })).toBe('a')
+    expect(regions('A′', { sets: 1 })).toBe('out')
+  })
+
+  test('sets go by their letters, and by their names when those are single words', () => {
+    const named = { nameA: 'Cat', nameB: 'Café' }
+    expect(regions('cat AND NOT café', named)).toBe('a')
+    expect(regions('CAT′', named)).toBe('b out')
+    expect(regions('A ∩ Café', named)).toBe('ab')
+    expect(regions('Q′', { nameA: 'P', nameB: 'Q' })).toBe('a out')
+    // A letter is the set in that position, even where another set has it as a name.
+    expect(regions('B', { nameA: 'B', nameB: 'A' })).toBe('b ab')
+    expect(regions('C', { nameA: 'C', nameB: 'D' })).toBe('a ab')
+  })
+
+  test('what can’t be read is explained', () => {
+    expect(regions('A ∩ C')).toBe('C needs three sets, and this diagram has two.')
+    expect(regions('B', { sets: 1 })).toBe('B needs two sets, and this diagram has one.')
+    expect(regions('A ∩ Dog')).toBe('There’s no set called “Dog” in this diagram.')
+    expect(regions('A ∩')).toBe('Something is missing at the end.')
+    expect(regions('(A ∪ B')).toBe('A bracket isn’t closed.')
+  })
+
+  test('the expression and its regions round-trip through the address', () => {
+    for (const [typed, raw] of [['A ∩ B′', {}], ['A AND (B OR C)', three], ['A·B + C', three], ['B', { arrangement: 'separate' }], ['A ∩ A′', {}]] as [string, RawSettings][]) {
+      const read = shade(typed, raw)
+      const s = cleanSettings({ ...raw, shadeText: typed, shaded: read.ok ? read.regions : [] })
+      expect(s.shadeText).toBe(typed)
+      expect(settingsFromParams(new URLSearchParams(settingsToQuery(s)))).toEqual(s)
+    }
+  })
+
+  test('an expression that doesn’t say what’s shaded is dropped, and the shading kept', () => {
+    for (const shadeText of ['A ∩ B', 'A ∩', 'A ∩ C', 'Dog']) {
+      const s = cleanSettings({ shaded: ['a'], shadeText })
+      expect([s.shaded, s.shadeText]).toEqual([['a'], ''])
+    }
+  })
+
+  test('older links with shading keep it and gain no expression', () => {
+    const s = settingsFromParams(new URLSearchParams('shaded=a%7Cout'))
+    expect([s.shaded, s.shadeText, settingsToQuery(s)]).toEqual([['a', 'out'], '', 'shaded=a%7Cout'])
   })
 })
 

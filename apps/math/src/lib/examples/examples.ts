@@ -2024,6 +2024,22 @@ export const EXAMPLES: Example[] = [
       settings: { shaded: ['a'], shade: 'hatch' },
     },
     {
+      slug: 'three-set-venn-diagram-shade-a-intersect-b-union-c',
+      title: 'Three-set Venn diagram with A ∩ (B ∪ C) shaded',
+      alt: 'A Venn diagram of three overlapping circles, A, B and C, in a box marked U, with the parts of A that are also in B or C shaded blue',
+      caption:
+        'Three overlapping circles named A, B and C inside a box marked U, with A ∩ (B ∪ C) shaded blue: the three regions of A that are also in B, in C or in both. Students write the set notation for the shading, or check that (A ∩ B) ∪ (A ∩ C) shades the same regions.',
+      settings: { sets: 3, shaded: ['ab', 'ac', 'abc'], shadeText: 'A ∩ (B ∪ C)' },
+    },
+    {
+      slug: 'venn-diagram-shade-complement-of-a',
+      title: 'Venn diagram with A′ shaded, the complement of A',
+      alt: 'A Venn diagram of two overlapping circles, A and B, in a box marked U, with everything outside A hatched, including the part of B outside A',
+      caption:
+        'Two overlapping circles named A and B inside a box marked U, with A′, the complement of A, shaded with diagonal hatching: everything outside A, which is the part of B that isn’t in A and the region outside both circles.',
+      settings: { shaded: ['b', 'out'], shadeText: 'A′', shade: 'hatch' },
+    },
+    {
       slug: 'venn-diagram-probability-find-x',
       title: 'Venn diagram of probabilities: find x',
       alt: 'A Venn diagram of probabilities with 0.3 in A only, x in the overlap of A and B, 0.25 in B only and 0.15 outside both circles',

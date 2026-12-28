@@ -9,7 +9,9 @@
   //     Two vertices can be joined again, and the edges bow apart.
   // A vertex can be dragged with any tool. Whatever is selected is changed in
   // the sidebar, so nothing ever covers the board. Examples to start from are
-  // in the sidebar too.
+  // in the sidebar too, and so is how the whole figure looks: dots or circles,
+  // and an adjacency matrix or list. That table has its own sheet by the board,
+  // where a click on a cell blanks it.
   // The network is kept in this browser (nothing goes in the address), with
   // undo and redo, and exports cropped to just the network and its labels.
   import { CirclePlus, Copy, FileDown, ImageDown, LayoutTemplate, MousePointer2, Redo2, Spline, Undo2 } from '@lucide/svelte'
@@ -19,11 +21,12 @@
   import Section from '$shared/Section.svelte'
   import MathInput from '$lib/shared/MathInput.svelte'
   import { SITE_NAME } from '$lib/site/config'
+  import BesideDrawing from './BesideDrawing.svelte'
   import NetworkDrawing from './NetworkDrawing.svelte'
-  import { drawNetwork } from './figure'
+  import { drawFigure, isTwoWay } from './beside'
   import {
-    addVertex, BOARD, connect, degree, deleteEdge, deleteVertex, describe, emptyNetwork, EXAMPLES, exampleNetwork, isLoop, moveVertex,
-    nameOf, renameVertex, setEdge, tidyNetwork, type Direction, type Edge, type Network,
+    addVertex, BOARD, COMPUTING_EXAMPLES, connect, degree, deleteEdge, deleteVertex, describe, emptyNetwork, EXAMPLES, exampleNetwork, isLoop, moveVertex,
+    MARGIN, nameOf, renameVertex, setEdge, setLook, setVertexType, tidyNetwork, toggleBlank, type Direction, type Edge, type Network,
   } from './network'
 
   let { name }: { name: string } = $props()
@@ -36,6 +39,10 @@
   const ROOM = { top: 70, side: 16, bottom: 16 }
   /** How far a press moves, in screen pixels, before it's a drag rather than a click. */
   const DRAG = 4
+  /** The table's sheet, in screen pixels: how tall its rows are when there's room, the space round it, and between it and the board. */
+  const ROW = 34
+  const SHEET_PAD = 12
+  const SHEET_GAP = 14
 
   type Tool = 'select' | 'vertex' | 'connect'
   const TOOLS: { id: Tool; label: string; key: string; tip: string; icon: typeof MousePointer2 }[] = [
@@ -66,26 +73,51 @@
   let hover = $state<string | null>(null)
   /** A press on the board under way: what it's on, where it began, and the network before it. */
   let press = $state.raw<{
-    pointerId: number; kind: 'board' | 'vertex' | 'edge'; id: string; start: [number, number]; grab: [number, number]; before: Network; moved: boolean
+    pointerId: number; kind: 'board' | 'vertex' | 'edge' | 'cell'; id: string; start: [number, number]; grab: [number, number]; before: Network; moved: boolean
   } | null>(null)
 
-  const drawn = $derived(drawNetwork(net, labelSize))
+  const figure = $derived(drawFigure(net, labelSize))
+  const drawn = $derived(figure.drawn)
+  const table = $derived(figure.beside?.table)
   const empty = $derived(!net.vertices.length)
   const pickedVertex = $derived(picked?.kind === 'vertex' ? net.vertices.find((v) => v.id === picked!.id) : undefined)
   const pickedEdge = $derived(picked?.kind === 'edge' ? net.edges.find((e) => e.id === picked!.id) : undefined)
   /** Dragging from a vertex with Connect: a new edge being drawn, rather than the vertex moving. */
   const drawingEdge = $derived(tool === 'connect' && press?.kind === 'vertex' && press.moved)
 
-  /** The board fitted into the space beside the sidebar, below the bars: the view box, and screen pixels per figure unit. */
+  /** The board fitted into the space beside the sidebar, below the bars: the view box, and screen pixels per figure unit; and the table's sheet, right of the board or under it, whichever leaves them bigger. */
   const view = $derived.by(() => {
     const W = stageW || BOARD.w
     const H = stageH || BOARD.h + ROOM.top
     const room = { w: Math.max(100, W - 2 * ROOM.side), h: Math.max(100, H - ROOM.top - ROOM.bottom) }
-    const scale = Math.min(room.w / BOARD.w, room.h / BOARD.h)
+    let scale = Math.min(room.w / BOARD.w, room.h / BOARD.h)
+    /** The table's corner on the board's scale, and how much bigger than the figure it's drawn. */
+    let sheet: { x: number; y: number; k: number } | null = null
+    if (table) {
+      // Rows tall enough to tap, if they fit in their share of the room.
+      const row = Math.min(...table.cells.map((c) => c.h))
+      const pad = 2 * SHEET_PAD
+      const options = (['side', 'under'] as const).map((place) => {
+        const share = place === 'side' ? { w: room.w * 0.42, h: room.h } : { w: room.w, h: room.h * 0.45 }
+        const px = Math.min(ROW / row, (share.w - pad) / table.w, (share.h - pad) / table.h)
+        const board = place === 'side'
+          ? Math.min((room.w - table.w * px - pad - SHEET_GAP) / BOARD.w, room.h / BOARD.h)
+          : Math.min(room.w / BOARD.w, (room.h - table.h * px - pad - SHEET_GAP) / BOARD.h)
+        return { place, px, board }
+      })
+      const best = options[0].board * options[0].px >= options[1].board * options[1].px ? options[0] : options[1]
+      scale = best.board
+      const off = (SHEET_GAP + SHEET_PAD) / scale
+      sheet = {
+        x: best.place === 'side' ? BOARD.w + off : SHEET_PAD / scale,
+        y: best.place === 'side' ? SHEET_PAD / scale : BOARD.h + off,
+        k: best.px / scale,
+      }
+    }
     // Up against the sidebar and the top, so the board sits beside its settings; any spare room is right and below.
     const left = ROOM.side
     const top = ROOM.top
-    return { x: -left / scale, y: -top / scale, w: W / scale, h: H / scale, scale, left, top, boardW: BOARD.w * scale }
+    return { x: -left / scale, y: -top / scale, w: W / scale, h: H / scale, scale, left, top, boardW: BOARD.w * scale, sheet }
   })
   /** Figure units per screen pixel, so the editor's own marks keep their size on screen. */
   const sc = $derived(1 / view.scale)
@@ -166,7 +198,8 @@
   }
 
   function clearAll() {
-    commit(emptyNetwork())
+    // The look stays (circles, say); its table's blanks go with the vertices.
+    commit(setLook({ ...net, ...emptyNetwork(), blanks: undefined }, {}))
     pick(null)
     pending = null
     tool = 'vertex'
@@ -181,12 +214,19 @@
     return [view.x + (event.clientX - r.left) / view.scale, view.y + (event.clientY - r.top) / view.scale]
   }
 
+  /** How far from a vertex's middle a press counts as on it, and how big the ring round it is. */
+  const hitR = $derived(Math.max(14 * sc, 9, drawn.circles?.r ?? 0))
+  const ringR = $derived(drawn.circles ? drawn.circles.r + 4 * sc : 12 * sc)
+
+  /** How close a vertex may come to the board's edge: a circle stays all on it. */
+  const margin = $derived(Math.max(MARGIN, (drawn.circles?.r ?? 0) + 2))
+
   /** The vertex at this spot on the board, if any: the nearest within a fingertip. */
   function vertexAt([x, y]: [number, number]): string | null {
     let best: { id: string; d: number } | null = null
     for (const v of net.vertices) {
       const d = Math.hypot(v.x - x, v.y - y)
-      if (d <= Math.max(14 * sc, 9) && (!best || d < best.d)) best = { id: v.id, d }
+      if (d <= hitR && (!best || d < best.d)) best = { id: v.id, d }
     }
     return best?.id ?? null
   }
@@ -195,15 +235,16 @@
     if (event.button !== 0 || press) return
     const target = event.target as Element
     const at = boardPoint(event)
-    const vertex = target.closest('[data-vertex]')?.getAttribute('data-vertex') ?? vertexAt(at)
+    const cell = target.closest('[data-cell]')?.getAttribute('data-cell')
+    const vertex = cell != null ? null : target.closest('[data-vertex]')?.getAttribute('data-vertex') ?? vertexAt(at)
     const edge = target.closest('[data-edge]')?.getAttribute('data-edge')
     const v = vertex ? net.vertices.find((x) => x.id === vertex) : undefined
     svg!.setPointerCapture(event.pointerId)
     message = ''
     press = {
       pointerId: event.pointerId,
-      kind: v ? 'vertex' : edge ? 'edge' : 'board',
-      id: v?.id ?? edge ?? '',
+      kind: cell != null ? 'cell' : v ? 'vertex' : edge ? 'edge' : 'board',
+      id: cell ?? v?.id ?? edge ?? '',
       start: [event.clientX, event.clientY],
       grab: v ? [v.x - at[0], v.y - at[1]] : [0, 0],
       before: net,
@@ -218,7 +259,7 @@
     if (!press.moved && Math.hypot(event.clientX - press.start[0], event.clientY - press.start[1]) < DRAG) return
     if (!press.moved) press = { ...press, moved: true }
     if (press.kind === 'vertex' && tool !== 'connect') {
-      net = moveVertex(net, press.id, pointer[0] + press.grab[0], pointer[1] + press.grab[1])
+      net = moveVertex(net, press.id, pointer[0] + press.grab[0], pointer[1] + press.grab[1], margin)
     }
   }
 
@@ -246,13 +287,15 @@
       return
     }
     if (p.moved) return
-    if (p.kind === 'vertex') clickVertex(p.id)
+    if (p.kind === 'cell') {
+      if (p.id) commit(toggleBlank(net, p.id))
+    } else if (p.kind === 'vertex') clickVertex(p.id)
     else if (p.kind === 'edge') {
       pending = null
       pick({ kind: 'edge', id: p.id })
     } else if (tool === 'vertex') {
       const [x, y] = boardPoint(event)
-      const added = addVertex(net, x, y)
+      const added = addVertex(net, x, y, margin)
       commit(added.network)
       pick({ kind: 'vertex', id: added.id })
     } else {
@@ -313,11 +356,12 @@
     pending = null
   }
 
-  /** Enter or Space on a vertex or edge acts as a click would. */
-  function activate(event: KeyboardEvent, kind: 'vertex' | 'edge', id: string) {
+  /** Enter or Space on a vertex, an edge or a cell acts as a click would. */
+  function activate(event: KeyboardEvent, kind: 'vertex' | 'edge' | 'cell', id: string) {
     if (event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
     if (kind === 'vertex') clickVertex(id)
+    else if (kind === 'cell') commit(toggleBlank(net, id))
     else pick({ kind, id })
   }
 
@@ -347,6 +391,15 @@
     return [['both', 'Both ways'], ['forward', `${a} → ${b}`], ['back', `${b} → ${a}`]]
   }
 
+  /** Make the selected vertex a start or accepting state, or not. */
+  function setType(type: 'start' | 'accept', on: boolean) {
+    if (!pickedVertex) return
+    message = on && !net.circles ? 'Vertices are now circles.' : ''
+    commit(setVertexType(net, pickedVertex.id, type, on))
+  }
+
+  const BESIDE: [Network['beside'], string][] = [[undefined, 'Nothing'], ['matrix', 'Adjacency matrix'], ['list', 'Adjacency list']]
+
   /** Each vertex's degree, for the sidebar when nothing is selected. */
   const degrees = $derived(net.vertices.map((v) => ({ id: v.id, name: nameOf(net, v.id), degree: degree(net, v.id) })))
   const odd = $derived(degrees.filter((d) => d.degree % 2).map((d) => d.name))
@@ -354,7 +407,7 @@
   // ----- Getting the network out, cropped to just the network and its labels
 
   function picture() {
-    const crop = drawn.crop
+    const crop = figure.crop
     if (!exportSvg || !crop) return null
     const copy = exportSvg.cloneNode(true) as SVGSVGElement
     copy.setAttribute('viewBox', `${crop.x} ${crop.y} ${crop.w} ${crop.h}`)
@@ -415,6 +468,17 @@
           <span class="name">Name</span>
           <input type="text" maxlength="12" placeholder="none" value={v.name} oninput={(e) => commit(renameVertex(net, v.id, e.currentTarget.value), `name:${v.id}`)} />
         </label>
+        <div class="group" role="group" aria-labelledby="vertex-type">
+          <span class="name" id="vertex-type">Vertex type</span>
+          <label class="check">
+            <input type="checkbox" checked={!!net.circles && !!v.start} onchange={(ev) => setType('start', ev.currentTarget.checked)} />
+            <span>Start <span class="hint">an arrow coming in</span></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" checked={!!net.circles && !!v.accept} onchange={(ev) => setType('accept', ev.currentTarget.checked)} />
+            <span>Accepting <span class="hint">a double circle</span></span>
+          </label>
+        </div>
         <p class="fact">Degree {degree(net, v.id)}{#if loops}{' '}<span class="hint">(a loop counts 2)</span>{/if}</p>
         <button type="button" class="btn-ghost delete" onclick={removePicked}>Delete vertex</button>
       {:else if pickedEdge}
@@ -424,8 +488,11 @@
           <button type="button" class="link" onclick={() => pick(null)}>Done</button>
         </div>
         <div class="group">
-          <span class="name" id="edge-weight">Weight</span>
-          <MathInput id="edge-weight-field" aria-labelledby="edge-weight" placeholder="none" bind:value={() => e.weight, (w) => setPicked({ weight: w }, `weight:${e.id}`)} />
+          <span class="name" id="edge-weight">Weight{net.circles ? ' or label' : ''}</span>
+          {#if net.circles}
+            <!-- Plain text, printed as typed: a state machine's "0, 1" or "a | b". -->
+            <input type="text" aria-labelledby="edge-weight" placeholder="none" value={e.weight} oninput={(ev) => setPicked({ weight: ev.currentTarget.value }, `weight:${e.id}`)} />
+          {:else}<MathInput id="edge-weight-field" aria-labelledby="edge-weight" placeholder="none" bind:value={() => e.weight, (w) => setPicked({ weight: w }, `weight:${e.id}`)} />{/if}
         </div>
         <div class="group">
           <span class="name" id="edge-direction">Direction</span>
@@ -466,15 +533,50 @@
       {/if}
     </div>
 
+    <div class="card panel">
+      <h2 class="card-head">Figure</h2>
+      <div class="group">
+        <span class="name" id="vertices-as">Vertices</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="vertices-as">
+          {#each [false, true] as on (on)}
+            <button type="button" role="radio" aria-checked={!!net.circles === on} class:on={!!net.circles === on} onclick={() => !!net.circles !== on && commit(setLook(net, { circles: on || undefined }))}>{on ? 'Circles' : 'Dots'}</button>
+          {/each}
+        </div>
+        {#if net.circles}<p class="hint">Names go inside. Type S_0 for S₀.</p>{/if}
+      </div>
+      <div class="group">
+        <span class="name" id="beside-it">Beside it</span>
+        <div class="segmented beside" role="radiogroup" aria-labelledby="beside-it">
+          {#each BESIDE as [b, label] (label)}
+            <button type="button" role="radio" aria-checked={net.beside === b} class:on={net.beside === b} onclick={() => net.beside !== b && commit(setLook(net, { beside: b }))}>{label}</button>
+          {/each}
+        </div>
+        {#if net.beside === 'matrix' && isTwoWay(net)}
+          <label class="check">
+            <input type="checkbox" checked={!!net.shade} onchange={(ev) => commit(setLook(net, { shade: ev.currentTarget.checked || undefined }))} />
+            <span>Shade the repeated half</span>
+          </label>
+        {/if}
+        {#if net.beside}
+          <p class="hint">
+            {empty ? 'It appears once there is a vertex.' : `Click a cell to blank it, and again to fill it. The copied figure has it ${figure.beside?.under ? 'under' : 'beside'} the network.`}
+          </p>
+        {/if}
+      </div>
+    </div>
+
     <div class="card examples">
       {#key empty}
         <Section title="Examples" summary="Start from a ready-made network" icon={LayoutTemplate} open={empty}>
           {#if !empty}<p class="hint">An example replaces what’s on the board. Undo brings it back.</p>{/if}
           <div class="tray">
-            {#each EXAMPLES as ex (ex.id)}
-              {@const d = drawNetwork(ex.network, 'medium')}
+            {#each [...EXAMPLES, ...COMPUTING_EXAMPLES] as ex (ex.id)}
+              {@const d = drawFigure(ex.network, 'medium')}
               <button type="button" class="start" data-tip={ex.note} onclick={() => startFrom(ex.id)}>
-                <svg viewBox="{d.crop!.x} {d.crop!.y} {d.crop!.w} {d.crop!.h}" aria-hidden="true"><NetworkDrawing drawn={d} /></svg>
+                <svg viewBox="{d.crop!.x} {d.crop!.y} {d.crop!.w} {d.crop!.h}" aria-hidden="true">
+                  <NetworkDrawing drawn={d.drawn} />
+                  {#if d.beside}<g transform="translate({d.beside.x} {d.beside.y})"><BesideDrawing table={d.beside.table} /></g>{/if}
+                </svg>
                 <span class="start-name">{ex.name}</span>
               </button>
             {/each}
@@ -513,6 +615,7 @@
     <!-- The figure as it prints, unseen, for copying and downloading. -->
     <svg bind:this={exportSvg} class="export-source" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <NetworkDrawing {drawn} />
+      {#if figure.beside}<g transform="translate({figure.beside.x} {figure.beside.y})"><BesideDrawing table={figure.beside.table} /></g>{/if}
     </svg>
 
     <svg
@@ -547,10 +650,10 @@
 
       <NetworkDrawing {drawn} />
 
-      {#if pickedVertex}<circle class="ring" cx={pickedVertex.x} cy={pickedVertex.y} r={12 * sc} stroke-width={2.5 * sc} />{/if}
+      {#if pickedVertex}<circle class="ring" cx={pickedVertex.x} cy={pickedVertex.y} r={ringR} stroke-width={2.5 * sc} />{/if}
       {#if tool === 'connect' && hover && hover !== pickedVertex?.id}
         {@const [x, y] = spot(hover)}
-        <circle class="ring soft" cx={x} cy={y} r={12 * sc} stroke-width={2 * sc} />
+        <circle class="ring soft" cx={x} cy={y} r={ringR} stroke-width={2 * sc} />
       {/if}
 
       <!-- What can be clicked: edges and their weights, then vertices and their names. -->
@@ -570,11 +673,30 @@
       {/each}
       {#each net.vertices as v (v.id)}
         <circle
-          class="hit vertex" data-vertex={v.id} cx={v.x} cy={v.y} r={Math.max(14 * sc, 9)}
+          class="hit vertex" data-vertex={v.id} cx={v.x} cy={v.y} r={hitR}
           role="button" tabindex="0" aria-label="Vertex {v.name || 'with no name'}"
           onkeydown={(ev) => activate(ev, 'vertex', v.id)}
         />
       {/each}
+
+      <!-- The table on its own sheet; its cells blank and fill with a click. -->
+      {#if table && view.sheet}
+        {@const { x, y, k } = view.sheet}
+        {@const pad = (SHEET_PAD * sc) / k}
+        <g transform="translate({x} {y}) scale({k})" data-cell="">
+          <rect class="sheet" x={-pad} y={-pad} width={table.w + 2 * pad} height={table.h + 2 * pad} rx={(10 * sc) / k} stroke-width={sc / k} />
+          <BesideDrawing {table} />
+          {#each table.cells as c (`${c.x} ${c.y}`)}
+            {#if c.key}
+              <rect
+                class="hit cell" data-cell={c.key} x={c.x} y={c.y} width={c.w} height={c.h} stroke-width={(3 * sc) / k}
+                role="button" tabindex="0" aria-pressed={c.blank} aria-label="{c.name}{c.blank ? ', blank' : ''}"
+                onkeydown={(ev) => activate(ev, 'cell', c.key!)}
+              />
+            {/if}
+          {/each}
+        </g>
+      {/if}
     </svg>
   </div>
 </div>
@@ -585,7 +707,7 @@
 
   .side { display: flex; flex-direction: column; gap: 0.85rem; min-height: 0; overflow-y: auto; padding: 0.75rem 0.5rem 4rem 0.75rem; }
   .home {
-    display: flex; align-items: center; gap: 0.5rem; height: 2.85rem; padding: 0 0.85rem 0 0.6rem; align-self: flex-start;
+    flex: none; display: flex; align-items: center; gap: 0.5rem; height: 2.85rem; padding: 0 0.85rem 0 0.6rem; align-self: flex-start;
     border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 6px 20px -8px rgb(17 24 39 / 30%);
     color: var(--ink); font-weight: 800; font-size: 1rem; text-decoration: none; white-space: nowrap;
   }
@@ -599,6 +721,7 @@
   .group .name { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
   .group input { width: 100%; box-sizing: border-box; }
   .side .segmented button { flex: 1; display: inline-grid; place-items: center; padding: 0.3rem 0.4rem; line-height: 1.2; }
+  .side .segmented.beside button { padding: 0.3rem 0.15rem; font-size: 0.8rem; }
   .hint { margin: 0; font-size: 0.82rem; color: var(--muted); font-weight: 400; }
   .fact { margin: 0; font-size: 0.92rem; font-weight: 600; }
   .degrees { margin: 0; font-size: 0.92rem; line-height: 1.5; }
@@ -665,6 +788,7 @@
   .hit.edge-hit { fill: none; stroke-linecap: round; }
   .hit.vertex { cursor: grab; }
   .tool-connect .hit.vertex { cursor: pointer; }
+  .hit.cell:hover { fill: rgb(37 99 235 / 12%); }
   .hit:focus-visible { stroke: rgb(37 99 235 / 35%); }
   .lit { fill: none; stroke: rgb(37 99 235 / 28%); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   .ghost { stroke: #2563eb; pointer-events: none; }

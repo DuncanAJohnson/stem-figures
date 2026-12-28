@@ -6,6 +6,12 @@
 // be joined by several edges, and an edge may join a vertex to itself (a
 // loop), as multigraphs need.
 //
+// For computer science the vertices can be circles with their names inside,
+// where a vertex can be a state machine's start or accepting state, and the
+// network can have its adjacency matrix or list beside it (see beside.ts).
+// Those settings are kept only when they're used, so a network without them
+// is stored and drawn as it always was.
+//
 // Every change makes a new network, so undo can keep the old ones.
 
 /** The board the network is drawn on, in figure units: vertices stay inside it. */
@@ -26,6 +32,10 @@ export interface Vertex {
   name: string
   x: number
   y: number
+  /** a start state, with an arrow coming in from outside (drawn with circles) */
+  start?: true
+  /** an accepting state, a double circle (drawn with circles) */
+  accept?: true
 }
 
 export interface Edge {
@@ -44,7 +54,19 @@ export interface Edge {
 export interface Network {
   vertices: Vertex[]
   edges: Edge[]
+  /** vertices as circles with the name inside, rather than dots */
+  circles?: true
+  /** the table drawn beside the network */
+  beside?: 'matrix' | 'list'
+  /** a two-way network's matrix with its repeated half shaded */
+  shade?: true
+  /** the table's cells left blank, by key (see matrixKey and listKey) */
+  blanks?: string[]
 }
+
+/** The blankable cells' keys: a matrix cell by its row and column, a list cell by its row and which column it's in. */
+export const matrixKey = (row: string, col: string) => `m ${row} ${col}`
+export const listKey = (vertex: string, part: 'name' | 'adjacent') => `l ${vertex} ${part}`
 
 export const emptyNetwork = (): Network => ({ vertices: [], edges: [] })
 
@@ -70,20 +92,20 @@ function newId(prefix: 'v' | 'e', n: Network): string {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-/** A spot pulled inside the board. */
-export const onBoard = (x: number, y: number): [number, number] => [
-  Math.round(clamp(x, MARGIN, BOARD.w - MARGIN)),
-  Math.round(clamp(y, MARGIN, BOARD.h - MARGIN)),
+/** A spot pulled inside the board, `margin` from its edge (more than MARGIN for a big circle). */
+export const onBoard = (x: number, y: number, margin = MARGIN): [number, number] => [
+  Math.round(clamp(x, margin, BOARD.w - margin)),
+  Math.round(clamp(y, margin, BOARD.h - margin)),
 ]
 
-export function addVertex(n: Network, x: number, y: number): { network: Network; id: string } {
+export function addVertex(n: Network, x: number, y: number, margin = MARGIN): { network: Network; id: string } {
   const id = newId('v', n)
-  const [px, py] = onBoard(x, y)
+  const [px, py] = onBoard(x, y, margin)
   return { network: { ...n, vertices: [...n.vertices, { id, name: nextName(n.vertices), x: px, y: py }] }, id }
 }
 
-export function moveVertex(n: Network, id: string, x: number, y: number): Network {
-  const [px, py] = onBoard(x, y)
+export function moveVertex(n: Network, id: string, x: number, y: number, margin = MARGIN): Network {
+  const [px, py] = onBoard(x, y, margin)
   return { ...n, vertices: n.vertices.map((v) => (v.id === id ? { ...v, x: px, y: py } : v)) }
 }
 
@@ -111,13 +133,45 @@ export function connect(n: Network, a: string, b: string): { network: Network; i
   return { network: { ...n, edges: [...n.edges, edge] }, id }
 }
 
+/** A copy of something without its settings that are off, so they're never stored. */
+function onlyOn<T extends object>(x: T): T {
+  return Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) as T
+}
+
+/** Change how the whole figure is drawn; undefined turns a setting off. */
+export const setLook = (n: Network, patch: Partial<Pick<Network, 'circles' | 'beside' | 'shade'>>): Network => onlyOn({ ...n, ...patch })
+
+/** Make a vertex a start or accepting state, or neither. Both are drawn only on circles, so turning one on turns the vertices into circles. */
+export function setVertexType(n: Network, id: string, type: 'start' | 'accept', on: boolean): Network {
+  const vertices = n.vertices.map((v) => (v.id === id ? onlyOn({ ...v, [type]: on || undefined }) : v))
+  return on ? { ...n, vertices, circles: true } : { ...n, vertices }
+}
+
+/** Blank a cell of the table beside the network, or fill it again. */
+export function toggleBlank(n: Network, key: string): Network {
+  const had = n.blanks ?? []
+  const blanks = had.includes(key) ? had.filter((k) => k !== key) : [...had, key]
+  return onlyOn({ ...n, blanks: blanks.length ? blanks : undefined })
+}
+
+/** The blanked cells that are still in the table: none for vertices that have gone, whose ids may be used again. */
+function keptBlanks(blanks: string[], vertices: Vertex[]): string[] | undefined {
+  const ids = vertices.map((v) => v.id)
+  const keys = new Set(ids.flatMap((r) => [listKey(r, 'name'), listKey(r, 'adjacent'), ...ids.map((c) => matrixKey(r, c))]))
+  const kept = [...new Set(blanks)].filter((k) => keys.has(k))
+  return kept.length ? kept : undefined
+}
+
 export function setEdge(n: Network, id: string, patch: Partial<Omit<Edge, 'id' | 'a' | 'b'>>): Network {
   return { ...n, edges: n.edges.map((e) => (e.id === id ? { ...e, ...patch } : e)) }
 }
 
 /** Delete a vertex and every edge to it. */
 export function deleteVertex(n: Network, id: string): Network {
-  return { vertices: n.vertices.filter((v) => v.id !== id), edges: n.edges.filter((e) => e.a !== id && e.b !== id) }
+  const vertices = n.vertices.filter((v) => v.id !== id)
+  return onlyOn({
+    ...n, vertices, edges: n.edges.filter((e) => e.a !== id && e.b !== id), blanks: n.blanks && keptBlanks(n.blanks, vertices),
+  })
 }
 
 export function deleteEdge(n: Network, id: string): Network {
@@ -142,6 +196,12 @@ export function describe(n: Network): string {
     if (e.dashed) s += ', dashed'
     parts.push(s)
   }
+  if (n.circles) {
+    for (const v of n.vertices) {
+      if (v.start || v.accept) parts.push(`${nameOf(n, v.id)} is ${v.start && v.accept ? 'a start and accepting' : v.start ? 'a start' : 'an accepting'} state`)
+    }
+  }
+  if (n.beside) parts.push(`beside it, its adjacency ${n.beside}`)
   return parts.join('; ')
 }
 
@@ -151,14 +211,14 @@ export function describe(n: Network): string {
  * board, and edges to missing vertices go.
  */
 export function tidyNetwork(raw: unknown): Network {
-  const r = (raw ?? {}) as { vertices?: unknown; edges?: unknown }
+  const r = (raw ?? {}) as { [K in keyof Network]?: unknown }
   const vertices: Vertex[] = []
   const ids = new Set<string>()
   for (const v of Array.isArray(r.vertices) ? r.vertices : []) {
     if (!v || typeof v.id !== 'string' || ids.has(v.id) || !Number.isFinite(v.x) || !Number.isFinite(v.y)) continue
     ids.add(v.id)
     const [x, y] = onBoard(v.x, v.y)
-    vertices.push({ id: v.id, name: typeof v.name === 'string' ? v.name.slice(0, 12) : '', x, y })
+    vertices.push({ id: v.id, name: typeof v.name === 'string' ? v.name.slice(0, 12) : '', x, y, ...(v.start === true && { start: true }), ...(v.accept === true && { accept: true }) })
   }
   const edges: Edge[] = []
   const edgeIds = new Set<string>()
@@ -173,7 +233,14 @@ export function tidyNetwork(raw: unknown): Network {
       dashed: e.dashed === true,
     })
   }
-  return { vertices, edges }
+  const blanks = Array.isArray(r.blanks) ? keptBlanks(r.blanks.filter((k) => typeof k === 'string'), vertices) : undefined
+  return {
+    vertices, edges,
+    ...(r.circles === true && { circles: true }),
+    ...((r.beside === 'matrix' || r.beside === 'list') && { beside: r.beside }),
+    ...(r.shade === true && { shade: true }),
+    ...(blanks && { blanks }),
+  }
 }
 
 // ----- Examples to start from
@@ -257,5 +324,39 @@ export const EXAMPLES: Example[] = [
   },
 ]
 
+/** Examples for computer science, with the vertices as circles. */
+export const COMPUTING_EXAMPLES: Example[] = [
+  {
+    id: 'state-machine',
+    name: 'State machine',
+    note: 'Accepts any input containing 11',
+    network: {
+      vertices: [
+        { id: 'v1', name: 'S₀', x: 260, y: 300, start: true },
+        { id: 'v2', name: 'S₁', x: 480, y: 300 },
+        { id: 'v3', name: 'S₂', x: 700, y: 300, accept: true },
+      ],
+      edges: ([['v1', 'v1', '0'], ['v1', 'v2', '1'], ['v2', 'v1', '0'], ['v2', 'v3', '1'], ['v3', 'v3', '0, 1']] as const).map(
+        ([a, b, weight], i) => ({ id: `e${i + 1}`, a, b, weight, direction: 'forward', highlight: false, dashed: false }),
+      ),
+      circles: true,
+    },
+  },
+  {
+    id: 'matrix',
+    name: 'Adjacency matrix',
+    note: 'A weighted graph and its matrix. Click a cell to blank it',
+    network: {
+      ...written(
+        { A: [250, 300], B: [410, 180], C: [410, 420], D: [610, 180], E: [610, 420] },
+        ['AB 4', 'AC 7', 'BC 2', 'BD 5', 'CE 3', 'DE 1'],
+      ),
+      circles: true,
+      beside: 'matrix',
+    },
+  },
+]
+
 /** A copy of an example to work on. */
-export const exampleNetwork = (id: string): Network => structuredClone(EXAMPLES.find((x) => x.id === id)!.network)
+export const exampleNetwork = (id: string): Network =>
+  structuredClone([...EXAMPLES, ...COMPUTING_EXAMPLES].find((x) => x.id === id)!.network)

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DOT_R, drawNetwork, segmentHitsRect, segmentToRect, type Drawn, type Rect } from './figure'
+import { besideText, drawFigure, layoutBeside } from './beside'
+import { DOT_R, drawNetwork, plainText, segmentHitsRect, segmentToRect, type Drawn, type Rect } from './figure'
 import {
-  addVertex, BOARD, connect, degree, deleteEdge, deleteVertex, describe as describeNetwork, emptyNetwork, EXAMPLES, exampleNetwork, MARGIN,
-  moveVertex, nextName, renameVertex, setEdge, tidyNetwork, type Network,
+  addVertex, BOARD, COMPUTING_EXAMPLES, connect, degree, deleteEdge, deleteVertex, describe as describeNetwork, emptyNetwork, EXAMPLES, exampleNetwork, MARGIN,
+  listKey, matrixKey, moveVertex, nextName, renameVertex, setEdge, setLook, setVertexType, tidyNetwork, toggleBlank, type Network,
 } from './network'
 
 /** A network built by clicking: vertices at these spots, then these pairs joined (by name). */
@@ -353,6 +354,214 @@ describe('the drawing', () => {
       return r.x1 - r.x0
     }
     expect(width('large')).toBeGreaterThan(width('small'))
+  })
+})
+
+describe('settings for computer science', () => {
+  it('leave a network from before them exactly as it was, stored and drawn', () => {
+    for (const ex of EXAMPLES) {
+      expect(JSON.stringify(tidyNetwork(ex.network))).toBe(JSON.stringify(ex.network))
+      const f = drawFigure(ex.network, 'medium')
+      expect(Object.keys(f.drawn)).toEqual(['edges', 'heads', 'dots', 'labels', 'crop'])
+      expect(f).toMatchObject({ beside: null, crop: f.drawn.crop })
+    }
+    // Turning everything on and off again leaves nothing behind.
+    const n = exampleNetwork('weighted')
+    let m = setLook(n, { circles: true, beside: 'matrix', shade: true })
+    m = toggleBlank(toggleBlank(m, matrixKey('v1', 'v2')), matrixKey('v1', 'v2'))
+    m = setVertexType(setVertexType(m, 'v1', 'start', true), 'v1', 'start', false)
+    expect(JSON.stringify(setLook(m, { circles: undefined, beside: undefined, shade: undefined }))).toBe(JSON.stringify(n))
+  })
+
+  it('come back from storage as they were saved, and junk is dropped', () => {
+    let n = built([[100, 100], [300, 100]], ['AB'])
+    n = setLook(n, { beside: 'list', shade: true })
+    n = setVertexType(setVertexType(n, 'v1', 'start', true), 'v1', 'accept', true)
+    n = toggleBlank(toggleBlank(n, listKey('v2', 'adjacent')), matrixKey('v1', 'v2'))
+    n = setEdge(n, 'e1', { weight: 'a | b' })
+    expect(n.circles).toBe(true)
+    expect(tidyNetwork(JSON.parse(JSON.stringify(n)))).toEqual(n)
+    for (const ex of COMPUTING_EXAMPLES) expect(tidyNetwork(ex.network), ex.id).toEqual(ex.network)
+    expect(tidyNetwork({ vertices: [{ id: 'v1', name: 'A', x: 100, y: 100, start: 'yes' }], edges: [], circles: 1, beside: 'x', blanks: [3, 'm v1 v9'] }))
+      .toEqual({ vertices: [{ id: 'v1', name: 'A', x: 100, y: 100 }], edges: [] })
+  })
+
+  it('forget the blanks of a deleted vertex, whose id may be used again, and keep the rest', () => {
+    let n = setLook(built([[100, 100], [300, 100], [200, 300]], ['AB', 'BC']), { circles: true, beside: 'matrix' })
+    n = toggleBlank(toggleBlank(n, matrixKey('v1', 'v3')), matrixKey('v1', 'v2'))
+    n = deleteVertex(n, 'v3')
+    expect(n).toMatchObject({ circles: true, beside: 'matrix', blanks: [matrixKey('v1', 'v2')] })
+    expect(besideText(n)).toEqual([['', 'A', 'B'], ['A', '0', '1'], ['B', '1', '0']])
+  })
+})
+
+describe('the table beside a network', () => {
+  const table = (n: Network, beside: 'matrix' | 'list') => besideText(setLook(n, { beside }))
+  const square: [number, number][] = [[100, 100], [300, 100], [100, 300]]
+
+  it('counts edges when there are no weights, with a loop on the diagonal', () => {
+    const n = built(square, ['AB', 'AB', 'BC', 'CC'])
+    expect(table(n, 'matrix')).toEqual([['', 'A', 'B', 'C'], ['A', '0', '2', '0'], ['B', '2', '0', '1'], ['C', '0', '1', '1']])
+    expect(table(n, 'list')).toEqual([['Vertex', 'Adjacent'], ['A', 'B, B'], ['B', 'A, A, C'], ['C', 'B, C']])
+  })
+
+  it('reads one-way edges from row to column, whichever way they were drawn', () => {
+    let n = built(square, ['AB', 'BC', 'AA', 'BB'])
+    n = setEdge(setEdge(n, 'e1', { direction: 'forward' }), 'e2', { direction: 'back' })
+    n = setEdge(setEdge(n, 'e3', { direction: 'forward' }), 'e4', { direction: 'back' })
+    expect(table(n, 'matrix').slice(1)).toEqual([['A', '1', '1', '0'], ['B', '0', '1', '0'], ['C', '0', '1', '0']])
+    expect(table(n, 'list').slice(1)).toEqual([['A', 'A, B'], ['B', 'B'], ['C', 'B']])
+    expect(table(deleteEdge(deleteEdge(n, 'e4'), 'e2'), 'list')[2]).toEqual(['B', '–'])
+  })
+
+  it('has every weight when there are any, and ∞ for no edge', () => {
+    let n = built(square, ['AB', 'BA', 'BC', 'AA'])
+    n = setEdge(setEdge(setEdge(n, 'e1', { weight: '4' }), 'e2', { weight: '7' }), 'e4', { weight: '2' })
+    expect(table(n, 'matrix').slice(1)).toEqual([['A', '2', '4, 7', '∞'], ['B', '4, 7', '∞', '?'], ['C', '∞', '?', '∞']])
+    expect(table(n, 'list').slice(1)).toEqual([['A', 'A (2), B (4, 7)'], ['B', 'A (4, 7), C (?)'], ['C', 'B (?)']])
+  })
+
+  it('keeps the vertices in order of name', () => {
+    let n = built([[100, 100], [200, 100], [300, 100]])
+    n = renameVertex(renameVertex(renameVertex(n, 'v1', 'S10'), 'v2', ''), 'v3', 'S2')
+    expect(table(n, 'matrix')[0]).toEqual(['', 'S2', 'S10', '?'])
+  })
+
+  it('shades the repeated half of a two-way network only, with the diagonal when there are no loops', () => {
+    const shaded = (n: Network) => layoutBeside(setLook(n, { beside: 'matrix', shade: true }), 'medium')!.cells.filter((c) => c.fill && !c.heading)
+    const n = built(square, ['AB', 'BC'])
+    expect(shaded(n)).toHaveLength(6)
+    expect(shaded(n).every((c) => !c.key && !c.parts.length)).toBe(true)
+    expect(shaded(connect(n, 'v1', 'v1')!.network)).toHaveLength(3)
+    expect(shaded(setEdge(n, 'e1', { direction: 'forward' }))).toHaveLength(0)
+  })
+
+  it('blanks a cell without moving anything', () => {
+    const n = setLook(exampleNetwork('weighted'), { beside: 'list' })
+    const [a, b] = [layoutBeside(n, 'medium')!, layoutBeside(toggleBlank(n, listKey('v2', 'adjacent')), 'medium')!]
+    const at = b.cells.findIndex((c) => c.key === listKey('v2', 'adjacent'))
+    expect(b.cells[at]).toMatchObject({ blank: true, parts: [] })
+    expect(b.cells.map(({ x, y, w, h }) => [x, y, w, h])).toEqual(a.cells.map(({ x, y, w, h }) => [x, y, w, h]))
+  })
+
+  it('goes beside the network, or under a wide one, inside the crop, with its words inside their cells', () => {
+    for (const [spots, under] of [[[[100, 100], [400, 100], [250, 400]], false], [[[50, 300], [450, 300], [850, 300]], true]] as [[number, number][], boolean][]) {
+      for (const size of ['small', 'medium', 'large'] as const) {
+        for (const beside of ['matrix', 'list'] as const) {
+          let n = setLook(built(spots, ['AB', 'BC']), { circles: true, beside })
+          n = setEdge(n, 'e1', { weight: '3/4' })
+          const { drawn, beside: b, crop } = drawFigure(n, size)
+          expect(b!.under).toBe(under)
+          const net = drawn.crop!
+          if (under) expect(b!.y).toBeGreaterThan(net.y + net.h)
+          else expect(b!.x).toBeGreaterThan(net.x + net.w)
+          expect(b!.x).toBeGreaterThan(crop!.x)
+          expect(b!.y).toBeGreaterThan(crop!.y)
+          expect(b!.x + b!.table.w).toBeLessThan(crop!.x + crop!.w)
+          expect(b!.y + b!.table.h).toBeLessThan(crop!.y + crop!.h)
+          for (const c of b!.table.cells) for (const p of c.parts) {
+            expect(p.x).toBeGreaterThan(c.x)
+            expect(p.x + p.box.w).toBeLessThan(c.x + c.w)
+            expect(p.y - p.box.asc).toBeGreaterThan(c.y)
+            expect(p.y + p.box.desc).toBeLessThan(c.y + c.h)
+          }
+        }
+      }
+    }
+    expect(drawFigure(setLook(emptyNetwork(), { beside: 'matrix' }), 'medium')).toMatchObject({ beside: null, crop: null })
+  })
+})
+
+describe('circles', () => {
+  const circled = (n: Network) => setLook(n, { circles: true })
+  const words = (b: { items: { kind: string; text?: string }[] }) => b.items.map((i) => i.text).join('')
+
+  it('end every edge, arrowhead and loop at the circle', () => {
+    let n = circled(built([[200, 300], [500, 300], [500, 500]], ['AB', 'BA', 'BC', 'AA', 'CC', 'CC']))
+    for (const e of n.edges) n = setEdge(n, e.id, { direction: e.id === 'e3' ? 'both' : 'forward' })
+    for (const size of ['small', 'medium', 'large'] as const) {
+      const d = drawNetwork(n, size)
+      const { r } = d.circles!
+      const from = (id: string, q: [number, number]) => { const v = n.vertices.find((x) => x.id === id)!; return Math.hypot(q[0] - v.x, q[1] - v.y) }
+      for (const [i, e] of n.edges.entries()) {
+        expect(from(e.a, d.edges[i].pts[0])).toBeCloseTo(r, 1)
+        expect(from(e.b, d.edges[i].pts.at(-1)!)).toBeCloseTo(r, 1)
+        for (const q of d.edges[i].pts) for (const v of n.vertices) expect(from(v.id, q)).toBeGreaterThan(r - 0.1)
+      }
+      expect(d.heads).toHaveLength(5)
+      for (const [tip] of d.heads) expect(Math.min(...n.vertices.map((v) => from(v.id, tip)))).toBeCloseTo(r, 1)
+    }
+  })
+
+  it('are all one size, growing for a longer name, which always fits inside', () => {
+    const n = circled(built([[200, 300], [500, 300]], ['AB']))
+    const plain = drawNetwork(n, 'medium').circles!.r
+    expect(drawNetwork(renameVertex(n, 'v1', 'Start'), 'medium').circles!.r).toBeGreaterThan(plain)
+    for (const name of ['A', 'S_0', 'Start', 'Wait for coin', 'WWWWWWWWWWWW']) {
+      for (const size of ['small', 'medium', 'large'] as const) {
+        const d = drawNetwork(renameVertex(n, 'v1', name), size)
+        for (const l of d.labels) expect(Math.hypot(l.box.w, l.box.asc) / 2).toBeLessThan(d.circles!.r - 5)
+      }
+    }
+  })
+
+  it('brings a start arrow in from the left, or another side when an edge is there', () => {
+    for (const [spots, left] of [[[[300, 300], [600, 300]], true], [[[600, 300], [300, 300]], false], [[[600, 300], [300, 200], [300, 400], [700, 100]], false]] as [[number, number][], boolean][]) {
+      const all = spots.slice(1).map((_, i) => 'A' + 'BCD'[i])
+      const n = setVertexType(built(spots, [...all, 'AA']), 'v1', 'start', true)
+      expect(n.circles).toBe(true)
+      const d = drawNetwork(n, 'medium')
+      const [x, y] = d.circles!.starts[0].d.slice(1).split(' ')[0].split(',').map(Number)
+      const [cx, cy] = spots[0]
+      if (left) expect([x < cx, y]).toEqual([true, cy])
+      const way: [number, number] = [(x - cx) / Math.hypot(x - cx, y - cy), (y - cy) / Math.hypot(x - cx, y - cy)]
+      const tip: [number, number] = [cx + way[0] * d.circles!.r, cy + way[1] * d.circles!.r]
+      for (const e of pieces(d)) for (let k = 0; k <= 10; k++) {
+        const q: [number, number] = [x + ((tip[0] - x) * k) / 10, y + ((tip[1] - y) * k) / 10]
+        expect(segmentToRect(e.p, e.q, { x0: q[0], y0: q[1], x1: q[0], y1: q[1] }), `${spots.length} ${e.id}`).toBeGreaterThan(8)
+      }
+      const c = d.crop!
+      expect(x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h).toBe(true)
+    }
+  })
+
+  it('print transition labels as typed, each beside its own of two opposite edges', () => {
+    const n = exampleNetwork('state-machine')
+    const typed = setEdge(setEdge(n, 'e2', { weight: '0, 1' }), 'e3', { weight: 'a | b' })
+    const d = drawNetwork(typed, 'medium')
+    const label = (id: string) => d.labels.find((l) => l.key === `e:${id}`)!
+    expect([words(label('e2').box), words(label('e3').box)]).toEqual(['0, 1', 'a | b'])
+    expect((label('e2').rect.y0 - 300) * (label('e3').rect.y1 - 300)).toBeLessThan(0)
+    expect(d.edges[1].d).not.toBe(d.edges[2].d)
+    expect(d.circles!.double).toEqual(new Set(['v3']))
+    // Subscripts, typed either way.
+    expect(plainText('S_0', 20)).toEqual(plainText('S₀', 20))
+    expect(plainText('S_0', 20)!.items).toHaveLength(2)
+  })
+
+  it('keep every weight clear of circles, lines, start arrows and each other', () => {
+    const lots = [...EXAMPLES, ...COMPUTING_EXAMPLES].map((ex) => [ex.id, circled(ex.network)] as const)
+    for (const [id, net] of lots) {
+      const n = setVertexType(net, 'v1', 'start', true)
+      for (const size of ['small', 'medium', 'large'] as const) {
+        const d = drawNetwork(n, size)
+        const weights = d.labels.filter((l) => l.of.kind === 'edge')
+        for (const [i, l] of weights.entries()) {
+          for (const e of pieces(d)) expect(segmentHitsRect(e.p, e.q, l.rect), `${id} ${size} ${l.key} on ${e.id}`).toBe(false)
+          for (const h of d.heads) for (const [k, p] of h.entries()) expect(segmentHitsRect(p, h[(k + 1) % 3], l.rect), `${id} ${size} ${l.key} on a head`).toBe(false)
+          for (const { at: [x, y] } of d.dots) {
+            const r = l.rect
+            expect(Math.hypot(x - Math.max(r.x0, Math.min(x, r.x1)), y - Math.max(r.y0, Math.min(y, r.y1)))).toBeGreaterThan(d.circles!.r)
+          }
+          for (const other of weights.slice(i + 1)) expect(meet(l.rect, other.rect), `${id} ${size} ${l.key} on ${other.key}`).toBe(false)
+        }
+      }
+    }
+  })
+
+  it('that overlap still draw', () => {
+    const n = setEdge(circled(built([[200, 300], [220, 300], [220, 300]], ['AB', 'BC', 'AB'])), 'e1', { direction: 'forward', weight: '3' })
+    expect(JSON.stringify(drawNetwork(n, 'large'))).not.toMatch(/null|NaN/)
   })
 })
 
