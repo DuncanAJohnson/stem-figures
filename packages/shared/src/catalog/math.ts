@@ -386,18 +386,20 @@ export const MATH: CatalogEntry[] = [
   {
     id: 'network-diagram',
     site: 'math',
+    alsoOn: ['cs'],
     kind: 'editor',
     name: 'Network Diagram Editor',
     path: '/network-diagram',
-    blurb: 'Click out vertices and join them with edges, with weights, arrows and highlighted routes.',
+    blurb: 'Click out vertices and join them with edges, with weights, arrows, highlighted routes and an adjacency matrix or list.',
     description:
-      'Draw network diagrams for graph theory and decision math. Click to add vertices, drag them into place and join them with edges, give each edge a weight or an arrow for one way, highlight a spanning tree or shortest path, and copy the network into a worksheet or test.',
+      'Draw network diagrams for graph theory, decision math and computer science. Click to add vertices, drag them into place and join them with edges, give each edge a weight or an arrow for one way, highlight a spanning tree or shortest path, put an adjacency matrix or list beside it or draw a state machine, and copy the network into a worksheet or test.',
     keywords: [
       'network', 'networks', 'network diagram', 'graph theory', 'graph', 'graphs', 'vertices and edges', 'vertex', 'vertices',
       'edge', 'edges', 'node', 'nodes', 'arcs', 'loop', 'loops', 'multiple edges', 'multigraph', 'weighted graph', 'weighted network', 'weights', 'directed graph', 'digraph',
       'directed network', 'one-way', 'degree', 'euler trail', 'euler circuit', 'eulerian', 'hamiltonian path', 'hamiltonian cycle',
       'spanning tree', 'minimum spanning tree', 'minimum connector', "prim's algorithm", "kruskal's algorithm", 'shortest path',
-      "dijkstra's algorithm", 'route', 'discrete math', 'decision math', 'decision maths', 'general maths', 'editor', 'draw', 'printable',
+      "dijkstra's algorithm", 'route', 'discrete math', 'decision math', 'decision maths', 'general maths', 'adjacency matrix', 'adjacency list',
+      'state machine', 'finite state machine', 'finite state automaton', 'state transition diagram', 'accepting state', 'editor', 'draw', 'printable',
     ],
   },
   {
@@ -612,6 +614,7 @@ export const MATH: CatalogEntry[] = [
   {
     id: 'venn-diagram',
     site: 'math',
+    alsoOn: ['cs'],
     name: 'Venn Diagram Generator',
     path: '/venn-diagram',
     blurb: 'Venn diagrams of one, two or three sets, with numbers or elements in each region and regions shaded.',

@@ -28,9 +28,11 @@
     answerKey?: string
     label: string
     svg?: SVGSVGElement
+    /** parts of the drawing can be clicked, so it's a group of buttons to a screen reader, not one picture */
+    interactive?: boolean
     children: Snippet
   }
-  let { width, height, title = '', answerKey = '', label, svg = $bindable(), children }: Props = $props()
+  let { width, height, title = '', answerKey = '', label, svg = $bindable(), interactive = false, children }: Props = $props()
 
   const align = getFigureAlign()
   const box = $derived(frameBox(width, height, title, answerKey))
@@ -47,7 +49,7 @@
   preserveAspectRatio="{align} meet"
   width={boxW}
   height={boxH}
-  role="img"
+  role={interactive ? 'group' : 'img'}
   aria-label={label}
   font-family="Arial, Helvetica, sans-serif"
 >

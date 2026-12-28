@@ -20,6 +20,7 @@
 
 import { BIOLOGY } from './biology'
 import { CHEMISTRY } from './chemistry'
+import { CS } from './cs'
 import { EARTH } from './earth'
 import { ECONOMICS } from './economics'
 import { MATH } from './math'
@@ -31,6 +32,7 @@ export const SITES = {
   chemistry: { name: 'Chemistry Figures', url: 'https://chemistryfigures.com' },
   biology: { name: 'Biology Figures', url: 'https://biologyfigures.com' },
   earth: { name: 'Earth Science Figures', url: 'https://earthsciencefigures.com' },
+  cs: { name: 'Computer Science Figures', url: 'https://computersciencefigures.com' },
   engineering: { name: 'Engineering Figures', url: 'https://engineeringfigures.com' },
   economics: { name: 'Econ Figures', url: 'https://econfigures.com' },
 }
@@ -63,7 +65,7 @@ export interface CatalogEntry {
   off?: true
 }
 
-export const CATALOG: CatalogEntry[] = [...MATH, ...PHYSICS, ...CHEMISTRY, ...BIOLOGY, ...EARTH, ...ECONOMICS].filter((g) => !g.off)
+export const CATALOG: CatalogEntry[] = [...MATH, ...PHYSICS, ...CHEMISTRY, ...BIOLOGY, ...EARTH, ...CS, ...ECONOMICS].filter((g) => !g.off)
 
 /** The generators living on `site`, each with its preview component from
  *  `previews` (keyed by id). A generator without one fails the build. */
